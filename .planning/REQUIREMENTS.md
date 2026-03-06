@@ -100,33 +100,33 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | — | Pending |
-| INFRA-02 | — | Pending |
-| INFRA-03 | — | Pending |
-| INFRA-04 | — | Pending |
-| INFRA-05 | — | Pending |
-| INFRA-06 | — | Pending |
-| CRAWL-01 | — | Pending |
-| CRAWL-02 | — | Pending |
-| CRAWL-03 | — | Pending |
-| CRAWL-04 | — | Pending |
-| UI-01 | — | Pending |
-| UI-02 | — | Pending |
-| UI-03 | — | Pending |
-| UI-04 | — | Pending |
-| UI-05 | — | Pending |
-| UI-06 | — | Pending |
-| AUTH-01 | — | Pending |
-| AUTH-02 | — | Pending |
-| DEPLOY-01 | — | Pending |
-| DEPLOY-02 | — | Pending |
-| DEPLOY-03 | — | Pending |
+| INFRA-01 | Phase 1: Project Scaffolding | Pending |
+| INFRA-02 | Phase 2: Docker Foundation | Pending |
+| INFRA-03 | Phase 3: Metadata Schema | Pending |
+| INFRA-04 | Phase 4: Provider Abstractions | Pending |
+| INFRA-05 | Phase 5: Hardware Profiles | Pending |
+| INFRA-06 | Phase 3: Metadata Schema | Pending |
+| CRAWL-01 | Phase 6: File Crawling | Pending |
+| CRAWL-02 | Phase 6: File Crawling | Pending |
+| CRAWL-03 | Phase 6: File Crawling | Pending |
+| CRAWL-04 | Phase 6: File Crawling | Pending |
+| UI-01 | Phase 7: Web UI Shell | Pending |
+| UI-02 | Phase 7: Web UI Shell | Pending |
+| UI-03 | Phase 7: Web UI Shell | Pending |
+| UI-04 | Phase 7: Web UI Shell | Pending |
+| UI-05 | Phase 7: Web UI Shell | Pending |
+| UI-06 | Phase 7: Web UI Shell | Pending |
+| AUTH-01 | Phase 8: Authentication | Pending |
+| AUTH-02 | Phase 8: Authentication | Pending |
+| DEPLOY-01 | Phase 9: Deployment Configs | Pending |
+| DEPLOY-02 | Phase 5: Hardware Profiles | Pending |
+| DEPLOY-03 | Phase 9: Deployment Configs | Pending |
 
 **Coverage:**
 - v1 requirements: 21 total
-- Mapped to phases: 0
-- Unmapped: 21
+- Mapped to phases: 21
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-06*
-*Last updated: 2026-03-06 after initial definition*
+*Last updated: 2026-03-06 after roadmap creation*
