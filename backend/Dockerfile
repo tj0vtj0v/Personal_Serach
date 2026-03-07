@@ -4,15 +4,16 @@ WORKDIR /app
 ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=never
-COPY backend/pyproject.toml uv.lock ./
-RUN uv sync --no-dev --locked --no-editable --no-install-project
-COPY backend/app/ ./app/
-RUN uv sync --no-dev --locked --no-editable
+COPY pyproject.toml uv.lock ./
+COPY backend/pyproject.toml ./backend/
+RUN uv sync --package personalsearch-backend --no-dev --locked --no-editable --no-install-project
+COPY backend/app/ ./backend/app/
+RUN uv sync --package personalsearch-backend --no-dev --locked --no-editable
 
 FROM python:3.12-slim
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
-COPY --from=builder /app/app /app/app
+COPY --from=builder /app/backend/app /app/app
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
