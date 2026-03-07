@@ -1,0 +1,24 @@
+# GPU passthrough override for NVIDIA RTX 4070 Ti on WSL2 / Linux
+# Source: https://docs.docker.com/compose/how-tos/gpu-support/
+# Requires: NVIDIA Container Toolkit installed on the host (not inside WSL2)
+#   Install: sudo apt-get install -y nvidia-container-toolkit && sudo nvidia-ctk runtime configure --runtime=docker
+#
+# Activate: Set COMPOSE_FILE=compose.yml:compose.4070ti.yml in .env
+services:
+  backend:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

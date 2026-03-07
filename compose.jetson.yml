@@ -1,0 +1,22 @@
+# GPU passthrough override for NVIDIA Jetson Xavier
+# Source: https://nvidia.github.io/container-wiki/toolkit/jetson.html
+# Jetson uses --runtime nvidia (host library mount) NOT deploy.resources.devices
+# dustynv/ollama is required — standard ollama/ollama image does not support Jetson JetPack
+#
+# Activate: Set COMPOSE_FILE=compose.yml:compose.jetson.yml in .env
+#
+# JetPack version note: dustynv/ollama:latest targets JetPack 5.x and 6.x.
+# Verify compatibility with your specific JetPack version before deployment.
+services:
+  ollama:
+    image: dustynv/ollama:latest
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+
+  backend:
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
