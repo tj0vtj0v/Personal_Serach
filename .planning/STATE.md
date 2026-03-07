@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Completed 01-02-PLAN.md (SvelteKit frontend scaffold + monorepo dev launch verified)
-last_updated: "2026-03-07T07:39:52.816Z"
-last_activity: 2026-03-07 -- Completed 01-02 SvelteKit frontend scaffold and verified monorepo end-to-end launch
+status: in_progress
+stopped_at: Completed 02-01-PLAN.md (Docker foundation base artifacts)
+last_updated: "2026-03-07T22:45:25Z"
+last_activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 progress:
   total_phases: 9
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 50
+  total_plans: 3
+  completed_plans: 3
+  percent: 55
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-06)
 
 **Core value:** Find any file or piece of information across all your drives instantly through natural language, with full source traceability and visual context -- without relying on cloud services.
-**Current focus:** Phase 1: Project Scaffolding
+**Current focus:** Phase 2: Docker Foundation
 
 ## Current Position
 
-Phase: 1 of 9 (Project Scaffolding)
-Plan: 2 of 2 in current phase (phase complete)
-Status: Complete
-Last activity: 2026-03-07 -- Completed 01-02 SvelteKit frontend scaffold and verified monorepo end-to-end launch
+Phase: 2 of 9 (Docker Foundation)
+Plan: 1 of 2 in current phase (plan 1 complete)
+Status: In Progress
+Last activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 
-Progress: [█████░░░░░] 50%
+Progress: [█████░░░░░] 55%
 
 ## Performance Metrics
 
@@ -51,6 +51,7 @@ Progress: [█████░░░░░] 50%
 
 *Updated after each plan completion*
 | Phase 01-project-scaffolding P02 | 5 | 2 tasks | 11 files |
+| Phase 02-docker-foundation P01 | 2 | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -67,6 +68,11 @@ Recent decisions affecting current work:
 - [Phase 01-project-scaffolding]: Vite proxy /api -> localhost:8000 eliminates CORS in dev; no browser CORS config needed
 - [Phase 01-project-scaffolding]: Svelte 5 runes syntax ($state, $props) used exclusively - no Svelte 4 patterns
 - [Phase 01-project-scaffolding]: TailwindCSS v4 uses single @import tailwindcss - no tailwind.config.js or PostCSS needed
+- [Phase 02-docker-foundation]: compose.yml has no version field — obsolete in Compose v2
+- [Phase 02-docker-foundation]: Frontend healthcheck uses wget (Alpine built-in); backend uses Python urllib (no curl/wget on slim)
+- [Phase 02-docker-foundation]: DATA_MOUNT defaults to /mnt via shell default so compose works without a .env file
+- [Phase 02-docker-foundation]: No GPU deploy blocks in base compose.yml — GPU added by overlay files in plan 02-02
+- [Phase 02-docker-foundation]: backend depends_on both qdrant AND ollama (healthy) before starting
 
 ### Pending Todos
 
@@ -79,6 +85,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T07:50:00.000Z
-Stopped at: Completed 01-02-PLAN.md (SvelteKit frontend scaffold + monorepo dev launch verified)
+Last session: 2026-03-07T22:45:25Z
+Stopped at: Completed 02-01-PLAN.md (Docker foundation base artifacts)
 Resume file: None
