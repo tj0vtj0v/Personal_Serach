@@ -13,7 +13,7 @@ This roadmap delivers the infrastructure-first MVP for PersonalSearch: a fully s
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Project Scaffolding** - Python/FastAPI backend and SvelteKit frontend monorepo structure (completed 2026-03-07)
-- [ ] **Phase 2: Docker Foundation** - Docker Compose skeleton with GPU passthrough for all hardware targets
+- [x] **Phase 2: Docker Foundation** - Docker Compose skeleton with GPU passthrough for all hardware targets (completed 2026-03-07)
 - [ ] **Phase 3: Metadata Schema** - SQLite database with files, chunks, index_runs tables and model version tracking
 - [ ] **Phase 4: Provider Abstractions** - Swappable interfaces for embedding, LLM, and vector DB backends
 - [ ] **Phase 5: Hardware Profiles** - Auto-detection of GPU/VRAM/CPU and hardware-adaptive model selection
@@ -174,7 +174,7 @@ Note: Phases 3, 4, and 7 only depend on Phase 1, so they could execute in parall
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Project Scaffolding | 2/2 | Complete    | 2026-03-07 |
-| 2. Docker Foundation | 1/2 | In Progress|  |
+| 2. Docker Foundation | 2/2 | Complete   | 2026-03-07 |
 | 3. Metadata Schema | 0/2 | Not started | - |
 | 4. Provider Abstractions | 0/2 | Not started | - |
 | 5. Hardware Profiles | 0/2 | Not started | - |

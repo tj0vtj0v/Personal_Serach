@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in_progress
-stopped_at: Completed 02-01-PLAN.md (Docker foundation base artifacts)
-last_updated: "2026-03-07T22:45:25Z"
+status: executing
+stopped_at: "Checkpoint: 02-02 Task 2 awaiting human verification (docker compose up smoke test)"
+last_updated: "2026-03-07T22:49:48.871Z"
 last_activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 progress:
   total_phases: 9
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  completed_phases: 2
+  total_plans: 4
+  completed_plans: 4
   percent: 55
 ---
 
@@ -52,6 +52,7 @@ Progress: [█████░░░░░] 55%
 *Updated after each plan completion*
 | Phase 01-project-scaffolding P02 | 5 | 2 tasks | 11 files |
 | Phase 02-docker-foundation P01 | 2 | 3 tasks | 8 files |
+| Phase 02-docker-foundation P02 | 1 | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,8 @@ Recent decisions affecting current work:
 - [Phase 02-docker-foundation]: DATA_MOUNT defaults to /mnt via shell default so compose works without a .env file
 - [Phase 02-docker-foundation]: No GPU deploy blocks in base compose.yml — GPU added by overlay files in plan 02-02
 - [Phase 02-docker-foundation]: backend depends_on both qdrant AND ollama (healthy) before starting
+- [Phase 02-docker-foundation]: RTX 4070 Ti uses deploy.resources.reservations.devices with capabilities: [gpu]; Jetson uses runtime: nvidia + dustynv/ollama (incompatible mechanisms)
+- [Phase 02-docker-foundation]: .env defaults to COMPOSE_FILE=compose.yml (CPU-only) so base stack works on any machine by default
 
 ### Pending Todos
 
@@ -85,6 +88,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T22:45:25Z
-Stopped at: Completed 02-01-PLAN.md (Docker foundation base artifacts)
+Last session: 2026-03-07T22:49:41.907Z
+Stopped at: Checkpoint: 02-02 Task 2 awaiting human verification (docker compose up smoke test)
 Resume file: None
