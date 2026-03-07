@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.egg-info/
+dist/
+.pytest_cache/
+
+# Node
+node_modules/
+.svelte-kit/
+build/
+
+# Env
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
