@@ -173,7 +173,7 @@ Note: Phases 3, 4, and 7 only depend on Phase 1, so they could execute in parall
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Project Scaffolding | 0/2 | Not started | - |
+| 1. Project Scaffolding | 1/2 | In Progress|  |
 | 2. Docker Foundation | 0/2 | Not started | - |
 | 3. Metadata Schema | 0/2 | Not started | - |
 | 4. Provider Abstractions | 0/2 | Not started | - |

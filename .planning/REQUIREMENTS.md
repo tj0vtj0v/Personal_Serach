@@ -9,7 +9,7 @@ Requirements for infrastructure-first MVP. Each maps to roadmap phases.
 
 ### Infrastructure
 
-- [ ] **INFRA-01**: Project scaffolding with Python/FastAPI backend and SvelteKit frontend
+- [x] **INFRA-01**: Project scaffolding with Python/FastAPI backend and SvelteKit frontend
 - [ ] **INFRA-02**: Docker Compose skeleton with GPU passthrough for all targets (Windows 4070 Ti, Jetson Xavier, VPS)
 - [ ] **INFRA-03**: Metadata DB schema (SQLite) with files, chunks, index_runs tables
 - [ ] **INFRA-04**: Provider abstraction interfaces (embedding, LLM, vector DB) for swappable backends
@@ -100,7 +100,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | Phase 1: Project Scaffolding | Pending |
+| INFRA-01 | Phase 1: Project Scaffolding | Complete |
 | INFRA-02 | Phase 2: Docker Foundation | Pending |
 | INFRA-03 | Phase 3: Metadata Schema | Pending |
 | INFRA-04 | Phase 4: Provider Abstractions | Pending |
