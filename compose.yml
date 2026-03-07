@@ -26,6 +26,7 @@ services:
     environment:
       - ORIGIN=${ORIGIN:-http://localhost:3000}
       - NODE_ENV=production
+      - BACKEND_URL=http://backend:8000
     depends_on:
       backend:
         condition: service_healthy

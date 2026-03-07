@@ -45,7 +45,7 @@ check "backend reaches ollama" docker compose exec backend python -c "import url
 echo ""
 echo "--- Service responses ---"
 check "backend /api/health returns 200" docker compose exec backend python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"
-check "frontend serves HTTP 200" docker compose exec frontend wget -qO /dev/null http://localhost:3000
+check "frontend serves HTTP 200" docker compose exec frontend wget -qO /dev/null http://127.0.0.1:3000
 
 echo ""
 echo "=================================="
