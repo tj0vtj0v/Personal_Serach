@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Checkpoint: 02-02 Task 2 awaiting human verification (docker compose up smoke test)"
-last_updated: "2026-03-07T22:49:48.871Z"
+stopped_at: Completed 02-02-PLAN.md — Phase 2 Docker Foundation fully verified
+last_updated: "2026-03-07T23:44:49.159Z"
 last_activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 progress:
   total_phases: 9
@@ -53,6 +53,7 @@ Progress: [█████░░░░░] 55%
 | Phase 01-project-scaffolding P02 | 5 | 2 tasks | 11 files |
 | Phase 02-docker-foundation P01 | 2 | 3 tasks | 8 files |
 | Phase 02-docker-foundation P02 | 1 | 1 tasks | 3 files |
+| Phase 02-docker-foundation P02 | 25min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,10 @@ Recent decisions affecting current work:
 - [Phase 02-docker-foundation]: backend depends_on both qdrant AND ollama (healthy) before starting
 - [Phase 02-docker-foundation]: RTX 4070 Ti uses deploy.resources.reservations.devices with capabilities: [gpu]; Jetson uses runtime: nvidia + dustynv/ollama (incompatible mechanisms)
 - [Phase 02-docker-foundation]: .env defaults to COMPOSE_FILE=compose.yml (CPU-only) so base stack works on any machine by default
+- [Phase 02-docker-foundation]: Backend build context set to repo root (.) so uv.lock is accessible in Docker build
+- [Phase 02-docker-foundation]: bash /dev/tcp healthcheck used for qdrant and ollama (no wget/curl in those images)
+- [Phase 02-docker-foundation]: Frontend networking targets 127.0.0.1 not localhost — Alpine resolves localhost to ::1 (IPv6)
+- [Phase 02-docker-foundation]: SvelteKit hooks.server.ts added to proxy /api/* to backend in production (Vite proxy is dev-only)
 
 ### Pending Todos
 
@@ -88,6 +93,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T22:49:41.907Z
-Stopped at: Checkpoint: 02-02 Task 2 awaiting human verification (docker compose up smoke test)
+Last session: 2026-03-07T23:44:49.157Z
+Stopped at: Completed 02-02-PLAN.md — Phase 2 Docker Foundation fully verified
 Resume file: None
