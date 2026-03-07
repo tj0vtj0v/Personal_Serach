@@ -33,11 +33,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Running `npm run dev` starts the SvelteKit frontend and renders a page in the browser
   3. The monorepo has a clear directory structure separating backend, frontend, and shared config
   4. A developer can clone the repo, install dependencies, and run both services within 5 minutes following the README
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
+- [ ] 01-01-PLAN.md — uv workspace root + FastAPI backend with health endpoint and pytest suite
+- [ ] 01-02-PLAN.md — SvelteKit frontend with TailwindCSS v4, Vite /api proxy, and root concurrently dev script
 
 ### Phase 2: Docker Foundation
 **Goal**: All services (backend, frontend, Qdrant, Ollama) run in Docker containers with GPU passthrough working on all three hardware targets
