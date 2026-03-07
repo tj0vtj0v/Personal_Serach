@@ -48,11 +48,11 @@ Plans:
   2. GPU passthrough works in the Docker Compose config (NVIDIA runtime configured for Linux/WSL2)
   3. Container definitions exist for Windows (4070 Ti), Jetson Xavier, and VPS targets (selectable via profile or override file)
   4. A developer can switch between hardware targets by changing a single config value or compose file
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md — Backend/frontend Dockerfiles, base compose.yml with four services and healthchecks, smoke-test script
+- [ ] 02-02-PLAN.md — GPU override files (compose.4070ti.yml, compose.jetson.yml), .env target setup, human-verify checkpoint
 
 ### Phase 3: Metadata Schema
 **Goal**: A versioned SQLite database reliably tracks file metadata, chunk references, and indexing runs with embedding model version awareness
