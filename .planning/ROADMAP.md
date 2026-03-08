@@ -78,11 +78,11 @@ Plans:
   2. An `LLMProvider` interface exists with at least one concrete implementation (e.g., Ollama) and a mock for testing
   3. A `VectorDBProvider` interface exists with at least one concrete implementation (e.g., Qdrant) and a mock for testing
   4. Swapping a provider requires changing only configuration, not application code -- demonstrated by running tests against both real and mock implementations
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 04-01: TBD
-- [ ] 04-02: TBD
+- [ ] 04-01-PLAN.md — Install libraries, define Protocol interfaces in base.py, write failing tests (RED phase)
+- [ ] 04-02-PLAN.md — Implement all concrete providers, mocks, and factory module (GREEN phase)
 
 ### Phase 5: Hardware Profiles
 **Goal**: The system auto-detects available hardware and selects appropriate model sizes and resource limits without manual configuration
