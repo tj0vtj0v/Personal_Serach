@@ -6,9 +6,6 @@ from app.db.models import Chunk
 
 logger = logging.getLogger(__name__)
 
-CURRENT_EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
-
-
 def check_embedding_model_version() -> None:
     """
     Compare the current embedding model version against versions stored in the
@@ -17,7 +14,12 @@ def check_embedding_model_version() -> None:
     is required. Logs INFO if all match or if the table is empty.
 
     Called on every application startup via the FastAPI lifespan hook.
+    CURRENT_EMBEDDING_MODEL is read inside this function so that hardware
+    detection (which calls os.environ.setdefault) runs first and the correct
+    model name is always picked up.
     """
+    CURRENT_EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
+
     with SessionLocal() as session:
         stored_versions: list[str] = session.execute(
             select(distinct(Chunk.embedding_model_version))

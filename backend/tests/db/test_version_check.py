@@ -32,8 +32,6 @@ def test_mismatch_warning(db_session, monkeypatch, caplog):
 
     monkeypatch.setenv("EMBEDDING_MODEL", "new-model")
     monkeypatch.setattr(vc_module, "SessionLocal", _make_session_factory(db_session))
-    # Reload the module-level constant so it picks up the monkeypatched env var
-    monkeypatch.setattr(vc_module, "CURRENT_EMBEDDING_MODEL", "new-model")
 
     with caplog.at_level(logging.WARNING, logger="app.db.version_check"):
         vc_module.check_embedding_model_version()
@@ -53,8 +51,8 @@ def test_no_mismatch(db_session, monkeypatch, caplog):
     ))
     db_session.commit()
 
+    monkeypatch.setenv("EMBEDDING_MODEL", "nomic-embed-text")
     monkeypatch.setattr(vc_module, "SessionLocal", _make_session_factory(db_session))
-    monkeypatch.setattr(vc_module, "CURRENT_EMBEDDING_MODEL", "nomic-embed-text")
 
     with caplog.at_level(logging.INFO, logger="app.db.version_check"):
         vc_module.check_embedding_model_version()
@@ -67,8 +65,8 @@ def test_no_mismatch(db_session, monkeypatch, caplog):
 
 def test_empty_db(db_session, monkeypatch, caplog):
     # No chunks at all
+    monkeypatch.setenv("EMBEDDING_MODEL", "nomic-embed-text")
     monkeypatch.setattr(vc_module, "SessionLocal", _make_session_factory(db_session))
-    monkeypatch.setattr(vc_module, "CURRENT_EMBEDDING_MODEL", "nomic-embed-text")
 
     with caplog.at_level(logging.INFO, logger="app.db.version_check"):
         vc_module.check_embedding_model_version()

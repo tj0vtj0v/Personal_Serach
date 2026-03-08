@@ -6,7 +6,8 @@ def get_embedding_provider() -> EmbeddingProvider:
     provider = os.getenv("EMBEDDING_PROVIDER", "sentence_transformers")
     if provider == "sentence_transformers":
         from app.providers.embedding.sentence_transformers import SentenceTransformersEmbeddingProvider
-        return SentenceTransformersEmbeddingProvider()
+        model = os.getenv("EMBEDDING_MODEL", "nomic-ai/nomic-embed-text-v1.5")
+        return SentenceTransformersEmbeddingProvider(model_name=model)
     if provider == "mock":
         from app.providers.embedding.mock import MockEmbeddingProvider
         return MockEmbeddingProvider()
