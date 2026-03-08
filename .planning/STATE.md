@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-01-PLAN.md — Hardware detection RED-phase tests (8 failing stubs, nvidia-ml-py + psutil deps added)
-last_updated: "2026-03-08T20:16:34.103Z"
+stopped_at: Completed 05-02-PLAN.md — Hardware profiles GREEN phase, version_check fix, factory passthrough, main.py wiring
+last_updated: "2026-03-08T20:33:24.520Z"
 last_activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 progress:
   total_phases: 9
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
   percent: 55
 ---
 
@@ -59,6 +59,7 @@ Progress: [█████░░░░░] 55%
 | Phase 04-provider-abstractions P01 | 4min | 2 tasks | 11 files |
 | Phase 04-provider-abstractions P02 | 1min | 2 tasks | 7 files |
 | Phase 05-hardware-profiles P01 | 3min | 1 tasks | 3 files |
+| Phase 05-hardware-profiles P02 | 20min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -98,6 +99,9 @@ Recent decisions affecting current work:
 - [Phase 05-hardware-profiles]: Use nvidia-ml-py (not community pynvml) — official NVIDIA bindings, pynvml package is deprecated
 - [Phase 05-hardware-profiles]: monkeypatch pynvml at module level (pynvml.nvmlInit) not at app.hardware to match library call site in hardware.py
 - [Phase 05-hardware-profiles]: Both NVMLError and OSError paths tested separately to cover nvmlInit failure modes (library absent vs driver not loaded)
+- [Phase 05-hardware-profiles]: os.environ.setdefault() used in apply_hardware_defaults — never os.environ[key]=value, so user .env values survive
+- [Phase 05-hardware-profiles]: CURRENT_EMBEDDING_MODEL moved inside check_embedding_model_version() body — was module-level, causing import-time capture before hardware detection ran
+- [Phase 05-hardware-profiles]: HARDWARE_PROFILE env var checked before GPU detection — override wins, no unnecessary pynvml calls
 
 ### Pending Todos
 
@@ -110,6 +114,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-08T20:16:34.100Z
-Stopped at: Completed 05-01-PLAN.md — Hardware detection RED-phase tests (8 failing stubs, nvidia-ml-py + psutil deps added)
+Last session: 2026-03-08T20:33:24.516Z
+Stopped at: Completed 05-02-PLAN.md — Hardware profiles GREEN phase, version_check fix, factory passthrough, main.py wiring
 Resume file: None

@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Docker Foundation** - Docker Compose skeleton with GPU passthrough for all hardware targets (completed 2026-03-07)
 - [x] **Phase 3: Metadata Schema** - SQLite database with files, chunks, index_runs tables and model version tracking (completed 2026-03-08)
 - [x] **Phase 4: Provider Abstractions** - Swappable interfaces for embedding, LLM, and vector DB backends (completed 2026-03-08)
-- [ ] **Phase 5: Hardware Profiles** - Auto-detection of GPU/VRAM/CPU and hardware-adaptive model selection
+- [x] **Phase 5: Hardware Profiles** - Auto-detection of GPU/VRAM/CPU and hardware-adaptive model selection (completed 2026-03-08)
 - [ ] **Phase 6: File Crawling** - Recursive file discovery with smart exclusions, change detection, and cleanup
 - [ ] **Phase 7: Web UI Shell** - SvelteKit search interface with all display components wired to stub data
 - [ ] **Phase 8: Authentication** - JWT-based auth with login/logout and session persistence
@@ -177,7 +177,7 @@ Note: Phases 3, 4, and 7 only depend on Phase 1, so they could execute in parall
 | 2. Docker Foundation | 2/2 | Complete   | 2026-03-07 |
 | 3. Metadata Schema | 2/2 | Complete   | 2026-03-08 |
 | 4. Provider Abstractions | 2/2 | Complete   | 2026-03-08 |
-| 5. Hardware Profiles | 0/2 | Not started | - |
+| 5. Hardware Profiles | 2/2 | Complete   | 2026-03-08 |
 | 6. File Crawling | 0/3 | Not started | - |
 | 7. Web UI Shell | 0/3 | Not started | - |
 | 8. Authentication | 0/2 | Not started | - |
