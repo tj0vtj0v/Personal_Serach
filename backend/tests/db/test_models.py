@@ -13,8 +13,13 @@ def test_files_table_schema(db_engine):
     assert "size" in cols
     assert "created_at" in cols
     assert "updated_at" in cols
+    # SQLite reports unique=True columns as unique indexes, not as unique constraints.
+    # We check both to be safe and dialect-agnostic.
     unique_constraints = inspector.get_unique_constraints("files")
-    unique_cols = [col for uc in unique_constraints for col in uc["column_names"]]
+    unique_cols_from_constraints = [col for uc in unique_constraints for col in uc["column_names"]]
+    unique_indexes = [idx for idx in inspector.get_indexes("files") if idx.get("unique")]
+    unique_cols_from_indexes = [col for idx in unique_indexes for col in idx["column_names"]]
+    unique_cols = set(unique_cols_from_constraints) | set(unique_cols_from_indexes)
     assert "path" in unique_cols
 
 

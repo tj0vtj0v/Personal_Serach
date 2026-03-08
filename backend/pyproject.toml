@@ -3,7 +3,9 @@ name = "personalsearch-backend"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.18.0",
     "fastapi[standard]>=0.135.0",
+    "sqlalchemy>=2.0.40",
     "uvicorn[standard]>=0.41.0",
 ]
 
