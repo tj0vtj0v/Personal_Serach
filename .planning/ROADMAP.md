@@ -93,11 +93,11 @@ Plans:
   2. Predefined hardware profiles exist for RTX 4070 Ti (12GB), Jetson Xavier, and CPU-only VPS
   3. The detected profile automatically selects appropriate embedding model size and LLM model size (e.g., larger models for 4070 Ti, smaller for Xavier)
   4. A user can override the auto-detected profile via configuration file
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
+- [ ] 05-01-PLAN.md — Install nvidia-ml-py + psutil, write 8 RED-phase test stubs for hardware detection
+- [ ] 05-02-PLAN.md — Implement hardware.py (GREEN), fix version_check.py pitfall, add EMBEDDING_MODEL passthrough to factory.py, wire into main.py lifespan
 
 ### Phase 6: File Crawling
 **Goal**: The system discovers, tracks, and incrementally updates a catalog of all files across configured drives, with smart exclusions and cleanup of deleted files
