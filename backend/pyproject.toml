@@ -5,6 +5,9 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.18.0",
     "fastapi[standard]>=0.135.0",
+    "ollama>=0.6.1",
+    "qdrant-client>=1.17.0",
+    "sentence-transformers>=5.2.3",
     "sqlalchemy>=2.0.40",
     "uvicorn[standard]>=0.41.0",
 ]
