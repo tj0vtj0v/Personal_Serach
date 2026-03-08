@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-02-PLAN.md — Concrete providers and factory module (GREEN phase)
-last_updated: "2026-03-08T11:25:01.758Z"
+stopped_at: Completed 05-01-PLAN.md — Hardware detection RED-phase tests (8 failing stubs, nvidia-ml-py + psutil deps added)
+last_updated: "2026-03-08T20:16:34.103Z"
 last_activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 progress:
   total_phases: 9
   completed_phases: 4
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 10
+  completed_plans: 9
   percent: 55
 ---
 
@@ -58,6 +58,7 @@ Progress: [█████░░░░░] 55%
 | Phase 03-metadata-schema P02 | 5min | 2 tasks | 3 files |
 | Phase 04-provider-abstractions P01 | 4min | 2 tasks | 11 files |
 | Phase 04-provider-abstractions P02 | 1min | 2 tasks | 7 files |
+| Phase 05-hardware-profiles P01 | 3min | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -94,6 +95,9 @@ Recent decisions affecting current work:
 - [Phase 04-provider-abstractions]: QdrantClient(':memory:') for in-process VectorDB testing — real Qdrant logic, no custom fake
 - [Phase 04-provider-abstractions]: Lazy imports inside factory if-branches prevent ImportError when concrete library unavailable for a given provider
 - [Phase 04-provider-abstractions]: QdrantMemoryVectorDBProvider skips super().__init__() and directly sets self._client = QdrantClient(':memory:') to avoid network connection attempt
+- [Phase 05-hardware-profiles]: Use nvidia-ml-py (not community pynvml) — official NVIDIA bindings, pynvml package is deprecated
+- [Phase 05-hardware-profiles]: monkeypatch pynvml at module level (pynvml.nvmlInit) not at app.hardware to match library call site in hardware.py
+- [Phase 05-hardware-profiles]: Both NVMLError and OSError paths tested separately to cover nvmlInit failure modes (library absent vs driver not loaded)
 
 ### Pending Todos
 
@@ -106,6 +110,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-08T11:22:25.504Z
-Stopped at: Completed 04-02-PLAN.md — Concrete providers and factory module (GREEN phase)
+Last session: 2026-03-08T20:16:34.100Z
+Stopped at: Completed 05-01-PLAN.md — Hardware detection RED-phase tests (8 failing stubs, nvidia-ml-py + psutil deps added)
 Resume file: None

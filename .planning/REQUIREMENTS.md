@@ -13,7 +13,7 @@ Requirements for infrastructure-first MVP. Each maps to roadmap phases.
 - [x] **INFRA-02**: Docker Compose skeleton with GPU passthrough for all targets (Windows 4070 Ti, Jetson Xavier, VPS)
 - [x] **INFRA-03**: Metadata DB schema (SQLite) with files, chunks, index_runs tables
 - [x] **INFRA-04**: Provider abstraction interfaces (embedding, LLM, vector DB) for swappable backends
-- [ ] **INFRA-05**: Hardware profile configuration with auto-detection (GPU type, VRAM, CPU cores)
+- [x] **INFRA-05**: Hardware profile configuration with auto-detection (GPU type, VRAM, CPU cores)
 - [x] **INFRA-06**: Embedding model version tracking in metadata schema (startup mismatch check)
 
 ### Crawling
@@ -40,7 +40,7 @@ Requirements for infrastructure-first MVP. Each maps to roadmap phases.
 ### Deployment
 
 - [ ] **DEPLOY-01**: Docker Compose configurations for Windows (4070 Ti), Jetson Xavier, and VPS targets
-- [ ] **DEPLOY-02**: Hardware-adaptive model selection — auto-select embedding/LLM model size based on available GPU/VRAM
+- [x] **DEPLOY-02**: Hardware-adaptive model selection — auto-select embedding/LLM model size based on available GPU/VRAM
 - [ ] **DEPLOY-03**: Health check endpoints for all services (API, Qdrant, Ollama)
 
 ## v2 Requirements
@@ -104,7 +104,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-02 | Phase 2: Docker Foundation | Complete |
 | INFRA-03 | Phase 3: Metadata Schema | Complete |
 | INFRA-04 | Phase 4: Provider Abstractions | Complete |
-| INFRA-05 | Phase 5: Hardware Profiles | Pending |
+| INFRA-05 | Phase 5: Hardware Profiles | Complete |
 | INFRA-06 | Phase 3: Metadata Schema | Complete |
 | CRAWL-01 | Phase 6: File Crawling | Pending |
 | CRAWL-02 | Phase 6: File Crawling | Pending |
@@ -119,7 +119,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-01 | Phase 8: Authentication | Pending |
 | AUTH-02 | Phase 8: Authentication | Pending |
 | DEPLOY-01 | Phase 9: Deployment Configs | Pending |
-| DEPLOY-02 | Phase 5: Hardware Profiles | Pending |
+| DEPLOY-02 | Phase 5: Hardware Profiles | Complete |
 | DEPLOY-03 | Phase 9: Deployment Configs | Pending |
 
 **Coverage:**
