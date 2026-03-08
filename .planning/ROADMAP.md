@@ -175,7 +175,7 @@ Note: Phases 3, 4, and 7 only depend on Phase 1, so they could execute in parall
 |-------|----------------|--------|-----------|
 | 1. Project Scaffolding | 2/2 | Complete    | 2026-03-07 |
 | 2. Docker Foundation | 2/2 | Complete   | 2026-03-07 |
-| 3. Metadata Schema | 0/2 | Not started | - |
+| 3. Metadata Schema | 1/2 | In Progress|  |
 | 4. Provider Abstractions | 0/2 | Not started | - |
 | 5. Hardware Profiles | 0/2 | Not started | - |
 | 6. File Crawling | 0/3 | Not started | - |
