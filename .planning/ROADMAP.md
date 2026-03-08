@@ -63,11 +63,11 @@ Plans:
   2. The schema includes an embedding_model_version field that records which model produced each chunk's embedding
   3. On application startup, a mismatch check compares the current embedding model version against stored chunk versions and logs a clear warning if they differ
   4. Database migrations are handled cleanly (schema versioning via Alembic or equivalent)
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
+- [ ] 03-01-PLAN.md — SQLAlchemy 2.0 ORM models (File, Chunk, IndexRun), engine/session factory, Alembic migration, schema tests
+- [ ] 03-02-PLAN.md — Embedding model version mismatch check + FastAPI lifespan wiring
 
 ### Phase 4: Provider Abstractions
 **Goal**: Embedding, LLM, and vector DB backends are accessed through abstract interfaces, making any backend swappable without changing calling code
