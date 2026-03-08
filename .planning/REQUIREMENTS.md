@@ -14,7 +14,7 @@ Requirements for infrastructure-first MVP. Each maps to roadmap phases.
 - [x] **INFRA-03**: Metadata DB schema (SQLite) with files, chunks, index_runs tables
 - [ ] **INFRA-04**: Provider abstraction interfaces (embedding, LLM, vector DB) for swappable backends
 - [ ] **INFRA-05**: Hardware profile configuration with auto-detection (GPU type, VRAM, CPU cores)
-- [ ] **INFRA-06**: Embedding model version tracking in metadata schema (startup mismatch check)
+- [x] **INFRA-06**: Embedding model version tracking in metadata schema (startup mismatch check)
 
 ### Crawling
 
@@ -105,7 +105,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-03 | Phase 3: Metadata Schema | Complete |
 | INFRA-04 | Phase 4: Provider Abstractions | Pending |
 | INFRA-05 | Phase 5: Hardware Profiles | Pending |
-| INFRA-06 | Phase 3: Metadata Schema | Pending |
+| INFRA-06 | Phase 3: Metadata Schema | Complete |
 | CRAWL-01 | Phase 6: File Crawling | Pending |
 | CRAWL-02 | Phase 6: File Crawling | Pending |
 | CRAWL-03 | Phase 6: File Crawling | Pending |

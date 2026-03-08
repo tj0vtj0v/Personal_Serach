@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-01-PLAN.md — SQLite DB layer with Alembic migrations
-last_updated: "2026-03-08T10:52:43.874Z"
+stopped_at: Completed 03-02-PLAN.md — Embedding model version check with FastAPI lifespan hook
+last_updated: "2026-03-08T10:56:00.157Z"
 last_activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 progress:
   total_phases: 9
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
   percent: 55
 ---
 
@@ -55,6 +55,7 @@ Progress: [█████░░░░░] 55%
 | Phase 02-docker-foundation P02 | 1 | 1 tasks | 3 files |
 | Phase 02-docker-foundation P02 | 25min | 2 tasks | 7 files |
 | Phase 03-metadata-schema P01 | 3min | 2 tasks | 13 files |
+| Phase 03-metadata-schema P02 | 5min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,8 @@ Recent decisions affecting current work:
 - [Phase 03-metadata-schema]: SQLAlchemy 2.0 sync engine (not async) -- no concurrent async workload at this phase
 - [Phase 03-metadata-schema]: render_as_batch=True in Alembic env.py -- mandatory for SQLite ALTER TABLE support
 - [Phase 03-metadata-schema]: DATABASE_URL imported in both alembic/env.py and app/db/base.py -- prevents DB path mismatch between alembic CLI and runtime
+- [Phase 03-metadata-schema]: lifespan asynccontextmanager used instead of deprecated @app.on_event('startup') in FastAPI main.py
+- [Phase 03-metadata-schema]: CURRENT_EMBEDDING_MODEL as module-level constant enables monkeypatch.setattr in tests without env var reload
 
 ### Pending Todos
 
@@ -97,6 +100,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-08T10:52:43.871Z
-Stopped at: Completed 03-01-PLAN.md — SQLite DB layer with Alembic migrations
+Last session: 2026-03-08T10:56:00.153Z
+Stopped at: Completed 03-02-PLAN.md — Embedding model version check with FastAPI lifespan hook
 Resume file: None
