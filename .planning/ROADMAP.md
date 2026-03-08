@@ -109,12 +109,12 @@ Plans:
   3. On a second crawl run, only new or modified files (detected via content hash + mtime comparison) are flagged for re-processing -- unchanged files are skipped
   4. Files that no longer exist on disk are detected and their corresponding metadata and chunk records are removed from the database
   5. A crawl run creates an index_runs record with timestamp, file counts (new, modified, deleted, unchanged), and completion status
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
-- [ ] 06-03: TBD
+- [ ] 06-01-PLAN.md — RED phase: test package scaffold (conftest, file_tree fixture) + 13 failing test stubs for config/scanner/service
+- [ ] 06-02-PLAN.md — GREEN phase (CRAWL-01, CRAWL-02): implement CrawlConfig + FileScanner with Path.walk() and fnmatch exclusion pruning
+- [ ] 06-03-PLAN.md — GREEN phase (CRAWL-03, CRAWL-04): implement CrawlService (upsert, delete, IndexRun) + POST /api/crawl endpoint wiring
 
 ### Phase 7: Web UI Shell
 **Goal**: A complete SvelteKit search interface exists with all v1 display components rendered using stub/mock data, ready to be wired to real backend APIs in v2
