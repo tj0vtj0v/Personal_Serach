@@ -127,12 +127,12 @@ Plans:
   4. A streaming text animation simulates SSE-based LLM response delivery in the answer area
   5. Source file paths are displayed with each result and are copyable to clipboard
   6. The dual-perspective answer layout shows two side-by-side answer panels with different stub content
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
-- [ ] 07-03: TBD
+- [ ] 07-01-PLAN.md — Test infrastructure (vitest + @testing-library/svelte), stub-data.ts, and RED test stubs for all 6 UI requirements
+- [ ] 07-02-PLAN.md — Implement SearchBar, FilterPanel, ResultCard, ResultsList (UI-01, UI-02, UI-03, UI-05 GREEN)
+- [ ] 07-03-PLAN.md — Implement AnswerPanel + DualAnswerLayout, assemble root page, human-verify checkpoint (UI-04, UI-06 GREEN)
 
 ### Phase 8: Authentication
 **Goal**: Users must authenticate to access the application, with persistent sessions and configurable accounts
