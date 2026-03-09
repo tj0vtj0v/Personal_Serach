@@ -36,16 +36,16 @@
 
     <!-- Results + answers -->
     <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-6">
+      <!-- AI answer panels (above results) -->
+      <section>
+        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-3">AI Summary</h2>
+        <DualAnswerLayout active={searching} />
+      </section>
+
       <!-- Results list -->
       <section>
         <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-3">Results</h2>
         <ResultsList results={displayedResults} />
-      </section>
-
-      <!-- Dual answer panels -->
-      <section>
-        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-3">AI Perspectives</h2>
-        <DualAnswerLayout active={searching} />
       </section>
     </div>
   </div>

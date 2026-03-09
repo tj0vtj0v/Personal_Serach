@@ -9,9 +9,9 @@ describe('DualAnswerLayout (UI-06)', () => {
     expect(panels).toHaveLength(2);
   });
 
-  it('renders Perspective A and Perspective B headings', () => {
+  it('renders AI Summary headings', () => {
     render(DualAnswerLayout, { props: { active: false } });
-    expect(screen.getByText(/perspective a/i)).toBeInTheDocument();
-    expect(screen.getByText(/perspective b/i)).toBeInTheDocument();
+    expect(screen.getByText(/ai summary$/i)).toBeInTheDocument();
+    expect(screen.getByText(/ai summary \(alt\)/i)).toBeInTheDocument();
   });
 });

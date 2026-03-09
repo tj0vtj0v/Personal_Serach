@@ -30,7 +30,11 @@
     <h3 class="text-white font-medium truncate">{result.filename}</h3>
 
     <div class="flex items-center gap-2">
-      <span class="text-xs text-slate-400 truncate flex-1">{result.path}</span>
+      <a
+        href="file:///{result.path}"
+        title={result.path}
+        class="text-xs text-slate-500 hover:text-slate-300 truncate flex-1 underline decoration-slate-600 hover:decoration-slate-400"
+      >{result.path}</a>
       <button
         onclick={copyPath}
         aria-label="Copy path"

@@ -16,7 +16,7 @@
 
   let filteredResults = $derived.by(() => {
     return results.filter((r) => {
-      if (filterFolder && !r.path.startsWith(filterFolder)) return false;
+      if (filterFolder && !r.path.includes(filterFolder)) return false;
       if (filterType && r.fileType !== filterType) return false;
       if (filterDateFrom && r.modifiedDate < filterDateFrom) return false;
       if (filterDateTo && r.modifiedDate > filterDateTo) return false;
@@ -56,24 +56,23 @@
     </select>
   </div>
 
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1 flex-1">
-      <label for="date-from" class="text-sm text-slate-300">From</label>
-      <input
-        id="date-from"
-        type="date"
-        bind:value={filterDateFrom}
-        class="px-3 py-1.5 rounded bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500 text-sm"
-      />
-    </div>
-    <div class="flex flex-col gap-1 flex-1">
-      <label for="date-to" class="text-sm text-slate-300">To</label>
-      <input
-        id="date-to"
-        type="date"
-        bind:value={filterDateTo}
-        class="px-3 py-1.5 rounded bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500 text-sm"
-      />
-    </div>
+  <div class="flex flex-col gap-1">
+    <label for="date-from" class="text-sm text-slate-300">From</label>
+    <input
+      id="date-from"
+      type="date"
+      bind:value={filterDateFrom}
+      class="px-3 py-1.5 rounded bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500 text-sm"
+    />
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label for="date-to" class="text-sm text-slate-300">To</label>
+    <input
+      id="date-to"
+      type="date"
+      bind:value={filterDateTo}
+      class="px-3 py-1.5 rounded bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500 text-sm"
+    />
   </div>
 </div>
