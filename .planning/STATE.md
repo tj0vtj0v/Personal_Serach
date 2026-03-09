@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 06-01-PLAN.md — File crawling TDD RED phase, 12 failing stubs for CrawlConfig/FileScanner/CrawlService
-last_updated: "2026-03-09T06:50:25.697Z"
+stopped_at: Completed 06-02-PLAN.md — CrawlConfig and FileScanner GREEN phase, 7 tests passing
+last_updated: "2026-03-09T06:56:26.411Z"
 last_activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 13
-  completed_plans: 11
+  completed_plans: 12
   percent: 55
 ---
 
@@ -61,6 +61,7 @@ Progress: [█████░░░░░] 55%
 | Phase 05-hardware-profiles P01 | 3min | 1 tasks | 3 files |
 | Phase 05-hardware-profiles P02 | 20min | 3 tasks | 5 files |
 | Phase 06-file-crawling P01 | 5min | 2 tasks | 6 files |
+| Phase 06-file-crawling P02 | 3min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -105,6 +106,9 @@ Recent decisions affecting current work:
 - [Phase 05-hardware-profiles]: HARDWARE_PROFILE env var checked before GPU detection — override wins, no unnecessary pynvml calls
 - [Phase 06-file-crawling]: Deferred imports inside TDD RED test function bodies — avoids collection-time ImportError while preserving meaningful RED failure
 - [Phase 06-file-crawling]: test_index_run_failure patches service._scan_paths — plan 03 must expose this method name for monkeypatching
+- [Phase 06-file-crawling]: load_crawl_config accepts optional path arg (positional) matching actual test API — plan described only no-arg form
+- [Phase 06-file-crawling]: FileScanner exposes both scan(root) and scan_many(roots) — tests use both; scan() wraps _scan_root directly
+- [Phase 06-file-crawling]: compute_hash placed in scanner.py (pure filesystem op) so CrawlService imports it from there
 
 ### Pending Todos
 
@@ -117,6 +121,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-09T06:50:25.694Z
-Stopped at: Completed 06-01-PLAN.md — File crawling TDD RED phase, 12 failing stubs for CrawlConfig/FileScanner/CrawlService
+Last session: 2026-03-09T06:56:26.408Z
+Stopped at: Completed 06-02-PLAN.md — CrawlConfig and FileScanner GREEN phase, 7 tests passing
 Resume file: None
