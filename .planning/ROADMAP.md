@@ -178,7 +178,7 @@ Note: Phases 3, 4, and 7 only depend on Phase 1, so they could execute in parall
 | 3. Metadata Schema | 2/2 | Complete   | 2026-03-08 |
 | 4. Provider Abstractions | 2/2 | Complete   | 2026-03-08 |
 | 5. Hardware Profiles | 2/2 | Complete   | 2026-03-08 |
-| 6. File Crawling | 0/3 | Not started | - |
+| 6. File Crawling | 1/3 | In Progress|  |
 | 7. Web UI Shell | 0/3 | Not started | - |
 | 8. Authentication | 0/2 | Not started | - |
 | 9. Deployment Configs | 0/2 | Not started | - |

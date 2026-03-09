@@ -18,10 +18,10 @@ Requirements for infrastructure-first MVP. Each maps to roadmap phases.
 
 ### Crawling
 
-- [ ] **CRAWL-01**: File discovery across configured drives/paths with recursive traversal
-- [ ] **CRAWL-02**: Smart file exclusion patterns (.git, IDE configs, __pycache__, node_modules, build artifacts)
-- [ ] **CRAWL-03**: Incremental change detection via content hash + mtime comparison
-- [ ] **CRAWL-04**: Deleted file cleanup — remove chunks for files no longer present on disk
+- [x] **CRAWL-01**: File discovery across configured drives/paths with recursive traversal
+- [x] **CRAWL-02**: Smart file exclusion patterns (.git, IDE configs, __pycache__, node_modules, build artifacts)
+- [x] **CRAWL-03**: Incremental change detection via content hash + mtime comparison
+- [x] **CRAWL-04**: Deleted file cleanup — remove chunks for files no longer present on disk
 
 ### Search Interface
 
@@ -106,10 +106,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-04 | Phase 4: Provider Abstractions | Complete |
 | INFRA-05 | Phase 5: Hardware Profiles | Complete |
 | INFRA-06 | Phase 3: Metadata Schema | Complete |
-| CRAWL-01 | Phase 6: File Crawling | Pending |
-| CRAWL-02 | Phase 6: File Crawling | Pending |
-| CRAWL-03 | Phase 6: File Crawling | Pending |
-| CRAWL-04 | Phase 6: File Crawling | Pending |
+| CRAWL-01 | Phase 6: File Crawling | Complete |
+| CRAWL-02 | Phase 6: File Crawling | Complete |
+| CRAWL-03 | Phase 6: File Crawling | Complete |
+| CRAWL-04 | Phase 6: File Crawling | Complete |
 | UI-01 | Phase 7: Web UI Shell | Pending |
 | UI-02 | Phase 7: Web UI Shell | Pending |
 | UI-03 | Phase 7: Web UI Shell | Pending |
