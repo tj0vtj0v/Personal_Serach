@@ -29,7 +29,11 @@ describe('ResultCard (UI-03, UI-05)', () => {
 
   it('calls navigator.clipboard.writeText with the path on copy click (UI-05)', async () => {
     const writeMock = vi.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, { clipboard: { writeText: writeMock } });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: writeMock },
+      writable: true,
+      configurable: true,
+    });
     render(ResultCard, { props: { result: STUB_RESULTS[0] } });
     await fireEvent.click(screen.getByRole('button', { name: /copy/i }));
     expect(writeMock).toHaveBeenCalledWith('D:/Photos/2024/vacation-photo.jpg');
