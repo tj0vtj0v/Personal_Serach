@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 07-03-PLAN.md — AnswerPanel, DualAnswerLayout, root page assembly; 17 tests GREEN; awaiting human-verify checkpoint
-last_updated: "2026-03-09T13:12:44.001Z"
+stopped_at: Completed 07-03-PLAN.md — AnswerPanel, DualAnswerLayout, root page, 5 UI fixes from human-verify; 17 tests GREEN; Phase 7 complete
+last_updated: "2026-03-09T13:58:21.820Z"
 last_activity: 2026-03-09 -- Completed 07-02 Core display components (SearchBar, FilterPanel, ResultCard, ResultsList)
 progress:
   total_phases: 9
@@ -66,6 +66,7 @@ Progress: [██████░░░░] 60%
 | Phase 07-web-ui-shell P01 | 8min | 2 tasks | 9 files |
 | Phase 07-web-ui-shell P02 | 2min | 2 tasks | 5 files |
 | Phase 07-web-ui-shell P03 | 1min | 2 tasks | 3 files |
+| Phase 07-web-ui-shell P03 | 5min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,8 @@ Recent decisions affecting current work:
 - [Phase 07-web-ui-shell]: $effect reads active synchronously before setInterval call — ensures re-run when active prop changes
 - [Phase 07-web-ui-shell]: setTimeout restart pattern in handleSearch: searching=false + setTimeout(searching=true, 0) ensures $effect reset cycle completes before new stream starts
 - [Phase 07-web-ui-shell]: charIndex is $state (not captured closure variable) — setInterval callback always reads current value, avoiding stale closure bugs
+- [Phase 07-web-ui-shell]: Folder filter changed to includes() (contains-match) from startsWith() — matches files anywhere in a folder tree, not just at root
+- [Phase 07-web-ui-shell]: AI Summary / AI Summary (Alt) headings replace Perspective A/B — simpler naming aligned with user mental model
 
 ### Pending Todos
 
@@ -135,6 +138,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-09T13:12:43.998Z
-Stopped at: Completed 07-03-PLAN.md — AnswerPanel, DualAnswerLayout, root page assembly; 17 tests GREEN; awaiting human-verify checkpoint
+Last session: 2026-03-09T13:58:21.816Z
+Stopped at: Completed 07-03-PLAN.md — AnswerPanel, DualAnswerLayout, root page, 5 UI fixes from human-verify; 17 tests GREEN; Phase 7 complete
 Resume file: None
