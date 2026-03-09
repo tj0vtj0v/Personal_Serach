@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 06-03-PLAN.md — CrawlService GREEN phase, all 12 crawl tests passing, POST /api/crawl wired
-last_updated: "2026-03-09T12:41:04.030Z"
+stopped_at: Completed 07-01-PLAN.md — Vitest setup with happy-dom, stub-data.ts, and 5 RED test files for UI-01 through UI-06
+last_updated: "2026-03-09T13:05:33.591Z"
 last_activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 progress:
   total_phases: 9
   completed_phases: 6
-  total_plans: 13
-  completed_plans: 13
+  total_plans: 16
+  completed_plans: 14
   percent: 55
 ---
 
@@ -63,6 +63,7 @@ Progress: [█████░░░░░] 55%
 | Phase 06-file-crawling P01 | 5min | 2 tasks | 6 files |
 | Phase 06-file-crawling P02 | 3min | 2 tasks | 2 files |
 | Phase 06-file-crawling P03 | 4min | 2 tasks | 5 files |
+| Phase 07-web-ui-shell P01 | 8min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -113,6 +114,9 @@ Recent decisions affecting current work:
 - [Phase 06-file-crawling]: CrawlService.crawl() accepts roots list directly — tests pass paths as args, stats returned as plain dict
 - [Phase 06-file-crawling]: crawl_config.json placed in backend/data/ — load_crawl_config defaults to ./data/crawl_config.json from CWD (backend/)
 - [Phase 06-file-crawling]: POST /api/crawl router reads config then passes paths/exclusions to CrawlService.crawl()
+- [Phase 07-web-ui-shell]: happy-dom replaces jsdom: jsdom 27 ESM-only CSS deps (ERR_REQUIRE_ESM) incompatible with vitest forks pool — happy-dom has no such dependency
+- [Phase 07-web-ui-shell]: defineConfig imported from vitest/config (not vite) so test property is typed and recognized
+- [Phase 07-web-ui-shell]: resolve.conditions browser prevents SvelteKit SSR transforms during test execution in happy-dom
 
 ### Pending Todos
 
@@ -125,6 +129,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-09T12:36:50.951Z
-Stopped at: Completed 06-03-PLAN.md — CrawlService GREEN phase, all 12 crawl tests passing, POST /api/crawl wired
+Last session: 2026-03-09T13:05:33.588Z
+Stopped at: Completed 07-01-PLAN.md — Vitest setup with happy-dom, stub-data.ts, and 5 RED test files for UI-01 through UI-06
 Resume file: None

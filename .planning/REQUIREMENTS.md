@@ -25,12 +25,12 @@ Requirements for infrastructure-first MVP. Each maps to roadmap phases.
 
 ### Search Interface
 
-- [ ] **UI-01**: SvelteKit web UI with search bar, results panel, and answer display area
-- [ ] **UI-02**: Filter controls for folder path, file type, and date range
-- [ ] **UI-03**: Inline image thumbnail previews in search results
-- [ ] **UI-04**: Streaming LLM response display via SSE (Server-Sent Events)
-- [ ] **UI-05**: Source file paths displayed with every result (copyable)
-- [ ] **UI-06**: Dual-perspective answer display — two LLM responses with different angles side by side
+- [x] **UI-01**: SvelteKit web UI with search bar, results panel, and answer display area
+- [x] **UI-02**: Filter controls for folder path, file type, and date range
+- [x] **UI-03**: Inline image thumbnail previews in search results
+- [x] **UI-04**: Streaming LLM response display via SSE (Server-Sent Events)
+- [x] **UI-05**: Source file paths displayed with every result (copyable)
+- [x] **UI-06**: Dual-perspective answer display — two LLM responses with different angles side by side
 
 ### Authentication
 
@@ -110,12 +110,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CRAWL-02 | Phase 6: File Crawling | Complete |
 | CRAWL-03 | Phase 6: File Crawling | Complete |
 | CRAWL-04 | Phase 6: File Crawling | Complete |
-| UI-01 | Phase 7: Web UI Shell | Pending |
-| UI-02 | Phase 7: Web UI Shell | Pending |
-| UI-03 | Phase 7: Web UI Shell | Pending |
-| UI-04 | Phase 7: Web UI Shell | Pending |
-| UI-05 | Phase 7: Web UI Shell | Pending |
-| UI-06 | Phase 7: Web UI Shell | Pending |
+| UI-01 | Phase 7: Web UI Shell | Complete |
+| UI-02 | Phase 7: Web UI Shell | Complete |
+| UI-03 | Phase 7: Web UI Shell | Complete |
+| UI-04 | Phase 7: Web UI Shell | Complete |
+| UI-05 | Phase 7: Web UI Shell | Complete |
+| UI-06 | Phase 7: Web UI Shell | Complete |
 | AUTH-01 | Phase 8: Authentication | Pending |
 | AUTH-02 | Phase 8: Authentication | Pending |
 | DEPLOY-01 | Phase 9: Deployment Configs | Pending |
