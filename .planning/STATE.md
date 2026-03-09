@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 06-02-PLAN.md — CrawlConfig and FileScanner GREEN phase, 7 tests passing
-last_updated: "2026-03-09T06:56:26.411Z"
+stopped_at: Completed 06-03-PLAN.md — CrawlService GREEN phase, all 12 crawl tests passing, POST /api/crawl wired
+last_updated: "2026-03-09T12:36:50.954Z"
 last_activity: 2026-03-07 -- Completed 02-01 Docker foundation base artifacts (Dockerfiles, compose.yml, smoke-test)
 progress:
   total_phases: 9
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 13
-  completed_plans: 12
+  completed_plans: 13
   percent: 55
 ---
 
@@ -62,6 +62,7 @@ Progress: [█████░░░░░] 55%
 | Phase 05-hardware-profiles P02 | 20min | 3 tasks | 5 files |
 | Phase 06-file-crawling P01 | 5min | 2 tasks | 6 files |
 | Phase 06-file-crawling P02 | 3min | 2 tasks | 2 files |
+| Phase 06-file-crawling P03 | 4min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -109,6 +110,9 @@ Recent decisions affecting current work:
 - [Phase 06-file-crawling]: load_crawl_config accepts optional path arg (positional) matching actual test API — plan described only no-arg form
 - [Phase 06-file-crawling]: FileScanner exposes both scan(root) and scan_many(roots) — tests use both; scan() wraps _scan_root directly
 - [Phase 06-file-crawling]: compute_hash placed in scanner.py (pure filesystem op) so CrawlService imports it from there
+- [Phase 06-file-crawling]: CrawlService.crawl() accepts roots list directly — tests pass paths as args, stats returned as plain dict
+- [Phase 06-file-crawling]: crawl_config.json placed in backend/data/ — load_crawl_config defaults to ./data/crawl_config.json from CWD (backend/)
+- [Phase 06-file-crawling]: POST /api/crawl router reads config then passes paths/exclusions to CrawlService.crawl()
 
 ### Pending Todos
 
@@ -121,6 +125,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-09T06:56:26.408Z
-Stopped at: Completed 06-02-PLAN.md — CrawlConfig and FileScanner GREEN phase, 7 tests passing
+Last session: 2026-03-09T12:36:50.951Z
+Stopped at: Completed 06-03-PLAN.md — CrawlService GREEN phase, all 12 crawl tests passing, POST /api/crawl wired
 Resume file: None
