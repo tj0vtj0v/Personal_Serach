@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 07-02-PLAN.md — SearchBar, FilterPanel, ResultCard, ResultsList components; 12 tests GREEN
-last_updated: "2026-03-09T13:09:39.331Z"
+stopped_at: Completed 07-03-PLAN.md — AnswerPanel, DualAnswerLayout, root page assembly; 17 tests GREEN; awaiting human-verify checkpoint
+last_updated: "2026-03-09T13:12:44.001Z"
 last_activity: 2026-03-09 -- Completed 07-02 Core display components (SearchBar, FilterPanel, ResultCard, ResultsList)
 progress:
   total_phases: 9
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 16
-  completed_plans: 15
+  completed_plans: 16
   percent: 60
 ---
 
@@ -65,6 +65,7 @@ Progress: [██████░░░░] 60%
 | Phase 06-file-crawling P03 | 4min | 2 tasks | 5 files |
 | Phase 07-web-ui-shell P01 | 8min | 2 tasks | 9 files |
 | Phase 07-web-ui-shell P02 | 2min | 2 tasks | 5 files |
+| Phase 07-web-ui-shell P03 | 1min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -119,6 +120,9 @@ Recent decisions affecting current work:
 - [Phase 07-web-ui-shell]: defineConfig imported from vitest/config (not vite) so test property is typed and recognized
 - [Phase 07-web-ui-shell]: resolve.conditions browser prevents SvelteKit SSR transforms during test execution in happy-dom
 - [Phase 07-web-ui-shell]: Object.defineProperty required for navigator.clipboard mock in happy-dom — clipboard is getter-only, Object.assign throws TypeError
+- [Phase 07-web-ui-shell]: $effect reads active synchronously before setInterval call — ensures re-run when active prop changes
+- [Phase 07-web-ui-shell]: setTimeout restart pattern in handleSearch: searching=false + setTimeout(searching=true, 0) ensures $effect reset cycle completes before new stream starts
+- [Phase 07-web-ui-shell]: charIndex is $state (not captured closure variable) — setInterval callback always reads current value, avoiding stale closure bugs
 
 ### Pending Todos
 
@@ -131,6 +135,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-09T13:09:39.328Z
-Stopped at: Completed 07-02-PLAN.md — SearchBar, FilterPanel, ResultCard, ResultsList components; 12 tests GREEN
+Last session: 2026-03-09T13:12:43.998Z
+Stopped at: Completed 07-03-PLAN.md — AnswerPanel, DualAnswerLayout, root page assembly; 17 tests GREEN; awaiting human-verify checkpoint
 Resume file: None
