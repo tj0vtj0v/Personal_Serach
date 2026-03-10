@@ -14,9 +14,29 @@ services:
     environment:
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=all
+    deploy:
+      resources:
+        limits:
+          memory: 8G
 
   backend:
     runtime: nvidia
     environment:
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  qdrant:
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  frontend:
+    deploy:
+      resources:
+        limits:
+          memory: 512M

@@ -8,6 +8,8 @@ services:
   backend:
     deploy:
       resources:
+        limits:
+          memory: 2G
         reservations:
           devices:
             - driver: nvidia
@@ -17,8 +19,22 @@ services:
   ollama:
     deploy:
       resources:
+        limits:
+          memory: 8G
         reservations:
           devices:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+
+  qdrant:
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  frontend:
+    deploy:
+      resources:
+        limits:
+          memory: 512M
