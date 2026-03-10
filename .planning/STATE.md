@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 09-01-PLAN.md — HTTP healthchecks, resource limits, public health confirmed
-last_updated: "2026-03-10T10:39:16.402Z"
+stopped_at: "Completed 09-02 automated tasks (checkpoint:human-verify Task 3 pending)"
+last_updated: "2026-03-10T10:42:51.523Z"
 last_activity: 2026-03-10 -- Completed 08-01 JWT httpOnly cookie auth backend (9 auth tests GREEN, 46 total tests passing)
 progress:
   total_phases: 9
-  completed_phases: 8
+  completed_phases: 9
   total_plans: 20
-  completed_plans: 19
+  completed_plans: 20
   percent: 94
 ---
 
@@ -70,6 +70,7 @@ Progress: [█████████░] 94%
 | Phase 08-authentication P01 | 2min | 2 tasks | 13 files |
 | Phase 08-authentication P02 | 35min | 3 tasks | 13 files |
 | Phase 09-deployment-configs P01 | 5min | 3 tasks | 4 files |
+| Phase 09-deployment-configs P02 | 5min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -138,6 +139,8 @@ Recent decisions affecting current work:
 - [Phase 08-authentication]: Health endpoint is public (no auth dependency) — required for Docker/Compose container healthchecks
 - [Phase 09-deployment-configs]: Ollama start_period 60s and retries 5 — cold-start tolerance without blocking readiness
 - [Phase 09-deployment-configs]: compose.4070ti.yml limits+reservations merged in single deploy.resources block — required for valid Compose schema
+- [Phase 09-deployment-configs]: deploy.sh defaults to vps target so first-run on VPS gets resource limits automatically
+- [Phase 09-deployment-configs]: VPS overlay cpus 2.0 for ollama prevents backend starvation on 2-4 vCPU hosts
 
 ### Pending Todos
 
@@ -150,6 +153,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T10:39:16.397Z
-Stopped at: Completed 09-01-PLAN.md — HTTP healthchecks, resource limits, public health confirmed
+Last session: 2026-03-10T10:42:51.519Z
+Stopped at: Completed 09-02 automated tasks (checkpoint:human-verify Task 3 pending)
 Resume file: None
