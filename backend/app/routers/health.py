@@ -1,8 +1,6 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
-from app.auth.dependencies import get_current_user
-
-router = APIRouter(tags=["health"], dependencies=[Depends(get_current_user)])
+router = APIRouter(tags=["health"])
 
 
 @router.get("/health")

@@ -8,6 +8,8 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       - DATA_MOUNT=${DATA_MOUNT:-/mnt}
+      - AUTH_USERNAME=${AUTH_USERNAME:-admin}
+      - AUTH_PASSWORD=${AUTH_PASSWORD:-admin}
     volumes:
       - ${DATA_MOUNT:-/mnt}:${DATA_MOUNT:-/mnt}:ro
     depends_on:

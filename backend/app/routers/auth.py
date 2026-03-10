@@ -4,8 +4,6 @@ from typing import Annotated
 
 from app.auth.config import auth_settings
 from app.auth.jwt import create_access_token
-from app.auth.password import verify_password
-
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
@@ -14,10 +12,10 @@ async def login(
     response: Response,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
 ) -> dict:
-    if form_data.username != auth_settings.auth_username:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    if not auth_settings.auth_password_hash or not verify_password(
-        form_data.password, auth_settings.auth_password_hash
+    if (
+        form_data.username != auth_settings.auth_username
+        or not auth_settings.auth_password
+        or form_data.password != auth_settings.auth_password
     ):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     token = create_access_token(form_data.username)
