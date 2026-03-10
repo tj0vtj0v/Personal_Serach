@@ -3,7 +3,7 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import health, crawl
+from app.routers import health, crawl, auth
 from app.db.base import engine
 from app.db.models import Base
 from app.db.version_check import check_embedding_model_version
@@ -40,7 +40,9 @@ app.add_middleware(
     allow_origins=["http://localhost:5173", "http://localhost:3000"],
     allow_methods=["*"],
     allow_headers=["*"],
+    allow_credentials=True,
 )
 
 app.include_router(health.router, prefix="/api")
 app.include_router(crawl.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")

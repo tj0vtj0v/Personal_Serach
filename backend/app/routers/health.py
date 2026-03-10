@@ -1,6 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-router = APIRouter(tags=["health"])
+from app.auth.dependencies import get_current_user
+
+router = APIRouter(tags=["health"], dependencies=[Depends(get_current_user)])
+
 
 @router.get("/health")
 async def health_check() -> dict:
