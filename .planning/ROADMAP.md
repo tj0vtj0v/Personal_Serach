@@ -158,11 +158,11 @@ Plans:
   2. Health check endpoints exist for the API server (`/api/health`), Qdrant (native health endpoint), and Ollama (model availability check)
   3. `docker compose up` on any target starts all services and reports healthy status within a reasonable timeout
   4. A deployment target can be selected and launched with a single command or script
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 09-01: TBD
-- [ ] 09-02: TBD
+- [ ] 09-01-PLAN.md — HTTP healthchecks for Qdrant/Ollama, resource limits in GPU overlay files, public health test
+- [ ] 09-02-PLAN.md — VPS overlay, .env.example update, scripts/deploy.sh single-command launcher
 
 ## Progress
 
