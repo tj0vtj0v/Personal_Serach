@@ -143,11 +143,11 @@ Plans:
   2. A user can log in with configured credentials and receive a JWT token
   3. The session persists across browser refreshes and tab closures (token stored in httpOnly cookie or localStorage)
   4. A user can log out, which invalidates their session and returns them to the login page
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 08-01: TBD
-- [ ] 08-02: TBD
+- [ ] 08-01-PLAN.md — Install PyJWT + pwdlib, backend auth module (config/jwt/password/dependencies), auth router (login/logout), protect existing routes (AUTH-01)
+- [ ] 08-02-PLAN.md — SvelteKit hooks.server.ts sequence(), login page + form action, human-verify checkpoint (AUTH-02)
 
 ### Phase 9: Deployment Configs
 **Goal**: Production-ready Docker Compose configurations exist for each hardware target with health monitoring for all services
