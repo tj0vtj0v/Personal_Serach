@@ -181,4 +181,4 @@ Note: Phases 3, 4, and 7 only depend on Phase 1, so they could execute in parall
 | 6. File Crawling | 2/3 | In Progress|  |
 | 7. Web UI Shell | 3/3 | Complete   | 2026-03-09 |
 | 8. Authentication | 2/2 | Complete   | 2026-03-10 |
-| 9. Deployment Configs | 0/2 | Not started | - |
+| 9. Deployment Configs | 1/2 | In Progress|  |

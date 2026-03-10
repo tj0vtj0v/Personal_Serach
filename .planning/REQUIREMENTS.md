@@ -39,9 +39,9 @@ Requirements for infrastructure-first MVP. Each maps to roadmap phases.
 
 ### Deployment
 
-- [ ] **DEPLOY-01**: Docker Compose configurations for Windows (4070 Ti), Jetson Xavier, and VPS targets
+- [x] **DEPLOY-01**: Docker Compose configurations for Windows (4070 Ti), Jetson Xavier, and VPS targets
 - [x] **DEPLOY-02**: Hardware-adaptive model selection — auto-select embedding/LLM model size based on available GPU/VRAM
-- [ ] **DEPLOY-03**: Health check endpoints for all services (API, Qdrant, Ollama)
+- [x] **DEPLOY-03**: Health check endpoints for all services (API, Qdrant, Ollama)
 
 ## v2 Requirements
 
@@ -118,9 +118,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-06 | Phase 7: Web UI Shell | Complete |
 | AUTH-01 | Phase 8: Authentication | Complete |
 | AUTH-02 | Phase 8: Authentication | Complete |
-| DEPLOY-01 | Phase 9: Deployment Configs | Pending |
+| DEPLOY-01 | Phase 9: Deployment Configs | Complete |
 | DEPLOY-02 | Phase 5: Hardware Profiles | Complete |
-| DEPLOY-03 | Phase 9: Deployment Configs | Pending |
+| DEPLOY-03 | Phase 9: Deployment Configs | Complete |
 
 **Coverage:**
 - v1 requirements: 21 total

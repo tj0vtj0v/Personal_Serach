@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 08-02-PLAN.md — SvelteKit auth wall, all 5 browser scenarios verified
-last_updated: "2026-03-10T01:52:17.250Z"
+stopped_at: Completed 09-01-PLAN.md — HTTP healthchecks, resource limits, public health confirmed
+last_updated: "2026-03-10T10:39:16.402Z"
 last_activity: 2026-03-10 -- Completed 08-01 JWT httpOnly cookie auth backend (9 auth tests GREEN, 46 total tests passing)
 progress:
   total_phases: 9
   completed_phases: 8
-  total_plans: 18
-  completed_plans: 18
+  total_plans: 20
+  completed_plans: 19
   percent: 94
 ---
 
@@ -69,6 +69,7 @@ Progress: [█████████░] 94%
 | Phase 07-web-ui-shell P03 | 5min | 3 tasks | 6 files |
 | Phase 08-authentication P01 | 2min | 2 tasks | 13 files |
 | Phase 08-authentication P02 | 35min | 3 tasks | 13 files |
+| Phase 09-deployment-configs P01 | 5min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -135,6 +136,8 @@ Recent decisions affecting current work:
 - [Phase 08-authentication]: PUBLIC_ROUTES includes /api/auth/ so login POST is not blocked by authHandle before reaching apiProxyHandle
 - [Phase 08-authentication]: Auth simplified to plaintext AUTH_PASSWORD env var — Argon2id hash setup added friction for single-user personal tool
 - [Phase 08-authentication]: Health endpoint is public (no auth dependency) — required for Docker/Compose container healthchecks
+- [Phase 09-deployment-configs]: Ollama start_period 60s and retries 5 — cold-start tolerance without blocking readiness
+- [Phase 09-deployment-configs]: compose.4070ti.yml limits+reservations merged in single deploy.resources block — required for valid Compose schema
 
 ### Pending Todos
 
@@ -147,6 +150,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T01:42:48.243Z
-Stopped at: Completed 08-02-PLAN.md — SvelteKit auth wall, all 5 browser scenarios verified
+Last session: 2026-03-10T10:39:16.397Z
+Stopped at: Completed 09-01-PLAN.md — HTTP healthchecks, resource limits, public health confirmed
 Resume file: None
