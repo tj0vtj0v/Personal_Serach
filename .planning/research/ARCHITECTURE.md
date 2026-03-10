@@ -1,517 +1,649 @@
 # Architecture Patterns
 
-**Domain:** Self-hosted RAG personal search system
-**Researched:** 2026-03-06
-**Confidence:** MEDIUM (based on established RAG patterns; no live verification of latest library versions)
+**Domain:** Self-hosted RAG personal search system — v2.0 integration architecture
+**Researched:** 2026-03-11
+**Confidence:** HIGH (based on direct inspection of v1.0 codebase + verified library documentation)
 
-## Recommended Architecture
+---
 
-PersonalSearch is best structured as a **pipeline-oriented microservice architecture** with two distinct workflows sharing common infrastructure. This is the dominant pattern in self-hosted RAG systems because the indexing workload (batch, GPU-heavy, scheduled) has fundamentally different runtime characteristics from the query workload (interactive, latency-sensitive, on-demand).
+## Context: What v1.0 Shipped
+
+The existing codebase is a clean foundation. Understanding exactly what exists prevents accidental duplication or contradiction:
+
+**Existing modules (do not recreate):**
+- `backend/app/db/models.py` — SQLAlchemy 2.0 ORM: `File`, `Chunk`, `IndexRun` tables
+- `backend/app/providers/base.py` — `@runtime_checkable` Protocols: `EmbeddingProvider`, `LLMProvider`, `VectorDBProvider`
+- `backend/app/providers/factory.py` — env-var-driven factory for all three providers
+- `backend/app/providers/embedding/sentence_transformers.py` — concrete embedding impl
+- `backend/app/providers/llm/ollama.py` — Ollama LLM impl (uses `generate(prompt: str) -> str`)
+- `backend/app/providers/vector_db/qdrant.py` — Qdrant impl (`upsert`, `search`, `ensure_collection`)
+- `backend/app/crawl/scanner.py` — `FileScanner` + `compute_hash` (SHA-256 streaming)
+- `backend/app/crawl/service.py` — `CrawlService.crawl()`: discovers files, diffs against DB, upserts/deletes `File` rows. No extraction.
+- `backend/app/auth/password.py` — `pwdlib.PasswordHash.recommended()` (already hashes passwords — Argon2id or bcrypt depending on pwdlib defaults)
+- `backend/app/main.py` — FastAPI app with hardware detection at startup, JWT auth, three routers: `/api/health`, `/api/crawl`, `/api/auth`
+- `frontend/src/` — SvelteKit 5 UI shell: `SearchBar`, `ResultsList`, `AnswerPanel`, `FilterPanel`, `ResultCard`, `DualAnswerLayout` — all wired to stub data
+- Alembic migration `0001_initial_schema.py` — creates `files`, `chunks`, `index_runs`
+
+**Key v1.0 constraints to preserve:**
+- `CrawlService` receives a `Session` directly (sync SQLAlchemy) — no async DB yet
+- `VectorDBProvider.search()` returns `list[dict]` — payload is arbitrary, no typed result model yet
+- `LLMProvider.generate(prompt: str) -> str` — no streaming interface yet
+- Auth: single user, `pwdlib` hashing already in place (good foundation for multi-user)
+- Docker Compose overlays exist for three targets: `compose.windows.yml`, `compose.jetson.yml`, `compose.vps.yml`
+
+---
+
+## Recommended Architecture for v2.0
 
 ### High-Level System Diagram
 
 ```
-                         +------------------+
-                         |   Web Search UI  |
-                         |   (SvelteKit /   |
-                         |    Next.js)      |
-                         +--------+---------+
-                                  |
-                         +--------+---------+
-                         |    API Gateway   |
-                         |  (FastAPI/Litestar)|
-                         +--------+---------+
-                                  |
-              +-------------------+-------------------+
-              |                                       |
-    +---------+---------+               +-------------+-------------+
-    |  Query Pipeline   |               |   Indexing Pipeline       |
-    |                   |               |   (Scheduled Worker)      |
-    | 1. Query Embed    |               |                           |
-    | 2. Vector Search  |               | 1. File Discovery         |
-    | 3. Rerank         |               | 2. Filter/Dedup           |
-    | 4. Relevance Gate |               | 3. Extract (OCR/Parse)    |
-    | 5. Web Fallback   |               | 4. Chunk                  |
-    | 6. LLM Generate   |               | 5. Embed                  |
-    +---+-------+---+---+               | 6. Face Detection         |
-        |       |   |                   | 7. Store                  |
-        |       |   |                   +---+-------+---+-----------+
-        |       |   |                       |       |   |
-   +----+--+ +--+---+--+ +---------+  +----+--+ +--+---+--+
-   |Vector | |  LLM    | |  Web    |  |Vector | | File    |
-   |  DB   | | Server  | | Search  |  |  DB   | | System  |
-   +-------+ +---------+ +---------+  +-------+ +---------+
-   (Qdrant)  (Ollama/     (SearXNG/   (shared)   (mounted
-              vLLM)        Tavily)                 drives)
++-----------------------------+
+|      SvelteKit Frontend     |
+|  SearchBar / ResultsList    |
+|  FilterPanel / AnswerPanel  |
+|  DirectoryManager (NEW)     |
+|  FaceSearch (NEW)           |
++-------------+---------------+
+              | HTTP/SSE
++-------------v---------------+
+|        FastAPI Backend      |
+|  /api/auth    (existing)    |
+|  /api/crawl   (existing)    |
+|  /api/search  (NEW)         |
+|  /api/index   (NEW)         |
+|  /api/sources (NEW)         |
+|  /api/faces   (NEW)         |
+|  /api/users   (NEW)         |
+|  /api/open    (NEW)         |
++--+-------+-------+----------+
+   |       |       |
+   |  +----v---+  +v---------+
+   |  | Qdrant |  |  SQLite  |
+   |  | (dense)|  |  (meta)  |
+   |  | (sparse|  +----------+
+   |  |  NEW)  |
+   |  +--------+
+   |
++--v---------------------------+
+|  IndexerService (NEW)        |
+|  Runs in-process via         |
+|  APScheduler background task |
+|  or POST /api/index/run      |
+|                              |
+|  SourceConnector (abstract)  |
+|   LocalSourceConnector       |  <-- wraps existing FileScanner
+|   SSHSourceConnector (NEW)   |  <-- asyncssh
+|                              |
+|  ExtractionPipeline (NEW)    |
+|   TextExtractor              |
+|   OCRExtractor               |
+|   ImageEmbedder (CLIP)       |
+|   VideoFrameExtractor        |
+|   FaceDetector               |
+|                              |
+|  ChunkingEngine (NEW)        |
+|  EmbeddingProvider (exists)  |
+|  VectorDBProvider (exists)   |
++------------------------------+
+        |                |
++-------v------+  +-------v-----+
+|   Ollama     |  | File System |
+| (LLM + CLIP  |  | (local or   |
+|  optionally) |  |  SSH remote)|
++--------------+  +-------------+
 ```
 
 ### Component Boundaries
 
-| Component | Responsibility | Communicates With | Protocol |
-|-----------|---------------|-------------------|----------|
-| **Web UI** | Search interface, filters, result display, face upload | API Gateway | HTTP/REST |
-| **API Gateway** | Auth, request routing, rate limiting, session management | Query Pipeline, Indexing Pipeline (trigger) | Internal function calls or message queue |
-| **Query Pipeline** | Embed query, retrieve, rerank, relevance check, generate | Vector DB, LLM Server, Web Fallback, File System (for full content) | gRPC or HTTP to services |
-| **Indexing Pipeline** | Crawl, extract, chunk, embed, store | File System, Vector DB, Face DB, Metadata DB | Direct DB writes |
-| **Vector DB** | Store and search embeddings | Query Pipeline, Indexing Pipeline | Native client protocol |
-| **LLM Server** | Text generation, multimodal reasoning | Query Pipeline | HTTP (OpenAI-compatible API) |
-| **Metadata DB** | File paths, modification times, chunk mappings, face tags, indexing state | Both pipelines | SQL |
-| **Web Fallback** | External search when local retrieval insufficient | Query Pipeline | HTTP |
-| **Face Recognition Service** | Detect faces, compute face embeddings, match faces | Indexing Pipeline, Query Pipeline | Internal API |
+| Component | Status | Responsibility | Communicates With |
+|-----------|--------|---------------|-------------------|
+| `app/routers/search.py` | NEW | Accept query, invoke QueryService, stream SSE response | QueryService, auth |
+| `app/routers/index.py` | NEW | Trigger indexing, return run status, stream progress | IndexerService |
+| `app/routers/sources.py` | NEW | CRUD for source paths (local + SSH), persist to SQLite | DB |
+| `app/routers/faces.py` | NEW | Upload face photo, search by face, tag person names | FaceService |
+| `app/routers/users.py` | NEW | Admin CRUD for users and groups | DB |
+| `app/routers/open.py` | NEW | Return `file://` or `explorer /select,` URL for a file path | OS layer |
+| `app/index/service.py` | NEW | Orchestrates full indexing pipeline for one file | All extractors, ChunkingEngine, providers |
+| `app/index/pipeline.py` | NEW | Loops over SourceConnector results, calls IndexerService per file | SourceConnector, IndexerService |
+| `app/index/scheduler.py` | NEW | APScheduler setup, wraps pipeline.run() on cron | Pipeline |
+| `app/sources/local.py` | NEW (wraps existing) | Delegates to existing `FileScanner` | FileScanner |
+| `app/sources/ssh.py` | NEW | asyncssh SFTP: list remote files, stream bytes locally | asyncssh |
+| `app/extraction/text.py` | NEW | PDF (PyMuPDF), DOCX, XLSX, PPTX, plain text | PyMuPDF, python-docx, openpyxl, python-pptx |
+| `app/extraction/ocr.py` | NEW | Surya (GPU) + pytesseract fallback | Surya, pytesseract |
+| `app/extraction/clip.py` | NEW | open_clip image embeddings | open_clip |
+| `app/extraction/video.py` | NEW | Frame extraction from video files | opencv-python |
+| `app/extraction/face.py` | NEW | InsightFace detection + ArcFace embedding | insightface, onnxruntime |
+| `app/query/service.py` | NEW | Orchestrates hybrid search, reranking, relevance gate, LLM gen | VectorDBProvider, reranker, LLMProvider |
+| `app/query/reranker.py` | NEW | Cross-encoder reranking wrapper | sentence-transformers CrossEncoder |
+| `app/query/bm25.py` | NEW | Sparse vector generation via Qdrant FastEmbed BM25 | fastembed |
+| `app/auth/` | MODIFY | Add multi-user: users table, groups table, user FK on sources | DB |
+| `app/db/models.py` | MODIFY | Add new tables (see schema section) | — |
+| `app/providers/base.py` | MODIFY | Add `ClipProvider` Protocol + streaming variant for LLM | — |
+| `app/providers/llm/ollama.py` | MODIFY | Add `stream_generate()` for SSE | Ollama |
+| SvelteKit frontend | MODIFY | Replace all stub data with real API calls, add new pages | backend API |
 
-### Critical Boundary Decision: Monorepo with Service Separation
-
-Use a **single repository with internal service boundaries**, not separate repos. The system is small enough that a monorepo avoids coordination overhead, but services should be independently deployable containers. Structure:
-
-```
-personalsearch/
-  services/
-    api/              # FastAPI gateway + query pipeline
-    indexer/          # Scheduled indexing worker
-    ui/               # Web frontend
-  shared/
-    models/           # Pydantic models, shared types
-    embedding/        # Embedding model wrapper (swappable)
-    llm/              # LLM client wrapper (swappable)
-    extraction/       # File parsing, OCR, chunking
-    face/             # Face detection/recognition
-  config/             # Configuration files per deployment target
-  docker/             # Dockerfiles, compose files
-  tests/
-```
+---
 
 ## Data Flow
 
-### Indexing Flow (Batch, Scheduled)
+### Indexing Pipeline (Batch / Triggered)
 
 ```
-1. Scheduler triggers crawl
-   |
-2. File Discovery: Walk configured paths, apply exclusion filters
-   |  (skip .git, __pycache__, node_modules, IDE files, etc.)
-   |
-3. Change Detection: Compare file path + mtime + size against metadata DB
-   |  New/modified -> process. Deleted -> remove embeddings + metadata.
-   |
-4. Content Extraction (per file type):
-   |  - Text/Code/Markdown: direct read
-   |  - PDF: pdfplumber/PyMuPDF for text, OCR fallback for scanned pages
-   |  - Images: OCR via Tesseract/EasyOCR + generate image description via multimodal model
-   |  - Office docs: python-docx, openpyxl, python-pptx
-   |  - Spreadsheets: extract cell content with sheet/column context
-   |
-5. Chunking: Split extracted text into overlapping chunks
-   |  Strategy: recursive character splitting, 512-1024 tokens, 100-token overlap
-   |  Preserve metadata: file path, page number, sheet name, chunk position
-   |
-6. Embedding: Batch embed chunks via local model
-   |  Model loaded once, process all chunks in batches of 32-64
-   |
-7. Face Processing (images only):
-   |  Detect faces -> compute face embedding -> store in face index
-   |  Match against known faces -> tag with person name
-   |
-8. Storage:
-   |  - Vector DB: chunk embedding + chunk ID
-   |  - Metadata DB: chunk ID -> file path, position, file type, mtime, face tags
-   |  - Thumbnail cache: resized images for search results
+POST /api/index/run  OR  APScheduler cron
+              |
+              v
+   IndexPipeline.run(source_id)
+              |
+   SourceConnector.list_files()
+    |-- LocalSourceConnector: delegates to FileScanner (existing)
+    |-- SSHSourceConnector: asyncssh SFTP ls + stat
+              |
+              v
+   For each file: CrawlService-style mtime+hash diff
+   (reuse existing logic from app/crawl/service.py)
+              |
+    [NEW / MODIFIED files only]
+              |
+              v
+   ExtractionRouter (dispatch by file extension)
+    |
+    +-- .pdf:
+    |     PyMuPDF text extraction
+    |     if text_density < threshold:
+    |       OCRExtractor.run(pages)  <-- Surya GPU or Tesseract fallback
+    |     ExtractedImages -> ClipEmbedder + FaceDetector
+    |
+    +-- .docx / .odt:
+    |     python-docx -> text + embedded images
+    |     Embedded images -> ClipEmbedder + FaceDetector
+    |
+    +-- .xlsx / .xls / .ods:
+    |     openpyxl -> text with sheet/column headers prepended
+    |
+    +-- .pptx:
+    |     python-pptx -> per-slide text (title + body)
+    |     Slide images -> ClipEmbedder
+    |
+    +-- .txt / .md / .rst / code:
+    |     direct read()
+    |
+    +-- .jpg / .png / .gif / .webp / .bmp:
+    |     OCRExtractor for text in image
+    |     ClipEmbedder for semantic image embedding
+    |     FaceDetector for face detection
+    |
+    +-- .mp4 / .mkv / .avi / .mov:
+    |     VideoFrameExtractor: min(3, 1 frame/60s) keyframes
+    |     Each frame -> ClipEmbedder + FaceDetector
+    |
+    +-- unknown / unsupported:
+          Skip, log to index_runs.stats
+              |
+              v
+   ChunkingEngine (file-type-aware)
+    |-- text/code: RecursiveCharacterTextSplitter (512 tok, 50 overlap)
+    |-- PDF: page-aware split (preserve page number metadata)
+    |-- XLSX: row-group chunks with column headers
+    |-- PPTX: per-slide chunk
+    |-- image: single chunk (OCR text)
+    |-- video frame: single chunk per frame
+              |
+              v
+   Embedding (text chunks via existing EmbeddingProvider)
+   CLIP embedding (image/video frames via ClipProvider — new protocol)
+              |
+              v
+   VectorDBProvider.upsert() to Qdrant:
+    |-- collection "text_chunks": dense (nomic/MiniLM) + sparse (BM25 via FastEmbed)
+    |-- collection "image_clips": dense CLIP vector
+    |-- collection "faces": ArcFace 512-dim vector
+              |
+              v
+   SQLite writes:
+    |-- files: upsert (path, hash, mtime, size, file_type, source_id, owner_id)
+    |-- chunks: insert per chunk (file_id, vector_id, chunk_index, chunk_type, page_num, metadata_json)
+    |-- faces: insert per detected face (file_id, vector_id, person_name, bbox_json)
+    |-- index_runs: update stats
 ```
 
-### Query Flow (Interactive, On-Demand)
+### Query Pipeline (Interactive, Real-Time)
 
 ```
-1. User submits query (text, optional face photo, optional filters)
-   |
-2. Query Processing:
-   |  - Text query -> embed with same model as indexing
-   |  - Face photo -> compute face embedding
-   |  - Filters -> translate to metadata constraints
-   |
-3. Retrieval:
-   |  - Vector similarity search (top-K, K=20-50)
-   |  - Apply metadata filters (folder, date range, file type)
-   |  - Face similarity search if face photo provided
-   |
-4. Reranking:
-   |  - Cross-encoder reranker scores query-chunk relevance
-   |  - Reorder results, take top-N (N=5-10)
-   |
-5. Relevance Gate:       <--- CRITICAL DECISION POINT
-   |  - Score top results against relevance threshold
-   |  - If below threshold -> trigger web fallback
-   |  - If above threshold -> proceed to generation
-   |
-6. Web Fallback (conditional):
-   |  - Send query to web search API (SearXNG or Tavily)
-   |  - Retrieve web results, include in context alongside any local results
-   |
-7. Full Content Retrieval:
-   |  - For top-N chunks, read FULL file content from filesystem
-   |  - Attach metadata: filename, path, file type, page/section info
-   |
-8. LLM Generation (dual perspective):
-   |  - Prompt 1: "Answer from perspective A" with full file content + metadata
-   |  - Prompt 2: "Answer from perspective B" with same context
-   |  - Both include source paths in output
-   |
-9. Response Assembly:
-   |  - Two perspective answers with source citations
-   |  - Inline image thumbnails for image results
-   |  - Source file paths as clickable links
+POST /api/search  {query, filters, face_image?}
+              |
+              v
+   QueryService.search()
+              |
+   1. Query embedding (existing EmbeddingProvider)
+      BM25 sparse vector generation (fastembed)
+              |
+   2. Hybrid retrieval from Qdrant "text_chunks":
+      Qdrant Query API with prefetch:
+        prefetch [dense vector search top-50]
+        prefetch [sparse BM25 search top-50]
+        fusion: RRF (Reciprocal Rank Fusion)
+      + metadata filters: source_id IN user_visible_sources,
+                          file_type, directory prefix, date range
+              |
+   3. If face_image provided:
+      FaceDetector.embed(face_image) -> 512-dim vector
+      Qdrant search "faces" collection -> matching file_ids
+      Merge face matches with text retrieval results
+              |
+   4. If image/visual query detected:
+      ClipProvider.embed_text(query) -> CLIP vector
+      Qdrant search "image_clips" -> image results
+      Merge with text results
+              |
+   5. Cross-encoder reranking (top-20 -> top-5):
+      CrossEncoder.predict([(query, chunk_text), ...])
+      Sort by score, take top-5
+              |
+   6. Relevance gate:
+      max(reranked_scores) >= RELEVANCE_THRESHOLD?
+      YES -> proceed to generation
+      NO  -> trigger web fallback (SearXNG or duckduckgo-search)
+             merge web results into context, label as "web"
+              |
+   7. Full content retrieval:
+      For top-5 chunks: read file from SourceConnector
+      Apply LLM context strategy:
+        file_tokens <= context_window: pass full file
+        else: ±5 pages around chunk + first/last 5 pages
+              |
+   8. LLM generation (dual perspective, streaming):
+      Two Ollama /v1/chat/completions calls (concurrent)
+      Stream via SSE: event: answer_a / answer_b alternating
+      Each answer includes source citations
+              |
+   9. Response assembly:
+      SSE stream closes with: {sources, thumbnails, face_matches}
 ```
 
-### Data Storage Model
+---
 
-```
-Metadata DB (SQLite/PostgreSQL):
-  files:       id, path, filename, extension, size, mtime, last_indexed, drive_id
-  chunks:      id, file_id, chunk_index, start_char, end_char, token_count
-  faces:       id, file_id, person_name, bbox_x, bbox_y, bbox_w, bbox_h
-  index_runs:  id, started_at, completed_at, files_processed, files_added, files_removed
+## SQLite Schema Changes (v1.0 -> v2.0)
 
-Vector DB (Qdrant):
-  collection "chunks":    vector(384-768d), payload: {chunk_id, file_id, file_path, file_type}
-  collection "faces":     vector(512d), payload: {face_id, file_id, person_name}
-```
+Migration `0002_v2_schema.py` must add:
 
-## Patterns to Follow
+### Modified Tables
 
-### Pattern 1: Provider Abstraction for Swappable Components
-
-**What:** Abstract embedding models, LLM backends, and source connectors behind interfaces so they can be swapped via configuration, not code changes.
-
-**When:** Always. This is a core project requirement.
-
-**Example:**
-```python
-# shared/embedding/base.py
-from abc import ABC, abstractmethod
-
-class EmbeddingProvider(ABC):
-    @abstractmethod
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        ...
-
-    @abstractmethod
-    def embed_query(self, query: str) -> list[float]:
-        ...
-
-    @property
-    @abstractmethod
-    def dimension(self) -> int:
-        ...
-
-# shared/embedding/sentence_transformer.py
-class SentenceTransformerProvider(EmbeddingProvider):
-    def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
-        from sentence_transformers import SentenceTransformer
-        self.model = SentenceTransformer(model_name)
-
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        return self.model.encode(texts, normalize_embeddings=True).tolist()
-
-    @property
-    def dimension(self) -> int:
-        return self.model.get_sentence_embedding_dimension()
-
-# Configuration selects provider:
-# config.yaml -> embedding.provider: "sentence_transformer"
-#                embedding.model: "all-MiniLM-L6-v2"
+**`files` — add columns:**
+```sql
+ALTER TABLE files ADD COLUMN file_type TEXT;          -- 'pdf','docx','image','video','code', etc.
+ALTER TABLE files ADD COLUMN source_id INTEGER REFERENCES sources(id);
+ALTER TABLE files ADD COLUMN indexed_at DATETIME;     -- when extraction completed (vs crawled_at)
 ```
 
-**Why:** Jetson Xavier may need smaller/quantized models. Future upgrades to better embedding models should be config changes, not refactors.
-
-### Pattern 2: Chunk-Reference Architecture (Not Content Storage)
-
-**What:** Vector DB stores embeddings + chunk IDs + lightweight metadata. Full file content is read from the filesystem at query time, not stored in the database.
-
-**When:** Always for this project (explicit requirement).
-
-**Example:**
-```python
-# At indexing time: store reference, not content
-vector_db.upsert(
-    id=chunk_id,
-    vector=embedding,
-    payload={
-        "file_path": "/mnt/drive1/docs/report.pdf",
-        "file_type": "pdf",
-        "page": 3,
-        "chunk_index": 7,
-    }
-)
-
-# At query time: retrieve reference, then read file
-results = vector_db.search(query_embedding, limit=10)
-for result in results:
-    full_content = read_file(result.payload["file_path"])
-    # Pass full_content to LLM
+**`chunks` — add columns:**
+```sql
+ALTER TABLE chunks ADD COLUMN chunk_type TEXT;        -- 'text','image','video_frame','face'
+ALTER TABLE chunks ADD COLUMN page_num INTEGER;       -- for PDF/PPTX
+ALTER TABLE chunks ADD COLUMN metadata_json TEXT;     -- JSON: sheet name, slide title, bbox, etc.
 ```
 
-**Why:** Avoids data duplication, keeps DB lightweight, ensures LLM always sees current file content (not stale copies).
+### New Tables
 
-### Pattern 3: Relevance Gate Before Generation
-
-**What:** After retrieval and reranking, score the top results against a threshold before sending to the LLM. If results are poor, trigger web fallback BEFORE generation -- not after.
-
-**When:** Every query.
-
-**Example:**
-```python
-reranked = reranker.rerank(query, retrieved_chunks, top_k=5)
-max_relevance = max(r.score for r in reranked)
-
-if max_relevance < RELEVANCE_THRESHOLD:
-    web_results = web_search(query)
-    context = merge_contexts(reranked, web_results)
-    source = "mixed"
-else:
-    context = reranked
-    source = "local"
-
-answer = llm.generate(query, context, source_type=source)
+**`sources`** — replaces hardcoded `CRAWL_PATHS` config:
+```sql
+CREATE TABLE sources (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT NOT NULL,
+    source_type TEXT NOT NULL,          -- 'local' | 'ssh'
+    path        TEXT NOT NULL,
+    ssh_host    TEXT,
+    ssh_port    INTEGER DEFAULT 22,
+    ssh_user    TEXT,
+    ssh_key_path TEXT,
+    exclusions  TEXT,                   -- JSON array of glob patterns
+    owner_id    INTEGER REFERENCES users(id),
+    is_active   BOOLEAN DEFAULT 1,
+    created_at  DATETIME,
+    updated_at  DATETIME
+);
 ```
 
-**Why:** Generating answers from irrelevant chunks produces hallucinations. The relevance gate is the project's key architectural decision -- it prevents the most common RAG failure mode.
-
-### Pattern 4: Hardware-Aware Configuration Profiles
-
-**What:** Define deployment profiles that adjust model sizes, batch sizes, and concurrency based on target hardware.
-
-**When:** Deploying to different hardware targets.
-
-**Example:**
-```yaml
-# config/profiles/4070ti.yaml
-embedding:
-  model: "BAAI/bge-base-en-v1.5"
-  batch_size: 64
-  device: "cuda"
-llm:
-  model: "llama3.1:8b"
-  context_length: 8192
-indexer:
-  workers: 4
-  ocr_gpu: true
-
-# config/profiles/xavier.yaml
-embedding:
-  model: "all-MiniLM-L6-v2"
-  batch_size: 16
-  device: "cuda"  # Jetson CUDA
-llm:
-  model: "phi3:mini"
-  context_length: 4096
-indexer:
-  workers: 2
-  ocr_gpu: false  # CPU OCR on Xavier to save VRAM
+**`users`** — replaces single-user env var:
+```sql
+CREATE TABLE users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,        -- Argon2id via pwdlib (already in use)
+    is_admin      BOOLEAN DEFAULT 0,
+    created_at    DATETIME,
+    updated_at    DATETIME
+);
 ```
 
-### Pattern 5: Idempotent Incremental Indexing
+**`groups`** — for path visibility control:
+```sql
+CREATE TABLE groups (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT UNIQUE NOT NULL,
+    created_at DATETIME
+);
 
-**What:** Each indexing run compares filesystem state against the metadata DB and only processes changes. Re-running the indexer on an unchanged filesystem is a no-op.
+CREATE TABLE user_groups (
+    user_id  INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    group_id INTEGER REFERENCES groups(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, group_id)
+);
 
-**When:** Every scheduled index run.
-
-**Example:**
-```python
-def should_reindex(file_path: str, metadata_db) -> bool:
-    record = metadata_db.get_file(file_path)
-    if record is None:
-        return True  # New file
-    stat = os.stat(file_path)
-    return (stat.st_mtime > record.mtime or
-            stat.st_size != record.size)
-
-def cleanup_deleted(metadata_db, configured_paths):
-    indexed_files = metadata_db.get_all_file_paths()
-    for path in indexed_files:
-        if not os.path.exists(path):
-            metadata_db.delete_file(path)
-            vector_db.delete_by_file(path)
+CREATE TABLE source_groups (
+    source_id INTEGER REFERENCES sources(id) ON DELETE CASCADE,
+    group_id  INTEGER REFERENCES groups(id) ON DELETE CASCADE,
+    PRIMARY KEY (source_id, group_id)
+);
 ```
+
+**`faces`** — face detection results:
+```sql
+CREATE TABLE faces (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    file_id     INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+    vector_id   TEXT NOT NULL,          -- Qdrant point ID in "faces" collection
+    person_name TEXT,                   -- NULL until tagged
+    bbox_json   TEXT NOT NULL,          -- JSON: {x, y, w, h} in pixels
+    confidence  REAL,
+    created_at  DATETIME
+);
+```
+
+**`embedding_model_versions`** — extend existing version tracking to cover multiple models:
+```sql
+CREATE TABLE embedding_model_versions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    model_type TEXT NOT NULL,           -- 'text', 'clip', 'face'
+    model_name TEXT NOT NULL,
+    dimension  INTEGER NOT NULL,
+    recorded_at DATETIME
+);
+```
+
+### Migration Strategy
+
+The `files.source_id` FK requires populating `sources` first. Migration order:
+1. Create `users`, insert default admin from `AUTH_USERNAME`/`AUTH_PASSWORD` env vars
+2. Create `sources`, insert rows from `CRAWL_PATHS` env var
+3. Alter `files` to add `source_id`, backfill with the migrated source row
+4. Create `groups`, `user_groups`, `source_groups`
+5. Create `faces`
+6. Create `embedding_model_versions`, backfill from existing `chunks.embedding_model_version`
+
+---
+
+## New vs Modified Components — Explicit Mapping
+
+### NEW modules (create from scratch)
+
+| Module | Purpose |
+|--------|---------|
+| `app/index/pipeline.py` | Top-level indexing orchestrator — loops sources, calls service per file |
+| `app/index/service.py` | Per-file indexing: extraction -> chunking -> embedding -> store |
+| `app/index/scheduler.py` | APScheduler setup, wires cron to pipeline |
+| `app/sources/base.py` | `SourceConnector` Protocol: `list_files()`, `read_file()` |
+| `app/sources/local.py` | Wraps existing `FileScanner`, adapts to `SourceConnector` Protocol |
+| `app/sources/ssh.py` | asyncssh SFTP connector |
+| `app/extraction/router.py` | Dispatch table: extension -> extractor class |
+| `app/extraction/text.py` | PyMuPDF, python-docx, openpyxl, python-pptx |
+| `app/extraction/ocr.py` | Surya primary + pytesseract fallback, returns `(text, confidence)` |
+| `app/extraction/clip.py` | open_clip image embedding (separate from text EmbeddingProvider) |
+| `app/extraction/video.py` | opencv-python frame extraction (min 3, 1/min) |
+| `app/extraction/face.py` | insightface detection + ArcFace embedding |
+| `app/query/service.py` | Hybrid retrieval, reranking, relevance gate, LLM gen |
+| `app/query/reranker.py` | sentence-transformers CrossEncoder wrapper |
+| `app/query/bm25.py` | fastembed SparseTextEmbedding wrapper for Qdrant BM25 |
+| `app/routers/search.py` | `POST /api/search` — SSE streaming response |
+| `app/routers/index.py` | `POST /api/index/run`, `GET /api/index/status/{run_id}` |
+| `app/routers/sources.py` | CRUD `/api/sources` — local and SSH |
+| `app/routers/faces.py` | `POST /api/faces/search`, `PATCH /api/faces/{id}/name` |
+| `app/routers/users.py` | Admin CRUD `/api/users`, `/api/groups` |
+| `app/routers/open.py` | `GET /api/open?path=...` — returns OS-appropriate open URL |
+| `app/providers/clip.py` | `ClipProvider` Protocol + `OpenClipProvider` implementation |
+| Alembic `0002_v2_schema.py` | All schema changes described above |
+
+### MODIFIED modules (extend existing)
+
+| Module | What Changes |
+|--------|-------------|
+| `app/db/models.py` | Add `Source`, `User`, `Group`, `UserGroup`, `SourceGroup`, `Face` ORM classes. Add `file_type`, `source_id`, `indexed_at` to `File`. Add `chunk_type`, `page_num`, `metadata_json` to `Chunk` |
+| `app/providers/base.py` | Add `ClipProvider` Protocol. Add `stream_generate()` to `LLMProvider` Protocol |
+| `app/providers/llm/ollama.py` | Implement `stream_generate()` using httpx async streaming |
+| `app/providers/factory.py` | Add `get_clip_provider()` factory function |
+| `app/providers/vector_db/qdrant.py` | Add sparse vector upsert/search, add Query API hybrid search method |
+| `app/crawl/service.py` | Unchanged for now — `IndexPipeline` takes over its role for full indexing; `CrawlService` remains as the file-discovery-only component that `LocalSourceConnector` delegates to |
+| `app/auth/config.py` | Read users from DB instead of env vars |
+| `app/auth/dependencies.py` | `get_current_user` returns full `User` ORM object (not just username string) |
+| `app/main.py` | Register new routers, start APScheduler in lifespan |
+| Frontend `+page.svelte` | Replace stub data with real `POST /api/search` calls + SSE handling |
+| Frontend all components | Replace mock props with real API-fetched data |
+| Frontend add new routes | `/sources` (DirectoryManager), `/admin` (UserManager) |
+
+---
+
+## Integration Points — How New Capabilities Connect to Existing Code
+
+### 1. Content Extraction -> Existing CrawlService
+
+`CrawlService.crawl()` currently stops at file discovery + DB record. The new `IndexPipeline` calls `CrawlService` (or reuses its logic) for the discovery + diff phase, then **passes new/modified `File` records to the extraction pipeline**. The `CrawlService` itself is not broken — it gains a `source_id` parameter to support multi-source crawling.
+
+Integration point: `CrawlService` outputs `(new_files, modified_files, deleted_files)`. `IndexPipeline` consumes the new/modified set.
+
+### 2. OCR / Text Extraction -> Existing EmbeddingProvider
+
+Extraction produces `str` text. This feeds directly into the existing `EmbeddingProvider.embed(texts)` Protocol — no interface change needed. The extraction layer is a pure pre-processing step before the existing embedding call.
+
+Integration point: `ExtractionRouter.extract(file) -> str` -> `EmbeddingProvider.embed([text])` (unchanged).
+
+### 3. CLIP Embeddings -> Existing VectorDBProvider
+
+CLIP embeddings are stored in a separate Qdrant collection (`image_clips`) using the existing `VectorDBProvider.upsert()` interface. The vector dimension is different (512 or 768 depending on CLIP model) but `ensure_collection(name, vector_size)` already handles this per-collection.
+
+Integration point: `ClipProvider.embed_image(pil_image) -> list[float]` -> `VectorDBProvider.upsert("image_clips", ...)` (existing method, new collection name).
+
+### 4. Face Embeddings -> Qdrant + SQLite
+
+Face embeddings (ArcFace 512-dim) go to a third Qdrant collection (`faces`) via existing `VectorDBProvider.upsert()`. The `face_id` maps back to the new `faces` SQLite table for person name tagging.
+
+Integration point: `FaceDetector.detect(image) -> list[FaceEmbedding]` -> both `VectorDBProvider.upsert("faces", ...)` and `session.add(Face(...))`.
+
+### 5. Hybrid Search -> Modified VectorDBProvider
+
+Qdrant's sparse vector support requires extending `VectorDBProvider`. The existing `upsert()` and `search()` methods need sparse vector variants. **Do not break the existing interface** — add new methods `upsert_sparse()` and `hybrid_search()` to the Protocol.
+
+Integration point: `QueryService` calls `vector_db.hybrid_search(collection, dense_vector, sparse_vector, filters)` — new method on existing provider.
+
+### 6. SSH Source Connector -> Existing FileScanner Pattern
+
+`SSHSourceConnector` implements the same `SourceConnector` Protocol as `LocalSourceConnector`. The `IndexPipeline` receives any `SourceConnector` — it doesn't know or care if files are local or SSH. SSH files are streamed to a temp path for extraction (no persistent local copy needed).
+
+Integration point: `SourceConnector` Protocol with `list_files() -> list[FileInfo]` and `read_file(path) -> bytes`. `LocalSourceConnector` wraps `FileScanner`. `SSHSourceConnector` wraps asyncssh.
+
+### 7. Multi-User -> Existing Auth System
+
+The existing `pwdlib.PasswordHash.recommended()` in `app/auth/password.py` already hashes passwords — this is good foundation. Multi-user means:
+- Replace single `AUTH_USERNAME`/`AUTH_PASSWORD` env var check with DB lookup
+- `get_current_user` dependency returns `User` ORM object (not just string)
+- Visibility filtering in query: `WHERE source_id IN (SELECT source_id FROM source_groups sg JOIN user_groups ug ON sg.group_id = ug.group_id WHERE ug.user_id = :current_user_id)`
+
+Integration point: `app/auth/dependencies.py` `get_current_user` becomes the central chokepoint — all routers already use it via `Depends(get_current_user)`.
+
+### 8. Streaming LLM -> Existing LLMProvider Protocol
+
+The existing `LLMProvider.generate(prompt: str) -> str` is synchronous. SSE streaming requires a new `stream_generate(prompt: str) -> AsyncIterator[str]` method. Add this to the Protocol without removing the sync version — mock providers keep the sync version for tests.
+
+Integration point: `app/routers/search.py` uses `StreamingResponse` + `LLMProvider.stream_generate()`. Existing crawl/health routers unaffected.
+
+### 9. Frontend -> Real APIs
+
+The frontend uses SvelteKit 5 with all components built but stub data. Each component needs a corresponding API endpoint:
+
+| Component | Replaces stub with | Endpoint |
+|-----------|-------------------|----------|
+| `SearchBar` | real query | `POST /api/search` (SSE) |
+| `ResultsList` | real results | from SSE stream |
+| `AnswerPanel` | real LLM text | from SSE stream |
+| `FilterPanel` | real file types / paths | `GET /api/sources` |
+| `DualAnswerLayout` | real dual answers | two concurrent SSE streams |
+| New: `DirectoryManager` | sources list | `GET/POST/DELETE /api/sources` |
+| New: `IndexStatus` | indexing progress | `GET /api/index/status` |
+
+---
+
+## Build Order (Dependency Graph)
+
+The ordering is dictated by hard runtime dependencies: you cannot search data that hasn't been indexed, and you cannot index without a schema.
+
+```
+Phase 1: Schema + Auth Foundation  [no other deps]
+  ├── Alembic migration 0002 (all new tables)
+  ├── SQLAlchemy ORM models for new tables
+  ├── Multi-user auth: users table, update get_current_user
+  └── Sources CRUD: /api/sources endpoint
+
+Phase 2: Content Extraction  [depends on: Phase 1 schema]
+  ├── Text extractor (PDF, DOCX, XLSX, PPTX, plain text)
+  ├── OCR extractor (Surya + Tesseract fallback)
+  ├── File-type-aware chunking engine
+  └── ExtractionRouter (dispatch by extension)
+  NOTE: Can be tested standalone without Qdrant — extract to string, verify output
+
+Phase 3: Full Text Indexing Pipeline  [depends on: Phase 1 + 2]
+  ├── SourceConnector Protocol + LocalSourceConnector (wraps FileScanner)
+  ├── IndexerService: extraction -> chunking -> text embedding -> Qdrant upsert
+  ├── Extend VectorDBProvider: sparse vector methods for BM25
+  ├── /api/index/run endpoint + APScheduler setup
+  └── Verify: POST /api/index/run -> chunks appear in Qdrant
+
+Phase 4: Text Search + Basic Query Pipeline  [depends on: Phase 3]
+  ├── BM25 sparse embedding (fastembed)
+  ├── Hybrid search (dense + sparse, RRF fusion)
+  ├── Cross-encoder reranker
+  ├── Relevance gate
+  ├── LLM generation (sync first, streaming later)
+  ├── /api/search endpoint (non-streaming first)
+  └── Verify: end-to-end text query returns real results
+
+Phase 5: Frontend Wiring  [depends on: Phase 4]
+  ├── Replace stub data in SearchBar, ResultsList, AnswerPanel
+  ├── Add SSE streaming to LLM response display
+  ├── Wire FilterPanel to /api/sources
+  ├── Add DirectoryManager page (/sources)
+  └── Add local file opener (/api/open)
+
+Phase 6: Image + Video Pipeline  [depends on: Phase 3, parallel with 5]
+  ├── CLIP provider (open_clip)
+  ├── Image extractor (OCR text + CLIP embedding)
+  ├── Video frame extractor (opencv-python)
+  ├── Qdrant "image_clips" collection
+  └── Wire image results into /api/search response
+
+Phase 7: Face Pipeline  [depends on: Phase 6]
+  ├── InsightFace detector + ArcFace embedding
+  ├── Qdrant "faces" collection + SQLite faces table
+  ├── /api/faces/search and /api/faces/{id}/name endpoints
+  └── Wire face search into frontend
+
+Phase 8: SSH Source Connector  [depends on: Phase 3, parallel with 6]
+  ├── asyncssh SFTP connector
+  ├── SSHSourceConnector implements SourceConnector Protocol
+  └── Wire into /api/sources (source_type='ssh')
+
+Phase 9: Multi-User + Groups  [depends on: Phase 1, can parallel with 6-8]
+  ├── Groups CRUD: /api/groups, /api/users
+  ├── source_groups visibility enforcement in QueryService
+  └── Admin UI in frontend
+```
+
+**Rationale for this ordering:**
+- Phase 1 first because every other phase touches the schema or auth
+- Phase 2 before 3 because indexing requires extraction — but extraction is testable without a running Qdrant
+- Phase 4 before 5 because the frontend needs real API endpoints to call
+- Phases 6, 7, 8 can run in parallel after Phase 3 — they are additive retrieval paths, not blocking
+- Phase 9 can run in parallel with 6-8 since the schema is set up in Phase 1
+
+---
+
+## ARM64 / Jetson Constraints
+
+The Jetson Xavier is the most constrained target. Each new component needs a compatibility flag:
+
+| Component | Library | Jetson Xavier Status | Mitigation |
+|-----------|---------|---------------------|------------|
+| Text embedding | sentence-transformers | Confirmed working (v1.0 shipped) | Use `all-MiniLM-L6-v2` + ONNX |
+| Text extraction | PyMuPDF, python-docx, openpyxl | Pure Python / no GPU — confirmed safe | None needed |
+| OCR | Surya | **UNKNOWN — no Jetson wheels confirmed**. Surya depends on PyTorch which requires JetPack PyTorch wheels | Tesseract (pytesseract) is the confirmed fallback; set `OCR_BACKEND=tesseract` in `compose.jetson.yml` |
+| CLIP embeddings | open_clip | Depends on PyTorch — works if JetPack PyTorch is installed, but `open-clip-torch` wheel may need source build | Test on target; fallback: skip CLIP on Xavier, index images as OCR-only |
+| Video frames | opencv-python | `opencv-python-headless` ARM64 wheels available on PyPI | Use headless variant, skip GPU codecs |
+| Face detection | insightface | ONNX Runtime has ARM64 Linux wheels (confirmed `onnxruntime` 1.x). InsightFace uses ONNX — **should work on CPU mode**; GPU mode requires testing with JetPack CUDA | Set `INSIGHTFACE_PROVIDER=cpu` in `compose.jetson.yml`; test GPU after confirming ONNX CUDA EP availability |
+| BM25 sparse | fastembed | Pure Python ONNX-based — same constraint as ONNX Runtime ARM64 | Should work; verify wheel availability |
+| Cross-encoder | sentence-transformers | Same as text embedding — confirmed viable | Use smallest model: `cross-encoder/ms-marco-MiniLM-L-6-v2` |
+| SSH connector | asyncssh | Pure Python — no architecture dependency | No issues expected |
+| Hybrid search | qdrant-client | Qdrant server ARM64 Docker image available | Verify with `docker pull qdrant/qdrant:latest` on Jetson |
+
+**Jetson strategy summary:**
+- Docker Compose overlay `compose.jetson.yml` should set: `OCR_BACKEND=tesseract`, `CLIP_ENABLED=false` (until verified), `INSIGHTFACE_DEVICE=cpu`
+- Hardware profile detection (`app/hardware.py`) already exists — extend it to set these env vars automatically based on detected tier
+- Defer Surya and CLIP on Jetson until wheels are verified with the target JetPack version
+
+---
 
 ## Anti-Patterns to Avoid
 
-### Anti-Pattern 1: Monolithic Pipeline
+### Anti-Pattern 1: Content in Vector DB Payloads
 
-**What:** Single process that handles both indexing and serving, sharing GPU resources.
+The architecture decision from v1.0 holds: Qdrant stores `file_path + chunk_position`, not chunk text. Do not put extracted text into Qdrant payloads beyond short preview strings (max 200 chars for result display). Full content is read at query time.
 
-**Why bad:** Indexing is GPU-intensive and can starve query serving. A long indexing run blocks search. OOM risk when both compete for VRAM on 12GB card.
+**Why it matters more in v2.0:** CLIP embeddings and face embeddings add more collections. If text is duplicated in payloads, the vector DB balloons. With 100K files averaging 50 chunks, 200-char previews add ~1GB; full chunk text would add 10-50GB.
 
-**Instead:** Separate indexing worker from API server. On the 4070 Ti, time-slice GPU access: index during off-hours or with reduced batch size when API server is active. Use a simple mutex or scheduling approach.
+### Anti-Pattern 2: Blocking Extraction in Request Handlers
 
-### Anti-Pattern 2: Storing Full Content in Vector DB
+Extraction (especially OCR and face detection) takes seconds per file. Never call extraction code inside a FastAPI request handler — always run via background task or APScheduler. The `POST /api/index/run` endpoint returns a `run_id` immediately and streams progress via `GET /api/index/status/{run_id}` (SSE).
 
-**What:** Embedding the chunk text directly in vector DB payloads.
+### Anti-Pattern 3: Single Qdrant Collection for All Embedding Types
 
-**Why bad:** Bloats the vector DB, duplicates data, content goes stale if files change between index runs. With 10K-100K files, this adds significant storage.
+Text embeddings (384d or 768d), CLIP embeddings (512d), and face embeddings (512d) are incompatible vector spaces. They must go into separate Qdrant collections. The existing `VectorDBProvider.ensure_collection(name, vector_size)` already handles this — use it correctly.
 
-**Instead:** Store file path + chunk position. Read file content at query time. This also means the LLM always gets the current version of the file.
+### Anti-Pattern 4: Breaking Existing Provider Protocol
 
-### Anti-Pattern 3: One-Size-Fits-All Chunking
+The `EmbeddingProvider`, `LLMProvider`, and `VectorDBProvider` Protocols are used in tests via mock implementations. When adding new methods (like `stream_generate` or `hybrid_search`), add them as optional with `typing.Protocol` default implementations or define separate extended protocols. Do not remove existing protocol methods — that breaks mock providers and all tests.
 
-**What:** Using the same chunking strategy for code, documents, spreadsheets, and images.
+### Anti-Pattern 5: Tight Coupling Between IndexPipeline and SourceType
 
-**Why bad:** Code needs syntax-aware splitting (by function/class). Spreadsheets need row/column context preservation. PDFs need page-aware splitting. A flat character splitter destroys structure.
+The `IndexPipeline` must receive any `SourceConnector` without knowing the type. SSH paths and local paths go through identical extraction/chunking/embedding steps. The `SourceConnector` abstraction is what enables adding new source types (e.g., S3, WebDAV) without touching the pipeline.
 
-**Instead:** File-type-aware chunking strategies:
-- **Code:** Split by function/class boundaries using tree-sitter or AST parsing
-- **Documents:** Recursive character splitting respecting paragraph/section breaks
-- **Spreadsheets:** Per-sheet, with column headers attached to each row group
-- **Images:** Single "chunk" per image (OCR text + optional description)
-- **Presentations:** Per-slide chunking with slide title as context
+### Anti-Pattern 6: Schema Migration Without Data Migration
 
-### Anti-Pattern 4: Tight Coupling to Specific Models
+When adding `source_id` FK to `files`, existing rows will have `NULL` source_id. This breaks visibility queries. The migration must: (1) create a default source from `CRAWL_PATHS` env var, (2) backfill `files.source_id` before making the FK `NOT NULL`.
 
-**What:** Hardcoding model names, dimension sizes, or prompt formats throughout the codebase.
-
-**Why bad:** Embedding models and LLMs evolve fast. Switching from `all-MiniLM-L6-v2` (384d) to `bge-base-en-v1.5` (768d) should not require a codebase search-and-replace.
-
-**Instead:** Provider abstraction (Pattern 1) with dimension and format metadata in the provider class.
-
-### Anti-Pattern 5: Embedding Model Mismatch
-
-**What:** Using different embedding models (or different versions) for indexing vs. querying.
-
-**Why bad:** Embeddings from different models are incompatible. Search results will be meaningless. This is the single most common RAG deployment bug.
-
-**Instead:** Store the embedding model identifier + version in metadata DB. On model change, flag that a full re-index is required. Validate model match at query time.
+---
 
 ## Scalability Considerations
 
-| Concern | At 10K files | At 100K files | At 1M files |
-|---------|-------------|---------------|-------------|
-| **Index time** | ~30min on 4070 Ti | ~5 hours | Need sharding, parallel workers |
-| **Vector DB size** | ~100MB (in-memory OK) | ~1-5GB (still fits memory) | Need disk-backed index |
-| **Query latency** | <500ms | <1s with HNSW | May need pre-filtering |
-| **Storage (metadata)** | SQLite fine | SQLite fine | Consider PostgreSQL |
-| **Re-indexing** | Full re-index acceptable | Incremental essential | Incremental + partitioned |
-| **Face recognition** | Linear scan OK | Need ANN index | Need ANN index + clustering |
+| Concern | Current (v2.0 start) | At 10K files | At 100K files |
+|---------|---------------------|-------------|---------------|
+| Index time (text only) | N/A — not built | ~30min GPU | ~5-8hrs incremental |
+| Index time (with OCR) | N/A | 2-4hrs | Days (GPU-only) |
+| Qdrant memory (text chunks) | 0 | ~200MB | ~2GB |
+| Qdrant memory (CLIP images) | 0 | ~50MB | ~500MB |
+| Query latency (hybrid) | N/A | <500ms | <1s with HNSW |
+| SQLite size | ~1MB | ~50MB | ~500MB |
+| Concurrent users | 1 (v1.0) | 3-5 acceptable | Need connection pooling |
+| Face DB size | 0 | Linear in #faces | ANN index in Qdrant sufficient |
 
-For the stated 10K-100K range, SQLite for metadata and Qdrant for vectors will handle the load without issue. The architecture does not need distributed systems at this scale.
+SQLite stays appropriate through 100K files. No PostgreSQL migration needed for v2.0 scope.
 
-## Deployment Architecture
-
-### Container Structure
-
-```
-docker-compose.yml
-  services:
-    api:           # FastAPI + Query Pipeline
-      gpu: true    # Needs GPU for query embedding + LLM
-      ports: 8080
-
-    indexer:        # Indexing Worker
-      gpu: true     # Needs GPU for batch embedding + OCR
-      volumes: [configured drives]
-      restart: unless-stopped
-
-    qdrant:         # Vector DB
-      ports: 6333
-      volumes: [qdrant-data]
-
-    ollama:         # LLM Server (or vLLM)
-      gpu: true
-      ports: 11434
-      volumes: [model-cache]
-
-    ui:             # Web Frontend
-      ports: 3000
-```
-
-### GPU Sharing Strategy (4070 Ti, 12GB VRAM)
-
-The 4070 Ti must share GPU across embedding, LLM inference, and potentially OCR. Strategy:
-
-1. **Ollama** manages LLM models with automatic VRAM allocation/eviction
-2. **Embedding model** is small (~200-500MB VRAM), can coexist with Ollama
-3. **During indexing:** Pause or throttle query serving, or run embedding on CPU
-4. **OCR (EasyOCR/Tesseract):** CPU-based to avoid VRAM contention
-
-On Jetson Xavier (limited memory), use smaller models and CPU fallbacks more aggressively.
-
-## Suggested Build Order (Dependencies)
-
-The following order reflects hard dependencies between components:
-
-```
-Phase 1: Foundation
-  [Metadata DB Schema] ----+
-  [Config System]     ----+----> Required by everything
-  [Provider Abstractions] -+
-
-Phase 2: Indexing Pipeline (can work standalone, no UI needed)
-  [File Discovery + Filtering]
-  [Content Extraction (text, PDF, Office)]
-  [Chunking Strategies]
-  [Embedding Provider (sentence-transformers)]
-  [Vector DB Integration (Qdrant)]
-  [Incremental Change Detection]
-
-  Dependency: Phase 1 complete
-
-Phase 3: Query Pipeline (needs Phase 2 data to search)
-  [Query Embedding]
-  [Vector Search + Metadata Filtering]
-  [Reranking (cross-encoder)]
-  [Relevance Gate]
-  [Full Content Retrieval from Filesystem]
-  [LLM Generation (single perspective first)]
-
-  Dependency: Phase 2 complete (need indexed data)
-
-Phase 4: Web Interface
-  [Search UI (query input, filters)]
-  [Results Display (with source paths)]
-  [Image Thumbnails]
-  [Authentication]
-
-  Dependency: Phase 3 API exists
-
-Phase 5: Advanced Features
-  [Dual Perspective Generation]
-  [Web Fallback Integration]
-  [OCR for Images]
-  [Face Recognition Pipeline]
-  [Face Search in UI]
-  [Multimodal LLM for Image Reasoning]
-
-  Dependency: Phases 3-4 working end-to-end
-
-Phase 6: Deployment + Hardening
-  [Dockerization]
-  [Hardware Profiles (4070 Ti, Xavier, VPS)]
-  [Scheduling (cron/systemd for indexer)]
-  [Monitoring + Logging]
-
-  Dependency: Can start containers in Phase 2, finalize here
-```
-
-**Build order rationale:**
-- The indexing pipeline must exist before the query pipeline (nothing to search without data)
-- The query pipeline must exist before the UI (nothing to display without results)
-- Face recognition and multimodal are additive features that can be deferred -- they don't change the core data flow, they add parallel retrieval paths
-- Containerization should be started early (develop inside containers from Phase 2) but finalized last
-
-## Technology Choices (Architecture-Relevant)
-
-| Layer | Recommendation | Why |
-|-------|---------------|-----|
-| **API Framework** | FastAPI (Python) | Native async, automatic OpenAPI docs, strong typing with Pydantic, dominant in ML/AI tooling |
-| **Vector DB** | Qdrant | Self-hosted, good filtering support, gRPC + REST, handles 100K+ vectors easily, active development |
-| **Metadata DB** | SQLite (start) -> PostgreSQL (if needed) | Zero-config, sufficient for 100K files, upgrade path clear |
-| **LLM Serving** | Ollama | Simple API, model management, GPU memory management, OpenAI-compatible endpoint |
-| **Embedding** | sentence-transformers (Python lib) | Direct GPU access, many model options, works on both CUDA and Jetson |
-| **Reranking** | cross-encoder via sentence-transformers | Same library, proven reranking quality |
-| **OCR** | Tesseract (via pytesseract) | Mature, CPU-based, no VRAM needed |
-| **Face Recognition** | InsightFace | State-of-the-art accuracy, GPU-accelerated, produces embeddings storable in Qdrant |
-| **Web UI** | SvelteKit or plain Svelte + Vite | Lightweight, fast, no heavy framework overhead for a search UI |
-| **Containerization** | Docker Compose | Sufficient for single-node deployment, NVIDIA Container Toolkit for GPU |
+---
 
 ## Sources
 
-- Architecture patterns are based on established RAG system design principles (LangChain, LlamaIndex, Haystack reference architectures)
-- Qdrant, Ollama, sentence-transformers, InsightFace, FastAPI are well-established projects with extensive documentation
-- Hardware constraints (4070 Ti 12GB, Jetson Xavier) informed GPU sharing strategy
-- Confidence is MEDIUM because no live verification of latest library versions was performed; the architectural patterns themselves are HIGH confidence as they are well-established
+- Direct code inspection: `backend/app/` v1.0 codebase (March 2026)
+- Qdrant hybrid search documentation: [https://qdrant.tech/articles/hybrid-search/](https://qdrant.tech/articles/hybrid-search/)
+- Qdrant BM42/sparse vectors: [https://qdrant.tech/articles/bm42/](https://qdrant.tech/articles/bm42/)
+- Qdrant FastEmbed hybrid search tutorial: [https://qdrant.tech/documentation/tutorials-search-engineering/hybrid-search-fastembed/](https://qdrant.tech/documentation/tutorials-search-engineering/hybrid-search-fastembed/)
+- ONNX Runtime ARM64 wheels: [https://onnxruntime.ai/docs/install/](https://onnxruntime.ai/docs/install/)
+- InsightFace ONNX on ARM64 (community): [https://github.com/deepinsight/insightface/issues/948](https://github.com/deepinsight/insightface/issues/948)
+- asyncssh documentation: [https://asyncssh.readthedocs.io/](https://asyncssh.readthedocs.io/)
+- argon2-cffi (password hashing): [https://argon2-cffi.readthedocs.io/](https://argon2-cffi.readthedocs.io/)
+- open_clip PyPI: [https://pypi.org/project/open-clip-torch/](https://pypi.org/project/open-clip-torch/)

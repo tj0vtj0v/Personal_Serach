@@ -1,184 +1,222 @@
 # Project Research Summary
 
-**Project:** PersonalSearch
-**Domain:** Self-hosted RAG personal search with multimodal capabilities
-**Researched:** 2026-03-06
-**Confidence:** MEDIUM
+**Project:** PersonalSearch v2.0 — Full Search Pipeline
+**Domain:** Self-hosted multi-modal RAG personal search (text, image, video, face)
+**Researched:** 2026-03-11
+**Confidence:** HIGH
 
 ## Executive Summary
 
-PersonalSearch is a self-hosted retrieval-augmented generation (RAG) system for searching personal files across heterogeneous hardware (RTX 4070 Ti, Jetson Xavier, VPS). The dominant pattern for building this type of system is a pipeline-oriented architecture with two distinct workloads: a batch indexing pipeline (GPU-heavy, scheduled) and an interactive query pipeline (latency-sensitive, on-demand). The Python ML ecosystem is the clear choice for the backend, with FastAPI as the API server, Qdrant as the vector database, Ollama for local LLM serving, and sentence-transformers for embeddings. No competitor in the self-hosted space combines text search, OCR, face recognition, and multimodal understanding -- this is the project's key differentiator.
+PersonalSearch v2.0 extends a validated v1.0 foundation (FastAPI, SvelteKit 5, SQLite/SQLAlchemy 2.0, Qdrant, Ollama, Docker Compose, JWT auth) into a full multi-modal search pipeline. The architecture is well-understood: a scheduled offline indexer handles heavy ML processing (OCR, CLIP image embeddings, face detection, text extraction), while a lightweight real-time query service handles search, reranking, and LLM generation. The recommended approach is to build in strict dependency order — schema and auth foundation first, then text indexing, then search, then frontend wiring, then visual/face features — because no phase can be tested without its prerequisites and the risk of late-discovered integration breaks is high.
 
-The recommended approach is to build the indexing pipeline first (file crawling, text extraction, chunking, embedding, storage), then layer the query pipeline on top (retrieval, reranking, relevance gating, LLM generation), then the web UI, and finally advanced features like face recognition and multimodal search. This order follows hard dependency chains: there is nothing to search without indexed data, nothing to display without search results. The architecture must enforce strict separation between indexing and query serving to avoid VRAM contention on the 12GB GPU, and must use provider abstractions from day one to support hardware-adaptive deployment.
+The key risk is the multi-target hardware constraint: the system must run on Windows (RTX 4070 Ti, 12 GB VRAM), Jetson Xavier (16 GB shared, ARM64), and a VPS (CPU-only). PyTorch-dependent components (Surya OCR, CLIP) require NVIDIA L4T wheels on Jetson — not PyPI wheels — and GPU memory budget must be profiled as a combined pipeline, not per-model in isolation. Several pitfalls are specific to this integration context and will not appear in greenfield RAG tutorials: Surya's default batch size exhausts 12 GB VRAM when the embedding model is also resident, PyMuPDF leaks native memory across exception paths in long batch runs, and BM25 IDF must be explicitly enabled via `Modifier.IDF` in Qdrant's sparse vector config or the keyword search component silently degrades to raw term-frequency matching.
 
-The top risks are: (1) naive chunking destroying retrieval quality -- file-type-aware chunking strategies must be implemented from the start; (2) embedding model mismatch between indexing and query time silently producing garbage results -- model version tracking must be baked into the metadata schema; (3) VRAM contention crashing the system when embedding, LLM, and face recognition compete for 12GB -- sequential model loading and workload separation are required; and (4) OCR quality variance poisoning the index with garbled text -- confidence scoring and a text-first extraction strategy (OCR only as fallback) mitigate this.
+The existing v1.0 stack eliminates most new dependencies: `qdrant-client>=1.17.0` already provides native BM25 sparse vectors, `sentence-transformers>=5.2.3` already includes the CrossEncoder reranker, and `pwdlib[argon2]` already has Argon2id available. New dependencies are scoped to extraction libraries (PyMuPDF, python-docx, openpyxl, python-pptx), OCR (surya-ocr + pytesseract fallback), visual ML (open-clip-torch, PyAV, insightface), and the SSH connector (paramiko). The over-engineering traps are clear: no Celery, no Elasticsearch, no LangChain, no per-user Qdrant collections.
 
 ## Key Findings
 
 ### Recommended Stack
 
-The stack centers on Python 3.11+ for the backend and ML pipeline, with FastAPI as the async API server and SvelteKit for the frontend. All ML inference runs locally with no cloud dependencies. The embedding layer uses sentence-transformers with `nomic-embed-text-v1.5` as primary model (768-dim) and `all-MiniLM-L6-v2` as fallback for constrained hardware (384-dim), both exportable to ONNX for optimized inference. Qdrant serves as the vector database (chosen over ChromaDB for filtering and scale, over Milvus/Weaviate for lighter footprint). Ollama provides LLM serving with an OpenAI-compatible API, making the backend model-agnostic.
+The v1.0 stack is not re-researched — it is validated. v2.0 adds exactly these new dependencies: `pymupdf>=1.25.0` + `pymupdf4llm>=0.0.17` for PDF extraction (42ms vs 2.5s for alternatives), `python-docx>=1.1.2`, `openpyxl>=3.1.5`, `python-pptx>=1.0.2` for Office formats, `surya-ocr>=0.14.0` as primary OCR with `pytesseract>=0.3.13` as CPU fallback, `open-clip-torch>=2.32.0` with ViT-B/32 model for image embeddings (fits within 12 GB alongside other models), `av>=14.0.0` (PyAV) for video frame extraction via FFmpeg's C libraries, `insightface>=0.7.3` + `onnxruntime-gpu>=1.20.0` for face detection (CPU-only `onnxruntime` on Jetson), and `paramiko>=3.5.0` for SSH/SFTP.
 
 **Core technologies:**
-- **FastAPI + Uvicorn:** Async API server -- de facto standard for Python ML-serving APIs, auto-generated OpenAPI docs, websocket support for streaming
-- **Qdrant:** Vector storage and ANN search -- Rust-based, fast, supports payload filtering by file type/date/folder alongside vector search, embedded mode for development
-- **sentence-transformers:** Embedding model loading and inference -- simple `.encode()` API, ONNX support, cross-encoder reranking included
-- **Ollama:** Local LLM serving -- simple model management, GPU auto-detection, OpenAI-compatible API enables future backend swaps
-- **InsightFace:** Face detection and embedding -- state-of-the-art ArcFace embeddings, ONNX-based, no heavy framework dependency
-- **Surya + Tesseract:** OCR pipeline -- Surya for GPU-accelerated high-quality OCR, Tesseract as CPU fallback
-- **PyMuPDF:** PDF text extraction -- fast native extraction without OCR, renders pages to images for OCR fallback
-- **SQLite:** Metadata, indexing state, face tags, auth -- zero-config, single-file, sufficient for 100K files
-- **SvelteKit + TailwindCSS:** Frontend -- lightweight, fast iteration, adequate for search UI with filters and thumbnails
+- `pymupdf` + `pymupdf4llm`: PDF extraction — 60x faster than pdfminer.six, with embedded image extraction built in
+- `surya-ocr`: Primary OCR — GPU-accelerated, 90+ languages, layout-aware; Tesseract fallback for CPU targets
+- `open-clip-torch` (ViT-B/32): CLIP image embeddings — maintained successor to openai/CLIP, ~0.9 GB VRAM fp16
+- `av` (PyAV): Video keyframe extraction — codec-level keyframe access with zero process overhead, manylinux ARM64 wheels
+- `insightface` (ONNX backend): Face detection + ArcFace embedding — hardware-agnostic, CPU mode confirmed on ARM64
+- `paramiko`: SSH/SFTP connector — synchronous, matches the indexer's sync SQLAlchemy threading model
+- Qdrant native BM25 (`Modifier.IDF`): Already in qdrant-client; no separate keyword search service needed
+- `CrossEncoder` from sentence-transformers: Already installed; `ms-marco-MiniLM-L-6-v2` (22 MB) is the right model
+
+**ARM64/Jetson constraint:** PyTorch for Surya and CLIP must come from NVIDIA's L4T index (`https://developer.download.nvidia.com/compute/redist/jp/v512`), not PyPI. `onnxruntime-gpu` has no ARM64 PyPI wheel — substitute CPU-only `onnxruntime`. Both are phase-level research flags for Jetson Dockerfile authoring.
 
 ### Expected Features
 
+The v2.0 feature set is fully mapped with build-order dependencies established in FEATURES.md.
+
 **Must have (table stakes):**
-- File crawling with smart exclusion patterns (.git, node_modules, __pycache__)
-- Text extraction for PDF, DOCX, XLSX, PPTX, TXT, MD, code files
-- OCR for images and scanned PDFs
-- Local embedding with incremental updates (content hash + mtime tracking)
-- Hybrid search (vector + keyword/BM25) with cross-encoder reranking
-- LLM-generated answers with source file attribution
-- Search filters (file type, folder, date range)
-- Web UI with results list and answer panel
-- Basic JWT authentication
+- Indexer pipeline (9 stages: discovery, extraction, OCR, CLIP embedding, face detection, chunking, text embedding, vector upsert, metadata upsert)
+- Text content extraction for PDF/DOCX/XLSX/PPTX/TXT/code/markdown
+- OCR pipeline (Surya GPU primary, Tesseract CPU fallback)
+- File-type-aware chunking (slide-per-chunk for PPTX, page-aware for PDF, row-group for XLSX, 512-token recursive for prose)
+- Real LLM answering via Ollama with SSE streaming (replaces existing stub)
+- Hybrid search: vector + BM25 sparse + RRF fusion + CrossEncoder reranking (top-20 candidates, not 50)
+- Multi-user profiles with group-based path visibility (Qdrant payload filtering, not per-user collections)
+- SSH/SFTP remote source connector (paramiko, feeds local indexer pipeline without code duplication)
+- Frontend directory manager (source CRUD, index trigger, 2-second polling for progress)
+- Local file opener (subprocess.Popen to explorer.exe, path whitelist against SQLite files table)
 
 **Should have (differentiators):**
-- Face recognition search ("find all photos of this person") -- no self-hosted competitor does this
-- Dual-perspective answers (two LLM responses with different emphasis)
-- Relevance gate with web search fallback (SearXNG or DuckDuckGo)
-- Inline image thumbnails in results
-- Hardware-adaptive model selection per deployment target
+- CLIP image semantic search (text query returns matching images by visual content, no filename metadata required)
+- Video keyframe extraction + CLIP embedding (temporal sampling, processed in-memory, never written to disk)
+- Image similarity search (trivially free once CLIP is built — same pipeline, different query source)
+- Face detection + ArcFace embedding + cluster-and-confirm tagging UI + face-based search
 
-**Defer (v2+):**
-- Multimodal image understanding via vision LLM (LLaVA/InternVL)
-- Visual similarity search (CLIP embeddings)
-- Modular source connectors (SharePoint, Confluence, Google Drive)
-- Cross-file synthesis for multi-document reasoning
+**Defer (v3+):**
+- Video transcript extraction (Whisper) — separate GPU memory allocation, new dependency class
+- Real-time file watching (inotify/FSEvents) — platform-specific, false positives on external drives
+- Scene-change detection for video keyframes (TransNetV2) — adds significant complexity for marginal gain
+- Chat history / conversation threads — stateless query model is appropriate for personal search
+- Mobile native app / PWA — responsive web UI works on mobile browsers
+
+**Anti-features confirmed:** No Elasticsearch (Qdrant BM25 already covers it), no LangChain (explicit pipeline is debuggable), no hierarchical chunking (doubles index size, marginal gain for personal files), no per-user Qdrant collections (storage explodes with user count), no full document content in DB (stale copies, doubles storage).
 
 ### Architecture Approach
 
-The system follows a pipeline-oriented architecture with two distinct workflows sharing common infrastructure. The indexing pipeline (batch, scheduled) handles file discovery, content extraction, chunking, embedding, and face detection. The query pipeline (interactive, on-demand) handles query embedding, vector search, reranking, relevance gating, optional web fallback, and LLM generation. Both share the vector database (Qdrant), metadata database (SQLite), and embedding model, but must never compete for GPU resources simultaneously. The codebase is a monorepo with internal service boundaries, producing four Docker containers: API server, indexing worker, Qdrant, and Ollama.
+The architecture splits into two separate FastAPI services sharing a `uv` workspace: an **offline indexer** (heavy deps: Surya, CLIP, InsightFace, PyAV, all document extractors; APScheduler-driven) and a **real-time query service** (light deps: qdrant-client, sentence-transformers CrossEncoder, Ollama). The two services communicate only through shared Qdrant collections and SQLite. Three Qdrant collections are required with different vector dimensions: `text_chunks` (dense text + sparse BM25), `image_clips` (CLIP 512-dim), and `faces` (ArcFace 512-dim) — they cannot share a collection and must not mix vector spaces. The `SourceConnector` Protocol abstraction enables local and SSH sources to feed the same extraction pipeline without duplication.
 
 **Major components:**
-1. **API Gateway (FastAPI)** -- auth, request routing, query pipeline orchestration
-2. **Indexing Worker** -- file crawling, text/OCR extraction, chunking, embedding, face detection, scheduled via APScheduler
-3. **Vector DB (Qdrant)** -- chunk embedding storage and ANN search with metadata filtering
-4. **Metadata DB (SQLite)** -- file tracking, chunk mappings, face tags, indexing state, auth
-5. **LLM Server (Ollama)** -- text generation with streaming, OpenAI-compatible API
-6. **Web UI (SvelteKit)** -- search interface with filters, results display, face upload
+1. `IndexPipeline` + `ExtractionRouter` — orchestrates per-file extraction dispatch, chunking, embedding, and upsert; wraps existing `CrawlService` for file discovery
+2. `QueryService` — hybrid search (Qdrant `Prefetch` + `Fusion.RRF`), cross-encoder reranking (top-20), relevance gate, LLM context assembly, dual SSE streaming
+3. `SourceConnector` Protocol — `LocalSourceConnector` (wraps existing FileScanner) + `SSHSourceConnector` (paramiko SFTP)
+4. New SQLite tables via Alembic `0002_v2_schema.py`: `sources`, `users`, `groups`, `user_groups`, `source_groups`, `faces`, `embedding_model_versions`; plus new columns on `files` and `chunks`
+5. New frontend pages: `/sources` (DirectoryManager), `/admin` (UserManager), `/faces` (FaceTagging) — all existing UI stub components wired to real API endpoints
 
 ### Critical Pitfalls
 
-1. **Naive chunking destroys retrieval quality** -- Use file-type-aware chunking (code by function boundaries, PDFs by sections, spreadsheets by row groups with headers). Audit 50 random chunks per file type for coherence. Implement parent-child chunk relationships for "small-to-big" retrieval.
-2. **Embedding model mismatch between indexing and query** -- Store model identifier and version in metadata DB. Build a startup validation check that refuses to serve queries on mismatch. Pin model versions by hash, not name.
-3. **VRAM contention (12GB GPU shared by embedding, LLM, and face recognition)** -- Separate indexing from query serving. Use sequential model loading with a model manager. On Jetson Xavier, use CPU embedding and reserve GPU for LLM only.
-4. **OCR quality variance poisons the index** -- Extract embedded text from PDFs first (PyMuPDF), OCR only as fallback. Score OCR output quality and store confidence in metadata. Downrank low-confidence chunks in search.
-5. **No incremental update strategy leads to full re-index hell** -- Design metadata schema with content hash, mtime, model version, and chunk IDs from day one. Build the incremental pipeline first; "index all" is just the first run where everything is new.
+1. **Surya default batch size OOMs the RTX 4070 Ti** — Set `RECOGNITION_BATCH_SIZE=100` (not the default 256) in Docker Compose. The text embedding model resident alongside Surya pushes past 12 GB combined. Use `hardware.py` to set batch sizes per detected GPU tier. Jetson Xavier: use 16/8.
+
+2. **CLIP model size mismatch for 12 GB VRAM budget** — Use ViT-B/32 (0.9 GB fp16), never ViT-L/14 (3.5 GB). Profile the full combined pipeline, not models in isolation. Never run indexer and query service on the same GPU simultaneously.
+
+3. **BM25 IDF not enabled in Qdrant sparse collection** — `SparseVectorParams(modifier=Modifier.IDF)` must be set at collection creation. Without it, BM25 degrades silently to raw term frequency. Add a collection config validation test at startup.
+
+4. **PyMuPDF native memory leak in long batch runs** — Always use `with fitz.open(path) as doc:`. Add `gc.collect()` between batches of 100 PDFs. Monitor RSS in the indexer health endpoint. Unclosed docs cause monotonic memory growth and OOM-kill.
+
+5. **PDF CMAP missing — silent garbage text extraction** — After PyMuPDF extraction, run a `text_quality_score()` heuristic (ratio of printable chars). Score < 0.4 triggers OCR even for text-layer PDFs. Without this, indexed files are unsearchable and garbage terms contaminate the BM25 index silently.
+
+6. **Multi-user permission check is application-layer only** — SQLite has no row-level security. Every endpoint must apply the user group filter. Build a `PermissionFilteredQuery` base class into the service layer from Phase 1 — never rely on per-endpoint callouts that are easy to forget.
+
+7. **Video frame extraction loads entire video into RAM with naive loop** — Use `ffmpeg -ss` seek-based extraction via PyAV. Never decode all frames into memory. A 2-hour 1080p video is ~1.3 TB raw; OOM-kill guaranteed on any `~/Videos` folder with long recordings.
 
 ## Implications for Roadmap
 
-Based on research, suggested phase structure:
+Based on the dependency graph established in FEATURES.md and the build ordering in ARCHITECTURE.md, a 9-phase structure is suggested. The ordering is non-negotiable: you cannot search what hasn't been indexed, cannot index without a schema, and cannot wire the frontend until real endpoints exist.
 
-### Phase 1: Foundation and Infrastructure
+### Phase 1: Schema and Auth Foundation
+**Rationale:** Every other phase depends on the DB schema and auth system. The `source_id` FK backfill and the auth breaking change (single-user env var to multi-user DB lookup) affect every subsequent phase. Do this first before any code relies on the old model.
+**Delivers:** Alembic migration 0002, all new ORM models, users/groups tables, updated `get_current_user` returning full User object, sources CRUD endpoint
+**Addresses:** Multi-user profiles foundation, source path management, auth upgrade to Argon2id
+**Avoids:** Pitfall 12 (permission check architecture — bake `PermissionFilteredQuery` in from day one), schema migration without data migration (backfill `files.source_id` before FK becomes NOT NULL)
+**Research flag:** Standard patterns — Alembic and SQLAlchemy well-documented. Skip research phase.
 
-**Rationale:** Every subsequent phase depends on the metadata schema, configuration system, and provider abstractions. Pitfalls research is emphatic: model version tracking, hardware profiles, and the retrieval interface abstraction must exist before any feature code. Getting these wrong has HIGH recovery cost.
-**Delivers:** Project scaffolding, metadata DB schema (files, chunks, faces, index_runs tables), provider abstractions (embedding, LLM, vector DB interfaces), hardware profile configuration system, Docker Compose skeleton with GPU passthrough.
-**Addresses:** Smart file exclusion patterns, basic auth schema, configuration profiles for 4070 Ti / Xavier / VPS.
-**Avoids:** Embedding model mismatch (Pitfall 2), vector DB lock-in (Pitfall 6), heterogeneous deployment chaos (Pitfall 10).
+### Phase 2: Content Extraction Engine
+**Rationale:** Extraction is testable in isolation without Qdrant or Ollama running. All downstream phases depend on extraction quality; bugs found here are cheap, bugs found in Phase 5 require re-indexing everything.
+**Delivers:** `ExtractionRouter`, `TextExtractor` (PyMuPDF/python-docx/openpyxl/python-pptx), `OCRExtractor` (Surya + Tesseract), `ChunkingEngine` (file-type-aware)
+**Addresses:** Text content extraction, OCR pipeline, file-type-aware chunking
+**Avoids:** PDF CMAP garbage text (quality score heuristic), PyMuPDF memory leak (context manager from day one), Surya batch size (configure in hardware.py before first OCR run)
+**Research flag:** Standard patterns for extraction libraries. Jetson-specific Surya Dockerfile (L4T PyTorch URL) needs phase-level research when writing `compose.jetson.yml`.
 
-### Phase 2: Indexing Pipeline
+### Phase 3: Full Text Indexing Pipeline
+**Rationale:** Connects extraction output to Qdrant and SQLite. Once complete, files are searchable by text — the core value proposition is functional before the query service is built.
+**Delivers:** `SourceConnector` Protocol, `LocalSourceConnector`, `IndexerService`, sparse vector support in `VectorDBProvider`, `/api/index/run` + APScheduler, `text_chunks` Qdrant collection with dense + sparse BM25 vectors
+**Addresses:** Indexer pipeline (all 9 stages for text), scheduled and manual trigger, incremental indexing
+**Avoids:** BM25 IDF disabled (`Modifier.IDF` at collection creation + validation test), score normalization mismatch (use `Prefetch` + `Fusion.RRF`, never manual score combining)
+**Research flag:** Standard patterns. Qdrant hybrid search API is well-documented. Skip research phase.
 
-**Rationale:** Nothing can be searched until data is indexed. The indexing pipeline is the foundation all search features build on. This phase is the highest-risk for quality -- chunking and OCR quality directly determine search quality downstream.
-**Delivers:** File discovery and crawling, text extraction (PDF, DOCX, XLSX, PPTX, TXT, MD, code), OCR pipeline (Surya GPU + Tesseract CPU fallback), file-type-aware chunking with overlap, embedding via sentence-transformers, Qdrant vector storage with metadata payloads, incremental change detection (hash + mtime), scheduled indexing via APScheduler.
-**Uses:** sentence-transformers, PyMuPDF, Surya/Tesseract, Qdrant, SQLite, APScheduler.
-**Avoids:** Naive chunking (Pitfall 1), OCR quality poisoning (Pitfall 4), no incremental updates (Pitfall 5).
+### Phase 4: Text Search and Query Pipeline
+**Rationale:** With indexed data in Qdrant, the query service can be built and tested end-to-end. Non-streaming first to verify correctness, streaming added once the pipeline is confirmed correct.
+**Delivers:** `QueryService`, `Reranker` (CrossEncoder, top-20 candidates), `BM25SparseEmbedder`, relevance gate (threshold ~0.3, empirical), LLM generation via Ollama (sync then streaming), `/api/search` endpoint
+**Addresses:** Hybrid search (vector + BM25 + reranking), real LLM answering, dual-perspective answers, relevance gate
+**Avoids:** Reranker latency (cap candidates at 20, CPU fallback when GPU busy with Ollama), file-not-found at query time (nullable `FileContext` with graceful degradation and warning message)
+**Research flag:** LLM context strategy (first/last-pages heuristic) needs empirical tuning. Plan integration test with PDF >100 pages before shipping.
 
-### Phase 3: Query Pipeline and API
+### Phase 5: Frontend Wiring
+**Rationale:** All real API endpoints now exist. Replace all stub data in existing SvelteKit components with real API calls. Highest number of small tasks but lowest architectural risk.
+**Delivers:** Real search results in ResultsList/AnswerPanel, SSE streaming in DualAnswerLayout, FilterPanel wired to sources, DirectoryManager page, IndexStatus polling, local file opener button
+**Addresses:** Frontend directory manager, local file opener, stub removal
+**Avoids:** Missing edge cases — contract test every component before stub removal.
+**Research flag:** Standard patterns. Skip research phase.
 
-**Rationale:** Requires Phase 2 data to search against. The query pipeline is the core value proposition -- embedding queries, retrieving relevant chunks, reranking, and generating LLM answers with source attribution. The relevance gate (deciding if results are good enough before sending to LLM) is the project's key architectural decision.
-**Delivers:** Query embedding, vector search with metadata filtering, cross-encoder reranking, relevance gate with configurable thresholds, full content retrieval from filesystem, LLM answer generation via Ollama with streaming (SSE), source file attribution in responses, query logging for threshold tuning.
-**Uses:** Qdrant search API, cross-encoder/ms-marco-MiniLM-L-6-v2, Ollama OpenAI-compatible API.
-**Avoids:** Relevance threshold miscalibration (Pitfall 7), context window overflow (Pitfall 9).
+### Phase 6: Image and Video Pipeline
+**Rationale:** Additive on top of Phase 3 — adds new Qdrant collection (`image_clips`) and new indexer branches. Can be developed in parallel with Phase 5.
+**Delivers:** `ClipProvider` (open_clip ViT-B/32), `VideoFrameExtractor` (PyAV, ffmpeg seek-based), `image_clips` Qdrant collection, image search in `/api/search`, thumbnail serving, image similarity search
+**Addresses:** CLIP image semantic search, video keyframe extraction, image similarity search, OCR for embedded images from documents
+**Avoids:** CLIP model size (ViT-B/32 only), video frame RAM explosion (ffmpeg seek via PyAV, never decode-all-frames loop)
+**Research flag:** Jetson CLIP wheel availability against target JetPack version — phase-level research item for `compose.jetson.yml`. Fallback: skip CLIP on Xavier, index images as OCR-only.
 
-### Phase 4: Web Interface
+### Phase 7: Face Pipeline
+**Rationale:** Depends on Phase 6 (image infrastructure). Highest complexity phase — three sub-systems (detection, clustering/tagging UI, face-based search). Clustering quality requires tuning on real photo samples before shipping.
+**Delivers:** `FaceDetector` (InsightFace + ArcFace), `faces` Qdrant collection, SQLite `faces` table, clustering (KMeans/DBSCAN), name tagging Svelte page, `/api/faces/search` and `/api/faces/{id}/name`
+**Addresses:** Face detection and embedding, face clustering, name tagging, face-based search
+**Avoids:** InsightFace model version drift (pin bundle hash, store in collection metadata, startup hash check)
+**Research flag:** InsightFace ONNX on Jetson ARM64 needs verification — known community issues with GPU path. Confirm CPU-only `onnxruntime` + `buffalo_sc` as the Jetson path before committing to GPU inference.
 
-**Rationale:** Requires Phase 3 API to exist. The UI is the user-facing layer that makes the system usable beyond CLI testing. Keep it focused: search bar, filters, results with source paths, streaming answer display.
-**Delivers:** SvelteKit search UI with filter dropdowns (folder, file type, date range), streaming LLM response display, results list with source file paths, inline image thumbnails, index freshness indicator ("last indexed: X hours ago"), empty state guidance for new users.
-**Uses:** SvelteKit, TailwindCSS, FastAPI REST + SSE endpoints.
-**Avoids:** UX pitfalls (no scope indicator, raw chunk display, no empty state).
+### Phase 8: SSH Source Connector
+**Rationale:** Additive connector that plugs into the existing `SourceConnector` Protocol from Phase 3. Can run in parallel with Phases 6-7. Main complexity is cache manifest management for renamed/deleted remote files.
+**Delivers:** `SSHSourceConnector` (paramiko SFTP), SSH source CRUD in `/api/sources`, SSH config in `sources` SQLite table, local cache management, per-path indexing wired to SSH sources
+**Addresses:** SSH/SFTP remote source connector, remote file search
+**Avoids:** Cache staleness on rename — detect by mtime + size change combined.
+**Research flag:** Standard patterns. Skip research phase.
 
-### Phase 5: Advanced Features
-
-**Rationale:** These are differentiators that build on the working end-to-end pipeline. Each can be developed independently. Face recognition and web fallback are the highest-value additions; dual-perspective answers and hardware-adaptive inference are lower effort.
-**Delivers:** Face recognition pipeline (InsightFace detection + ArcFace embeddings + suggest-and-confirm tagging UI), web search fallback (SearXNG/DuckDuckGo triggered by relevance gate), dual-perspective LLM answers, hardware-adaptive model selection.
-**Uses:** InsightFace, SearXNG/duckduckgo-search, Ollama with different system prompts.
-**Avoids:** Face recognition brittleness (Pitfall 8 -- use suggest-and-confirm, not auto-tagging).
-
-### Phase 6: Deployment Hardening
-
-**Rationale:** Containerization should be started early (develop inside containers from Phase 2), but finalized here with production-ready configurations for all three hardware targets, monitoring, and security hardening.
-**Delivers:** Production Docker Compose for each hardware target, NVIDIA Container Toolkit setup for Linux/WSL2/Jetson, Caddy/nginx reverse proxy with TLS, health checks, log aggregation, backup/restore for Qdrant snapshots and SQLite.
-**Avoids:** GPU passthrough incompatibilities across platforms, exposed services without auth.
+### Phase 9: Multi-User Groups and Admin UI
+**Rationale:** Schema is already in place from Phase 1. This phase wires group-visibility enforcement into the query layer and builds the admin UI. Can run in parallel with Phases 6-8.
+**Delivers:** Groups CRUD (`/api/groups`, `/api/users`), source_groups visibility enforcement in QueryService, admin UI (user/group/path CRUD), JWT payload extended with `group_ids`
+**Addresses:** Group-based access control, admin interface, path scoping on all search queries
+**Avoids:** Permission check forgetting (base class pattern from Phase 1 makes omission a compile-time error, not a runtime surprise)
+**Research flag:** Standard patterns. Skip research phase.
 
 ### Phase Ordering Rationale
 
-- **Foundation before features:** Provider abstractions and metadata schema prevent the highest-cost pitfalls (embedding mismatch, vector DB lock-in, no incremental updates). Recovery from these mistakes requires full re-indexing.
-- **Indexing before query:** Hard dependency -- there is nothing to search without indexed data. The indexing pipeline can be validated independently by inspecting stored chunks and embeddings.
-- **Query before UI:** The API must exist before the frontend can consume it. API-first development enables CLI/curl testing before investing in UI work.
-- **Advanced features last:** Face recognition, web fallback, and dual-perspective answers are additive -- they don't change the core data flow, they add parallel retrieval and generation paths. Each is independently valuable and independently testable.
-- **Containerization throughout:** Start developing in containers from Phase 2, but finalize production configs after all features are integrated.
+- Phase 1 mandatory first: `source_id` FK backfill and auth breaking change affect every other phase
+- Phase 2 before Phase 3: extraction quality problems are cheapest to fix in isolation before data flows into Qdrant
+- Phase 4 before Phase 5: frontend needs real endpoints — stub removal requires the full query pipeline to be functional
+- Phases 6, 7, 8, 9 run in parallel after Phase 3: they are additive retrieval paths that share the Phase 1 schema foundation
+- Phase 7 after Phase 6: InsightFace infrastructure reuses the image loading and Qdrant collection patterns from Phase 6
 
 ### Research Flags
 
-Phases likely needing deeper research during planning:
-- **Phase 2 (Indexing Pipeline):** File-type-aware chunking strategies need research per format (especially code AST splitting, spreadsheet row-group handling, PDF section detection). OCR model selection may have evolved since training data cutoff.
-- **Phase 5 (Advanced Features):** Face recognition at personal scale has known brittleness. InsightFace API and optimal detection/recognition model pairing need validation. Web search fallback API stability (SearXNG vs DuckDuckGo) needs current verification.
-- **Phase 6 (Deployment):** Jetson Xavier container setup with JetPack/l4t base images is poorly documented and version-sensitive. GPU passthrough on WSL2 may have changed.
+Phases needing deeper research during planning:
+- **Phase 2 / 6 (Jetson Dockerfile):** Surya and CLIP require PyTorch from NVIDIA L4T index. Exact JetPack version URL must match board firmware. Research the exact `pip install --extra-index-url` URL when writing `compose.jetson.yml`. Use `cat /etc/nv_tegra_release` on board to get version.
+- **Phase 7 (InsightFace on ARM64):** `onnxruntime-gpu` has no ARM64 PyPI wheel. Community reports of build failures with TensorRT. Verify `onnxruntime` (CPU) + `buffalo_sc` model as the confirmed Jetson path before committing to GPU inference path.
+- **Phase 4 (LLM context strategy):** The first/last-pages heuristic is established pattern but needs empirical tuning against PersonalSearch's actual document types. Plan integration test with a PDF >100 pages before shipping.
 
-Phases with standard patterns (skip research-phase):
-- **Phase 1 (Foundation):** FastAPI project scaffolding, SQLite schema design, Pydantic models, Docker Compose basics -- all well-documented with established patterns.
-- **Phase 3 (Query Pipeline):** RAG retrieval + reranking + LLM generation is the most documented pattern in the AI ecosystem. Cross-encoder reranking and Ollama integration have extensive examples.
-- **Phase 4 (Web Interface):** SvelteKit search UI with TailwindCSS is straightforward frontend work. SSE streaming display is well-documented.
+Phases with standard patterns (skip research phase):
+- **Phase 1:** Alembic migration + SQLAlchemy ORM — well-documented, established patterns
+- **Phase 3:** Qdrant hybrid search with `Prefetch` + `Fusion.RRF` — official Qdrant documentation is comprehensive
+- **Phase 5:** SvelteKit SSE consumption and 2-second polling — standard frontend patterns
+- **Phase 8:** Paramiko SFTP — battle-tested library, clear documentation
+- **Phase 9:** FastAPI CRUD endpoints + JWT payload extension — established patterns
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | MEDIUM-HIGH | Core choices (FastAPI, Qdrant, Ollama, sentence-transformers, InsightFace) are well-established. Version numbers unverified against current PyPI -- pin after checking. |
-| Features | MEDIUM | Feature landscape based on competitor analysis through early 2025. Competitors may have added features since. Core table stakes and differentiators are stable. |
-| Architecture | MEDIUM-HIGH | Pipeline-oriented RAG architecture is the dominant pattern. Component boundaries and data flow are well-established. Scalability claims for 10K-100K files are well within known limits. |
-| Pitfalls | MEDIUM | Pitfalls drawn from community experience through early 2025. All are well-known failure modes in RAG systems. No novel or speculative warnings. |
+| Stack | HIGH | All versions verified against PyPI/GitHub as of 2026-03-11. Existing pyproject.toml read to avoid conflicts. ARM64 wheel availability confirmed per-library. |
+| Features | HIGH | Pipeline patterns verified via NVIDIA, Qdrant, sentence-transformers, Roboflow docs. UX patterns (cluster-and-confirm face tagging) verified against Google Photos, Apple Photos, Peakto. MEDIUM for exact threshold values (0.3 relevance gate) — empirical starting point only. |
+| Architecture | HIGH | Based on direct code inspection of v1.0 codebase. Component boundaries match existing provider Protocol patterns. Data flow verified against Qdrant hybrid search documentation. |
+| Pitfalls | HIGH | Critical pitfalls verified against library documentation and GitHub issues (PyMuPDF #881, Surya README VRAM numbers, Qdrant `Modifier.IDF` docs). MEDIUM for Jetson-specific claims — limited community reports for exact JetPack + library combinations. |
 
-**Overall confidence:** MEDIUM -- architectural patterns and technology choices are solid. Main uncertainty is in specific library versions and API details that may have shifted. Verify versions before implementation.
+**Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **Library version verification:** All version numbers are from training data (early 2025). Run `pip install --dry-run` against current PyPI before pinning requirements.txt.
-- **Surya OCR maturity:** Surya was actively developing in 2024-2025. Current API, model quality, and ONNX export support need verification. If Surya has regressed or changed significantly, Tesseract-only is a viable fallback.
-- **Qdrant embedded mode on Jetson Xavier:** Qdrant is Rust-based and should compile for ARM64, but actual Jetson deployment is unverified. Test early.
-- **Ollama on Jetson Xavier:** Ollama supports ARM64 Linux but JetPack CUDA compatibility needs testing. The alternative is running llama.cpp directly.
-- **BM25/keyword search integration with Qdrant:** Qdrant added full-text search capabilities, but the exact API for hybrid (vector + BM25) search needs current documentation review.
-- **Cross-encoder model on constrained hardware:** The recommended `cross-encoder/ms-marco-MiniLM-L-6-v2` is small (22MB) but CPU inference speed on Jetson Xavier needs benchmarking.
-- **Relevance threshold calibration:** No empirical data exists yet. Must build a 20-30 query evaluation set once indexing is working and tune thresholds empirically.
+- **Jetson Xavier JetPack version:** The L4T PyTorch index URL (`jp/v512`) must match the actual board's JetPack version. Unknown until the board is provisioned. Research required when writing `compose.jetson.yml`.
+- **Relevance gate threshold (0.3):** Starting value drawn from common practice, not benchmarked against PersonalSearch's document types. Expect tuning after Phase 4 with real indexed data.
+- **InsightFace bundle version pinning:** The mechanism for pinning the `buffalo_l` model hash is not in InsightFace's public API. A custom model hash verification step may need to be built — scope during Phase 7 planning.
+- **CLIP + Surya sequential loading on Xavier:** The 16 GB shared memory ceiling means both models cannot be resident simultaneously. The indexer must explicitly unload one before loading the other. Extend `app/hardware.py` to handle this scheduling concern.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- FastAPI, Qdrant, Ollama, sentence-transformers, InsightFace -- established projects with extensive documentation and community usage
-- RAG architecture patterns from LangChain, LlamaIndex, Haystack reference architectures
-- Docker Compose and NVIDIA Container Toolkit documentation
+- Direct v1.0 code inspection: `backend/app/` — component boundaries, existing provider protocols, auth system
+- [Qdrant hybrid search documentation](https://qdrant.tech/articles/hybrid-search/) — `Prefetch` + `Fusion.RRF` pattern, `Modifier.IDF` requirement
+- [surya-ocr PyPI](https://pypi.org/project/surya-ocr/) + [Surya on NVIDIA Jetson — Roboflow](https://roboflow.com/model/surya) — batch size defaults, ARM64 support confirmation
+- [pymupdf4llm PyPI](https://pypi.org/project/pymupdf4llm/) — memory leak behavior, CMAP handling, embedded image extraction
+- [open-clip-torch PyPI](https://pypi.org/project/open-clip-torch/) — ViT-B/32 VRAM budget, maintained status vs openai/CLIP
+- [insightface PyPI](https://pypi.org/project/insightface/) + [ONNX Runtime ARM64](https://onnxruntime.ai/docs/install/) — ONNX backend, ARM64 wheel availability
+- [MS MARCO Cross-Encoders — sbert.net](https://www.sbert.net/docs/pretrained-models/ce-msmarco.html) — MiniLM-L6-v2 model size and accuracy
 
 ### Secondary (MEDIUM confidence)
-- Anthropic training data through early 2025 -- all technology recommendations and version numbers
-- Competitor analysis (Khoj, Danswer/Onyx, AnythingLLM, Rewind.ai) based on training data knowledge
-- Surya OCR, SearXNG -- newer projects with less established track records
+- [Long Context RAG Performance — Databricks Blog](https://www.databricks.com/blog/long-context-rag-performance-llms) — first/last pages heuristic rationale
+- [Hybrid Search Reranking benchmarks — Superlinked VectorHub](https://superlinked.com/vectorhub/articles/optimizing-rag-with-hybrid-search-reranking) — MRR@5 76.46% with reranking vs 62.19% BM25 alone
+- [ArcFace on Jetson Nano — Medium](https://medium.com/@penolove15/face-recognition-with-arcface-on-nvidia-jetson-nano-e1d1e3c332e) — InsightFace CPU mode on ARM64
+- [ONNX Runtime on Jetson Xavier — NVIDIA Forums](https://forums.developer.nvidia.com/t/install-onnxruntime-on-jetson-xavier-nx/184584) — GPU wheel unavailability confirmed
 
-### Tertiary (LOW confidence)
-- Specific version numbers for all packages -- unverified against current PyPI/npm
-- Jetson Xavier deployment specifics -- based on general ARM64/JetPack knowledge, not tested
-- BM25 hybrid search in Qdrant -- feature was emerging, API may have changed
+### Tertiary (LOW confidence — validate during implementation)
+- Relevance gate threshold 0.3 — common practice starting point, not benchmarked against this dataset
+- CLIP and Surya sequential loading on Xavier — inferred from 16 GB shared memory ceiling and per-model VRAM estimates; not tested on target hardware
 
 ---
-*Research completed: 2026-03-06*
+*Research completed: 2026-03-11*
 *Ready for roadmap: yes*
