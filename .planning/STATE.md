@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 07-03-PLAN.md — AnswerPanel, DualAnswerLayout, root page, 5 UI fixes from human-verify; 17 tests GREEN; Phase 7 complete
-last_updated: "2026-03-09T14:04:34.822Z"
+stopped_at: Completed 08-01-PLAN.md — JWT httpOnly cookie auth, 9 auth tests GREEN, 46 total tests passing
+last_updated: "2026-03-10T01:01:34.384Z"
 last_activity: 2026-03-09 -- Completed 07-02 Core display components (SearchBar, FilterPanel, ResultCard, ResultsList)
 progress:
   total_phases: 9
   completed_phases: 7
-  total_plans: 16
-  completed_plans: 16
+  total_plans: 18
+  completed_plans: 17
   percent: 60
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-06)
 
 **Core value:** Find any file or piece of information across all your drives instantly through natural language, with full source traceability and visual context -- without relying on cloud services.
-**Current focus:** Phase 7: Web UI Shell
+**Current focus:** Phase 8: Authentication
 
 ## Current Position
 
-Phase: 7 of 9 (Web UI Shell)
-Plan: 2 of 3 in current phase (plan 2 complete)
+Phase: 8 of 9 (Authentication)
+Plan: 1 of 2 in current phase (plan 1 complete)
 Status: In Progress
-Last activity: 2026-03-09 -- Completed 07-02 Core display components (SearchBar, FilterPanel, ResultCard, ResultsList)
+Last activity: 2026-03-10 -- Completed 08-01 JWT httpOnly cookie auth backend (9 auth tests GREEN, 46 total tests passing)
 
-Progress: [██████░░░░] 60%
+Progress: [█████████░] 94%
 
 ## Performance Metrics
 
@@ -67,6 +67,7 @@ Progress: [██████░░░░] 60%
 | Phase 07-web-ui-shell P02 | 2min | 2 tasks | 5 files |
 | Phase 07-web-ui-shell P03 | 1min | 2 tasks | 3 files |
 | Phase 07-web-ui-shell P03 | 5min | 3 tasks | 6 files |
+| Phase 08-authentication P01 | 2min | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -126,6 +127,10 @@ Recent decisions affecting current work:
 - [Phase 07-web-ui-shell]: charIndex is $state (not captured closure variable) — setInterval callback always reads current value, avoiding stale closure bugs
 - [Phase 07-web-ui-shell]: Folder filter changed to includes() (contains-match) from startsWith() — matches files anywhere in a folder tree, not just at root
 - [Phase 07-web-ui-shell]: AI Summary / AI Summary (Alt) headings replace Perspective A/B — simpler naming aligned with user mental model
+- [Phase 08-authentication]: PyJWT + pwdlib[argon2] for JWT HS256 + Argon2id password hashing (not python-jose or passlib)
+- [Phase 08-authentication]: httpOnly SameSite=lax cookie for JWT transport — prevents XSS token theft, allows top-level navigation
+- [Phase 08-authentication]: Router-level Depends(get_current_user) for blanket route protection — single decoration point
+- [Phase 08-authentication]: dependency_overrides pattern for test_health.py to bypass auth without rewriting test logic
 
 ### Pending Todos
 
@@ -138,6 +143,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-09T13:58:21.816Z
-Stopped at: Completed 07-03-PLAN.md — AnswerPanel, DualAnswerLayout, root page, 5 UI fixes from human-verify; 17 tests GREEN; Phase 7 complete
+Last session: 2026-03-10T01:01:34.381Z
+Stopped at: Completed 08-01-PLAN.md — JWT httpOnly cookie auth, 9 auth tests GREEN, 46 total tests passing
 Resume file: None

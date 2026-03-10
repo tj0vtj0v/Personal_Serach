@@ -34,7 +34,7 @@ Requirements for infrastructure-first MVP. Each maps to roadmap phases.
 
 ### Authentication
 
-- [ ] **AUTH-01**: JWT-based authentication with configurable user accounts
+- [x] **AUTH-01**: JWT-based authentication with configurable user accounts
 - [ ] **AUTH-02**: Login/logout flow with session persistence
 
 ### Deployment
@@ -116,7 +116,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-04 | Phase 7: Web UI Shell | Complete |
 | UI-05 | Phase 7: Web UI Shell | Complete |
 | UI-06 | Phase 7: Web UI Shell | Complete |
-| AUTH-01 | Phase 8: Authentication | Pending |
+| AUTH-01 | Phase 8: Authentication | Complete |
 | AUTH-02 | Phase 8: Authentication | Pending |
 | DEPLOY-01 | Phase 9: Deployment Configs | Pending |
 | DEPLOY-02 | Phase 5: Hardware Profiles | Complete |
