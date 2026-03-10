@@ -1,0 +1,26 @@
+# Resource limits for VPS / CPU-only target (2-4 vCPU, 4-8 GB RAM)
+# Activate: Set COMPOSE_FILE=compose.yml:compose.vps.yml in .env
+# or: bash scripts/deploy.sh vps
+services:
+  ollama:
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '2.0'
+  backend:
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+  qdrant:
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+  frontend:
+    deploy:
+      resources:
+        limits:
+          memory: 256M
