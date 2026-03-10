@@ -19,7 +19,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Hardware Profiles** - Auto-detection of GPU/VRAM/CPU and hardware-adaptive model selection (completed 2026-03-08)
 - [ ] **Phase 6: File Crawling** - Recursive file discovery with smart exclusions, change detection, and cleanup
 - [x] **Phase 7: Web UI Shell** - SvelteKit search interface with all display components wired to stub data (completed 2026-03-09)
-- [ ] **Phase 8: Authentication** - JWT-based auth with login/logout and session persistence
+- [x] **Phase 8: Authentication** - JWT-based auth with login/logout and session persistence (completed 2026-03-10)
 - [ ] **Phase 9: Deployment Configs** - Per-target Docker Compose configurations and health check endpoints
 
 ## Phase Details
@@ -180,5 +180,5 @@ Note: Phases 3, 4, and 7 only depend on Phase 1, so they could execute in parall
 | 5. Hardware Profiles | 2/2 | Complete   | 2026-03-08 |
 | 6. File Crawling | 2/3 | In Progress|  |
 | 7. Web UI Shell | 3/3 | Complete   | 2026-03-09 |
-| 8. Authentication | 0/2 | Not started | - |
+| 8. Authentication | 2/2 | Complete   | 2026-03-10 |
 | 9. Deployment Configs | 0/2 | Not started | - |

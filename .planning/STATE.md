@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 08-01-PLAN.md — JWT httpOnly cookie auth, 9 auth tests GREEN, 46 total tests passing
-last_updated: "2026-03-10T01:01:34.384Z"
-last_activity: 2026-03-09 -- Completed 07-02 Core display components (SearchBar, FilterPanel, ResultCard, ResultsList)
+stopped_at: Completed 08-02-PLAN.md — SvelteKit auth wall, all 5 browser scenarios verified
+last_updated: "2026-03-10T01:42:48.246Z"
+last_activity: 2026-03-10 -- Completed 08-01 JWT httpOnly cookie auth backend (9 auth tests GREEN, 46 total tests passing)
 progress:
   total_phases: 9
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 18
-  completed_plans: 17
-  percent: 60
+  completed_plans: 18
+  percent: 94
 ---
 
 # Project State
@@ -68,6 +68,7 @@ Progress: [█████████░] 94%
 | Phase 07-web-ui-shell P03 | 1min | 2 tasks | 3 files |
 | Phase 07-web-ui-shell P03 | 5min | 3 tasks | 6 files |
 | Phase 08-authentication P01 | 2min | 2 tasks | 13 files |
+| Phase 08-authentication P02 | 35min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -131,6 +132,9 @@ Recent decisions affecting current work:
 - [Phase 08-authentication]: httpOnly SameSite=lax cookie for JWT transport — prevents XSS token theft, allows top-level navigation
 - [Phase 08-authentication]: Router-level Depends(get_current_user) for blanket route protection — single decoration point
 - [Phase 08-authentication]: dependency_overrides pattern for test_health.py to bypass auth without rewriting test logic
+- [Phase 08-authentication]: PUBLIC_ROUTES includes /api/auth/ so login POST is not blocked by authHandle before reaching apiProxyHandle
+- [Phase 08-authentication]: Auth simplified to plaintext AUTH_PASSWORD env var — Argon2id hash setup added friction for single-user personal tool
+- [Phase 08-authentication]: Health endpoint is public (no auth dependency) — required for Docker/Compose container healthchecks
 
 ### Pending Todos
 
@@ -143,6 +147,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T01:01:34.381Z
-Stopped at: Completed 08-01-PLAN.md — JWT httpOnly cookie auth, 9 auth tests GREEN, 46 total tests passing
+Last session: 2026-03-10T01:42:48.243Z
+Stopped at: Completed 08-02-PLAN.md — SvelteKit auth wall, all 5 browser scenarios verified
 Resume file: None
