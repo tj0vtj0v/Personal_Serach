@@ -1,0 +1,177 @@
+# Requirements: PersonalSearch v2.0
+
+**Defined:** 2026-03-11
+**Core Value:** Find any file or piece of information across all your drives instantly through natural language, with full source traceability and visual context — without relying on cloud services.
+
+## v2.0 Requirements
+
+Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requirements (all v1.0 requirements are complete — see MILESTONES.md).
+
+### Foundation
+
+- [ ] **FOUND-01**: Admin can create the DB schema migration that adds sources, users, groups, user_groups, source_groups, faces, and embedding_model_versions tables alongside new columns on files and chunks
+- [ ] **FOUND-02**: User can log in with DB-backed credentials verified with Argon2id (replacing single-user env var auth)
+- [ ] **FOUND-03**: Admin can create, edit, and deactivate user accounts via API
+- [ ] **FOUND-04**: Admin can create groups and assign users to groups via API
+- [ ] **FOUND-05**: Admin can register source paths (local or SSH) and assign them to users or groups via API
+
+### Extraction
+
+- [ ] **EXTR-01**: System can extract text from PDF files (including embedded images extracted separately)
+- [ ] **EXTR-02**: System can extract text from DOCX, XLSX, and PPTX files
+- [ ] **EXTR-03**: System can extract text from plain text, Markdown, and code files
+- [ ] **EXTR-04**: System can OCR images and scanned PDFs (Surya GPU primary, Tesseract CPU fallback); triggers OCR for text-layer PDFs with quality score below 0.4
+- [ ] **EXTR-05**: System applies file-type-aware chunking (PDF by page/section, code by function, XLSX by row group, PPTX slide-per-chunk, prose by 512-token recursive split)
+- [ ] **EXTR-06**: System generates CLIP semantic embeddings for all images (including images extracted from documents)
+- [ ] **EXTR-07**: System extracts keyframes from video clips (minimum 3 frames; 1 frame per minute for clips longer than 3 minutes; maximum clip length 10 minutes)
+- [ ] **EXTR-08**: System runs face detection and generates ArcFace embeddings for all faces found in images and video frames
+
+### Indexing Pipeline
+
+- [ ] **INDX-01**: Indexer service runs the full 9-stage pipeline (discovery → extraction → OCR → CLIP embedding → face detection → chunking → text embedding → vector upsert → metadata upsert) as a separate offline service
+- [ ] **INDX-02**: DB stores file path + metadata + vector collection references only — no raw content; content is re-read from disk at query time
+- [ ] **INDX-03**: User can trigger a manual index run via API (per source or all sources)
+- [ ] **INDX-04**: Indexer runs on a configurable schedule (APScheduler, default interval configurable per source)
+- [ ] **INDX-05**: Indexer performs incremental indexing — only processes files changed since last run (hash + mtime, extended to all new file types)
+- [ ] **INDX-06**: Indexer exposes a health/status endpoint showing per-source progress, last run time, file counts, and error log
+
+### Query Pipeline
+
+- [ ] **QURY-01**: User can search by text query using hybrid search (dense vector + BM25 sparse + RRF fusion + CrossEncoder reranking over top-20 candidates)
+- [ ] **QURY-02**: System applies a relevance gate — falls back to web search when local retrieval score is below threshold
+- [ ] **QURY-03**: System assembles LLM context using full file content if it fits in the context window, otherwise ±5 pages around the matched chunk plus the first and last 5 pages of the document
+- [ ] **QURY-04**: User sees dual-perspective LLM answers streamed via SSE from real Ollama (replacing stub streaming animation)
+- [ ] **QURY-05**: User can search images by text description (e.g. "sunset over mountains") and get matching images via CLIP semantic search
+- [ ] **QURY-06**: User can find images visually similar to a query image (image-to-image CLIP search)
+- [ ] **QURY-07**: User can search for a person by name and see all images/frames containing that person
+- [ ] **QURY-08**: User can upload a face photo to find all matching images/frames of that person
+
+### Face Pipeline
+
+- [ ] **FACE-01**: System clusters detected face embeddings into groups representing distinct people
+- [ ] **FACE-02**: User can review face clusters in a tagging UI, confirm or reject cluster members, and assign a name to a cluster
+- [ ] **FACE-03**: User can search for a person by their assigned name and retrieve all images containing that person
+- [ ] **FACE-04**: System persists face name tags across re-index runs (name assignments survive new indexing without re-confirmation)
+
+### Source Connectors
+
+- [ ] **SRCS-01**: Indexer can index files from local filesystem paths via a LocalSourceConnector
+- [ ] **SRCS-02**: Indexer can pull files from remote hosts via SSH/SFTP and process them through the local indexing pipeline (SSHSourceConnector using paramiko)
+- [ ] **SRCS-03**: Each source records which machine it belongs to (hostname), enabling per-machine path tracking in the UI
+
+### Frontend
+
+- [ ] **UI-01**: All stub/mock data removed from SvelteKit UI — every component uses real API responses
+- [ ] **UI-02**: Search results display real files from the Qdrant index with correct metadata, snippets, and source paths
+- [ ] **UI-03**: LLM answer panel streams real Ollama responses for each query
+- [ ] **UI-04**: User can add, edit, and remove indexed source paths (local or SSH) from the directory manager page
+- [ ] **UI-05**: User can trigger an index run and see live progress and status per source
+- [ ] **UI-06**: User can review face clusters, assign names, and confirm/reject cluster members from the face tagging page
+- [ ] **UI-07**: Admin can manage users, groups, and source visibility from the admin page
+- [ ] **UI-08**: User can click a result to open the file's folder in Windows Explorer (local file opener via custom protocol or subprocess)
+- [ ] **UI-09**: Filter panel is wired to real source paths and file types from the index
+
+### Multi-User Access Control
+
+- [ ] **USER-01**: Search results are filtered so each user only sees files from sources they have access to
+- [ ] **USER-02**: Admin can mark a source as public (visible to all authenticated users) or restrict it to specific users or groups
+- [ ] **USER-03**: Visibility enforcement is applied at the query layer via Qdrant payload filtering (not per-user collections)
+
+## v3 Requirements
+
+Deferred to future milestone. Tracked but not in current roadmap.
+
+### API & Integrations
+
+- **API-01**: REST API for programmatic search (headless access)
+- **API-02**: Browser extension — search personal files from browser address bar
+- **API-03**: Webhook notifications when new files matching a saved search are indexed
+
+### Advanced Search
+
+- **SRCH-01**: Saved searches / watchlists with configurable alerts
+- **SRCH-02**: Audio/video transcription (Whisper) — index spoken content
+- **SRCH-03**: EXIF/GPS metadata extraction + map view for geotagged photos
+- **SRCH-04**: Duplicate file detection across sources
+
+### Enterprise
+
+- **ENT-01**: LDAP/SSO integration — security audit required before implementation
+- **ENT-02**: Audit log — who searched what, when
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Real-time file watching | Scheduled scans sufficient; inotify is platform-specific and unreliable on external drives |
+| Per-user Qdrant collections | Storage explodes with user count; payload filtering achieves the same isolation |
+| Full document content in DB | Stale copies, doubles storage; re-reading from disk at query time is the correct pattern |
+| Video content > 10 minutes | High storage/compute cost; frame-per-minute already provides sufficient coverage for typical clips |
+| Scene-change detection (TransNetV2) | Adds significant complexity for marginal gain over fixed-interval keyframe sampling |
+| Mobile native app / PWA | Responsive web UI works on mobile browsers |
+| Building a custom LLM | Ollama local models are sufficient |
+| Custom embedding model training | Pretrained CLIP and nomic-embed work well enough |
+| Chat history / conversation threads | Stateless query model is appropriate for personal search |
+| Enterprise auth (LDAP/SSO) | Requires dedicated security audit before commercialization |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| FOUND-01 | Phase 10 | Pending |
+| FOUND-02 | Phase 10 | Pending |
+| FOUND-03 | Phase 10 | Pending |
+| FOUND-04 | Phase 10 | Pending |
+| FOUND-05 | Phase 10 | Pending |
+| EXTR-01 | Phase 11 | Pending |
+| EXTR-02 | Phase 11 | Pending |
+| EXTR-03 | Phase 11 | Pending |
+| EXTR-04 | Phase 11 | Pending |
+| EXTR-05 | Phase 11 | Pending |
+| EXTR-06 | Phase 14 | Pending |
+| EXTR-07 | Phase 14 | Pending |
+| EXTR-08 | Phase 15 | Pending |
+| INDX-01 | Phase 12 | Pending |
+| INDX-02 | Phase 12 | Pending |
+| INDX-03 | Phase 12 | Pending |
+| INDX-04 | Phase 12 | Pending |
+| INDX-05 | Phase 12 | Pending |
+| INDX-06 | Phase 12 | Pending |
+| QURY-01 | Phase 13 | Pending |
+| QURY-02 | Phase 13 | Pending |
+| QURY-03 | Phase 13 | Pending |
+| QURY-04 | Phase 13 | Pending |
+| QURY-05 | Phase 14 | Pending |
+| QURY-06 | Phase 14 | Pending |
+| QURY-07 | Phase 15 | Pending |
+| QURY-08 | Phase 15 | Pending |
+| FACE-01 | Phase 15 | Pending |
+| FACE-02 | Phase 15 | Pending |
+| FACE-03 | Phase 15 | Pending |
+| FACE-04 | Phase 15 | Pending |
+| SRCS-01 | Phase 12 | Pending |
+| SRCS-02 | Phase 16 | Pending |
+| SRCS-03 | Phase 12 | Pending |
+| UI-01 | Phase 13 | Pending |
+| UI-02 | Phase 13 | Pending |
+| UI-03 | Phase 13 | Pending |
+| UI-04 | Phase 13 | Pending |
+| UI-05 | Phase 13 | Pending |
+| UI-06 | Phase 15 | Pending |
+| UI-07 | Phase 18 | Pending |
+| UI-08 | Phase 13 | Pending |
+| UI-09 | Phase 13 | Pending |
+| USER-01 | Phase 10 | Pending |
+| USER-02 | Phase 18 | Pending |
+| USER-03 | Phase 18 | Pending |
+
+**Coverage:**
+- v2.0 requirements: 44 total
+- Mapped to phases: 44
+- Unmapped: 0 ✓
+
+---
+*Requirements defined: 2026-03-11*
+*Last updated: 2026-03-11 after initial v2.0 definition*
