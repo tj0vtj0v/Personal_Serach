@@ -1,10 +1,6 @@
 import pytest
 from starlette.testclient import TestClient
 
-from app.auth.password import get_password_hash
-
-KNOWN_HASH = get_password_hash("testpass")
-
 
 @pytest.fixture
 def client(monkeypatch):
@@ -16,7 +12,7 @@ def client(monkeypatch):
         jwt_secret_key = "test-secret"
         jwt_ttl_minutes = 60
         auth_username = "admin"
-        auth_password_hash = KNOWN_HASH
+        auth_password = "testpass"
 
     monkeypatch.setattr(auth_router_module, "auth_settings", MockSettings())
     monkeypatch.setattr(deps_module, "auth_settings", MockSettings())
@@ -50,36 +46,20 @@ def test_login_invalid(client):
     assert response.status_code == 401
 
 
-def test_protected_without_token(client):
+def test_health_is_public(client):
     response = client.get("/api/health", cookies={})
+    assert response.status_code == 200
+
+
+def test_protected_without_token(client):
+    response = client.post("/api/crawl", cookies={})
     assert response.status_code == 401
 
 
 def test_protected_with_token(client):
-    import app.auth.jwt as jwt_module
+    from app.auth.jwt import create_access_token
 
-    class MockSettings:
-        jwt_secret_key = "test-secret"
-        jwt_ttl_minutes = 60
-        auth_username = "admin"
-        auth_password_hash = KNOWN_HASH
-
-    # Use the monkeypatched jwt module to create a token with test-secret
-    original_settings = jwt_module.auth_settings
-
-    class _Ctx:
-        def __enter__(self):
-            jwt_module.auth_settings = MockSettings()
-            return self
-
-        def __exit__(self, *args):
-            jwt_module.auth_settings = original_settings
-
-    with _Ctx():
-        from app.auth.jwt import create_access_token
-
-        token = create_access_token("admin")
-
+    token = create_access_token("admin")
     response = client.get("/api/health", cookies={"access_token": token})
     assert response.status_code == 200
 
