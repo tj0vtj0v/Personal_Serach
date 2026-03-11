@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 10-schema-auth-foundation/10-03-PLAN.md
-last_updated: "2026-03-11T07:21:11.841Z"
+stopped_at: Completed 10-schema-auth-foundation/10-04-PLAN.md
+last_updated: "2026-03-11T07:24:31.808Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -49,6 +49,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 10-schema-auth-foundation P01 | 15 | 2 tasks | 6 files |
 | Phase 10-schema-auth-foundation P02 | 6 | 2 tasks | 6 files |
 | Phase 10-schema-auth-foundation P03 | 3 | 1 tasks | 3 files |
+| Phase 10-schema-auth-foundation P04 | 5 | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,9 @@ Key architectural carry-forwards for v2.0:
 - [Phase 10-schema-auth-foundation]: Bootstrap admin CLI uses sys.exit(1) guard on non-empty users table to prevent accidental overwrites
 - [Phase 10-schema-auth-foundation]: StaticPool required in TestClient fixtures for in-memory SQLite admin tests
 - [Phase 10-schema-auth-foundation]: _admin naming convention for auth-only Depends parameters in admin router
+- [Phase 10-schema-auth-foundation]: Admin bypass: is_admin=True users see all source IDs without grants — simplifies admin tooling
+- [Phase 10-schema-auth-foundation]: Set-based accumulation for PermissionFilteredQuery deduplication — avoids SQL DISTINCT and handles all overlap cases cleanly
+- [Phase 10-schema-auth-foundation]: make_pfq helper uses object.__new__() to unit-test FastAPI Depends() classes without HTTP layer
 
 ### Pending Todos
 
@@ -84,6 +88,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-11T07:21:11.838Z
-Stopped at: Completed 10-schema-auth-foundation/10-03-PLAN.md
+Last session: 2026-03-11T07:24:31.806Z
+Stopped at: Completed 10-schema-auth-foundation/10-04-PLAN.md
 Resume file: None

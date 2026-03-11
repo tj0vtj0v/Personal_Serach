@@ -73,7 +73,7 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 
 ### Multi-User Access Control
 
-- [ ] **USER-01**: Search results are filtered so each user only sees files from sources they have access to
+- [x] **USER-01**: Search results are filtered so each user only sees files from sources they have access to
 - [ ] **USER-02**: Admin can mark a source as public (visible to all authenticated users) or restrict it to specific users or groups
 - [ ] **USER-03**: Visibility enforcement is applied at the query layer via Qdrant payload filtering (not per-user collections)
 
@@ -163,7 +163,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-07 | Phase 17 | Pending |
 | UI-08 | Phase 13 | Pending |
 | UI-09 | Phase 13 | Pending |
-| USER-01 | Phase 10 | Pending |
+| USER-01 | Phase 10 | Complete |
 | USER-02 | Phase 17 | Pending |
 | USER-03 | Phase 17 | Pending |
 
