@@ -19,7 +19,7 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 
 - [ ] **EXTR-01**: System can extract text from PDF files (including embedded images extracted separately)
 - [ ] **EXTR-02**: System can extract text from DOCX, XLSX, and PPTX files
-- [ ] **EXTR-03**: System can extract text from plain text, Markdown, and code files
+- [x] **EXTR-03**: System can extract text from plain text, Markdown, and code files
 - [ ] **EXTR-04**: System can OCR images and scanned PDFs (Surya GPU primary, Tesseract CPU fallback); triggers OCR for text-layer PDFs with quality score below 0.4
 - [ ] **EXTR-05**: System applies file-type-aware chunking (PDF by page/section, code by function, XLSX by row group, PPTX slide-per-chunk, prose by 512-token recursive split)
 - [ ] **EXTR-06**: System generates CLIP semantic embeddings for all images (including images extracted from documents)
@@ -127,7 +127,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUND-05 | Phase 10 | Complete |
 | EXTR-01 | Phase 11 | Pending |
 | EXTR-02 | Phase 11 | Pending |
-| EXTR-03 | Phase 11 | Pending |
+| EXTR-03 | Phase 11 | Complete |
 | EXTR-04 | Phase 11 | Pending |
 | EXTR-05 | Phase 11 | Pending |
 | EXTR-06 | Phase 14 | Pending |
