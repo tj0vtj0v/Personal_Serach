@@ -69,7 +69,16 @@ Plans:
   2. A scanned PDF or low-quality text-layer PDF (quality score < 0.4) automatically triggers GPU-accelerated OCR (Surya primary, Tesseract CPU fallback) and returns legible text
   3. Images embedded inside documents are extracted as separate items and passed downstream for image processing
   4. Each file type is chunked using its appropriate strategy: code by function, PDF by page/section, XLSX by row group, PPTX one slide per chunk, prose by 512-token recursive split
-**Plans**: TBD
+**Plans**: 7 plans
+
+Plans:
+- [ ] 11-01-PLAN.md — Install extraction deps; base dataclasses (ExtractionResult, ExtractedChunk, ImageItem); Wave 0 test stubs (17 skipped tests across 7 files)
+- [ ] 11-02-PLAN.md — PDFExtractor + pdf_text_quality heuristic; quality-gated OCR trigger (EXTR-01, EXTR-04) — TDD
+- [ ] 11-03-PLAN.md — OfficeExtractor: DOCX paragraphs, XLSX row groups, PPTX slide-per-chunk (EXTR-02) — TDD
+- [ ] 11-04-PLAN.md — PlaintextExtractor: TXT/MD/code with chardet encoding detection (EXTR-03) — TDD
+- [ ] 11-05-PLAN.md — OCRService: Surya GPU primary with pytesseract CPU fallback; lazy import (EXTR-04) — TDD
+- [ ] 11-06-PLAN.md — ChunkingService: prose 512-token recursive split + code from_language() (EXTR-05) — TDD
+- [ ] 11-07-PLAN.md — ExtractorDispatcher wiring all extractors; full suite green, zero skips (EXTR-01–05)
 
 ### Phase 12: Text Indexing Pipeline
 **Goal**: The indexer service runs the full pipeline end-to-end — discovering files from local sources, extracting and chunking text, generating dense + BM25 sparse embeddings, and upserting to Qdrant — on demand or on schedule
@@ -164,8 +173,8 @@ Plans:
 | 7. Web UI Shell | v1.0 | 3/3 | Complete | 2026-03-09 |
 | 8. Authentication | v1.0 | 2/2 | Complete | 2026-03-10 |
 | 9. Deployment Configs | v1.0 | 2/2 | Complete | 2026-03-10 |
-| 10. Schema & Auth Foundation | 4/4 | Complete    | 2026-03-11 | - |
-| 11. Content Extraction Engine | v2.0 | 0/? | Not started | - |
+| 10. Schema & Auth Foundation | v2.0 | 4/4 | Complete | 2026-03-11 |
+| 11. Content Extraction Engine | v2.0 | 0/7 | Not started | - |
 | 12. Text Indexing Pipeline | v2.0 | 0/? | Not started | - |
 | 13. Text Search, Query & Frontend | v2.0 | 0/? | Not started | - |
 | 14. Image & Video Pipeline | v2.0 | 0/? | Not started | - |
