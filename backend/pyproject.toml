@@ -4,15 +4,25 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.18.0",
+    "chardet>=7.1.0",
     "fastapi[standard]>=0.135.0",
+    "langchain-text-splitters>=1.1.1",
     "nvidia-ml-py>=13.590.48",
     "ollama>=0.6.1",
+    "openpyxl>=3.1.5",
+    "pillow>=10.2.0,<11.0.0",
     "psutil>=7.2.2",
     "pwdlib[argon2]>=0.3.0",
     "pyjwt>=2.11.0",
+    "pymupdf>=1.27.2",
+    "pytesseract>=0.3.13",
+    "python-docx>=1.2.0",
+    "python-pptx>=1.0.2",
     "qdrant-client>=1.17.0",
     "sentence-transformers>=5.2.3",
     "sqlalchemy>=2.0.40",
+    "surya-ocr>=0.17.1",
+    "tiktoken>=0.12.0",
     "uvicorn[standard]>=0.41.0",
 ]
 
