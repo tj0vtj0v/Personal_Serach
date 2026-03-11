@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 10-schema-auth-foundation/10-02-PLAN.md
-last_updated: "2026-03-11T07:16:06.761Z"
+stopped_at: Completed 10-schema-auth-foundation/10-03-PLAN.md
+last_updated: "2026-03-11T07:21:11.841Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -48,6 +48,7 @@ Progress: [░░░░░░░░░░] 0%
 *Updated after each plan completion*
 | Phase 10-schema-auth-foundation P01 | 15 | 2 tasks | 6 files |
 | Phase 10-schema-auth-foundation P02 | 6 | 2 tasks | 6 files |
+| Phase 10-schema-auth-foundation P03 | 3 | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -68,6 +69,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 10-schema-auth-foundation]: Wave 0 test stubs use pytest.mark.skip so subsequent plans have runnable test targets without pre-existing failures
 - [Phase 10-schema-auth-foundation]: SQLite in-memory test DB requires StaticPool — without it each new async connection gets a fresh empty DB
 - [Phase 10-schema-auth-foundation]: Bootstrap admin CLI uses sys.exit(1) guard on non-empty users table to prevent accidental overwrites
+- [Phase 10-schema-auth-foundation]: StaticPool required in TestClient fixtures for in-memory SQLite admin tests
+- [Phase 10-schema-auth-foundation]: _admin naming convention for auth-only Depends parameters in admin router
 
 ### Pending Todos
 
@@ -81,6 +84,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-11T07:16:06.758Z
-Stopped at: Completed 10-schema-auth-foundation/10-02-PLAN.md
+Last session: 2026-03-11T07:21:11.838Z
+Stopped at: Completed 10-schema-auth-foundation/10-03-PLAN.md
 Resume file: None
