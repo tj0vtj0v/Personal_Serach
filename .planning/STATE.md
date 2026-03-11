@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: "v2.0 milestone started — defining requirements"
+stopped_at: "Roadmap created — Phase 10 ready to plan"
 last_updated: "2026-03-11T00:00:00.000Z"
-last_activity: 2026-03-11 -- v2.0 Full Search milestone started
+last_activity: 2026-03-11 -- v2.0 roadmap created, 9 phases defined (10-18), 46 requirements mapped
 progress:
-  total_phases: 0
+  total_phases: 9
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,26 +21,46 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-11 after v2.0 milestone start)
 
 **Core value:** Find any file or piece of information across all your drives instantly through natural language, with full source traceability and visual context — without relying on cloud services.
-**Current focus:** Defining requirements for v2.0 Full Search
+**Current focus:** Phase 10 — Schema & Auth Foundation (ready to plan)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-03-11 — Milestone v2.0 started
+Phase: 10 of 18 (Schema & Auth Foundation)
+Plan: — (not yet planned)
+Status: Ready to plan
+Last activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
+
+Progress: [░░░░░░░░░░] 0%
+
+## Performance Metrics
+
+**Velocity:**
+- Total plans completed: 0 (v2.0)
+- Average duration: — (no v2.0 plans yet)
+- Total execution time: 0 hours
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| - | - | - | - |
+
+*Updated after each plan completion*
 
 ## Accumulated Context
 
-### Decisions (from v1.0)
+### Decisions
 
-All decisions from v1.0 are logged in PROJECT.md Key Decisions table.
+All decisions logged in PROJECT.md Key Decisions table.
 
 Key architectural carry-forwards for v2.0:
-- Provider abstractions in place — embedding and vector DB backends wire without touching calling code
-- SQLite metadata DB tracks files with hash/mtime — crawler ready for chunking/embedding pipeline
-- SvelteKit UI shell built with stub data — v2 wires real search API to existing component interfaces
-- Auth simplified to plaintext AUTH_PASSWORD — must upgrade to Argon2id for multi-user support
+- Provider abstractions in place — embedding/vector backends wire without changing callers
+- Auth must upgrade from plaintext env var to Argon2id DB-backed (FOUND-02) before any multi-user work
+- PermissionFilteredQuery base class must be built in Phase 10 — never rely on per-endpoint callouts
+- BM25: set `SparseVectorParams(modifier=Modifier.IDF)` at collection creation or keyword search silently degrades
+- Surya batch size: set `RECOGNITION_BATCH_SIZE=100` (not default 256) — 4070 Ti OOMs with embedding model resident
+- CLIP model: ViT-B/32 only (0.9 GB fp16) — ViT-L/14 exhausts 12 GB VRAM combined with other models
+- PyMuPDF: always use `with fitz.open(path) as doc:` — unclosed docs cause monotonic memory growth
 
 ### Pending Todos
 
@@ -48,11 +68,12 @@ None.
 
 ### Blockers/Concerns
 
-- Qdrant on Jetson Xavier (ARM64) and Ollama JetPack compatibility unverified in real deployment
-- Library version verification needed before v2 implementation (CLIP, InsightFace, Surya versions)
+- Jetson Xavier: Surya + CLIP require PyTorch from NVIDIA L4T index (not PyPI) — URL must match board JetPack version
+- Jetson Xavier: `onnxruntime-gpu` has no ARM64 PyPI wheel — use CPU `onnxruntime` + `buffalo_sc` for InsightFace
+- Relevance gate threshold (0.3) is an empirical starting point — needs tuning after Phase 13 with real indexed data
 
 ## Session Continuity
 
 Last session: 2026-03-11
-Stopped at: v2.0 milestone started — defining requirements
+Stopped at: Roadmap created — Phase 10 ready to plan
 Resume file: None

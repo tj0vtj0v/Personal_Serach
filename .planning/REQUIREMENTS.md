@@ -160,18 +160,29 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-04 | Phase 13 | Pending |
 | UI-05 | Phase 13 | Pending |
 | UI-06 | Phase 15 | Pending |
-| UI-07 | Phase 18 | Pending |
+| UI-07 | Phase 17 | Pending |
 | UI-08 | Phase 13 | Pending |
 | UI-09 | Phase 13 | Pending |
 | USER-01 | Phase 10 | Pending |
-| USER-02 | Phase 18 | Pending |
-| USER-03 | Phase 18 | Pending |
+| USER-02 | Phase 17 | Pending |
+| USER-03 | Phase 17 | Pending |
 
 **Coverage:**
-- v2.0 requirements: 44 total
-- Mapped to phases: 44
+- v2.0 requirements: 46 total
+- Mapped to phases: 46
 - Unmapped: 0 ✓
+
+**Phase distribution:**
+- Phase 10 (Schema & Auth Foundation): FOUND-01, FOUND-02, FOUND-03, FOUND-04, FOUND-05, USER-01 — 6 requirements
+- Phase 11 (Content Extraction Engine): EXTR-01, EXTR-02, EXTR-03, EXTR-04, EXTR-05 — 5 requirements
+- Phase 12 (Text Indexing Pipeline): INDX-01, INDX-02, INDX-03, INDX-04, INDX-05, INDX-06, SRCS-01, SRCS-03 — 8 requirements
+- Phase 13 (Text Search, Query & Frontend Wiring): QURY-01, QURY-02, QURY-03, QURY-04, UI-01, UI-02, UI-03, UI-04, UI-05, UI-08, UI-09 — 11 requirements
+- Phase 14 (Image & Video Pipeline): EXTR-06, EXTR-07, QURY-05, QURY-06 — 4 requirements
+- Phase 15 (Face Pipeline): EXTR-08, FACE-01, FACE-02, FACE-03, FACE-04, QURY-07, QURY-08, UI-06 — 8 requirements
+- Phase 16 (SSH Source Connector): SRCS-02 — 1 requirement
+- Phase 17 (Multi-User Groups & Admin UI): USER-02, USER-03, UI-07 — 3 requirements
+- Phase 18 (Integration & Hardening): cross-cutting validation only — 0 new requirements
 
 ---
 *Requirements defined: 2026-03-11*
-*Last updated: 2026-03-11 after initial v2.0 definition*
+*Last updated: 2026-03-11 after v2.0 roadmap creation — traceability corrected (UI-07, USER-02, USER-03 moved to Phase 17; total corrected to 46)*
