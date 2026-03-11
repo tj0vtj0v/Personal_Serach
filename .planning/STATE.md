@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: "Roadmap created — Phase 10 ready to plan"
-last_updated: "2026-03-11T00:00:00.000Z"
-last_activity: 2026-03-11 -- v2.0 roadmap created, 9 phases defined (10-18), 46 requirements mapped
+stopped_at: Completed 10-schema-auth-foundation/10-01-PLAN.md
+last_updated: "2026-03-11T07:07:35.276Z"
+last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 4
+  completed_plans: 1
   percent: 0
 ---
 
@@ -46,6 +46,7 @@ Progress: [░░░░░░░░░░] 0%
 | - | - | - | - |
 
 *Updated after each plan completion*
+| Phase 10-schema-auth-foundation P01 | 15 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -61,6 +62,9 @@ Key architectural carry-forwards for v2.0:
 - Surya batch size: set `RECOGNITION_BATCH_SIZE=100` (not default 256) — 4070 Ti OOMs with embedding model resident
 - CLIP model: ViT-B/32 only (0.9 GB fp16) — ViT-L/14 exhausts 12 GB VRAM combined with other models
 - PyMuPDF: always use `with fitz.open(path) as doc:` — unclosed docs cause monotonic memory growth
+- [Phase 10-schema-auth-foundation]: All new ORM models in single models.py — required for Base.metadata.create_all in test fixtures
+- [Phase 10-schema-auth-foundation]: SQLite batch_alter_table used for files.source_id — SQLite does not support native ALTER TABLE ADD COLUMN with FK
+- [Phase 10-schema-auth-foundation]: Wave 0 test stubs use pytest.mark.skip so subsequent plans have runnable test targets without pre-existing failures
 
 ### Pending Todos
 
@@ -74,6 +78,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-11
-Stopped at: Roadmap created — Phase 10 ready to plan
+Last session: 2026-03-11T07:07:35.273Z
+Stopped at: Completed 10-schema-auth-foundation/10-01-PLAN.md
 Resume file: None

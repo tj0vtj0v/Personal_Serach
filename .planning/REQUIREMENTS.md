@@ -9,7 +9,7 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 
 ### Foundation
 
-- [ ] **FOUND-01**: Admin can create the DB schema migration that adds sources, users, groups, user_groups, source_groups, faces, and embedding_model_versions tables alongside new columns on files and chunks
+- [x] **FOUND-01**: Admin can create the DB schema migration that adds sources, users, groups, user_groups, source_groups, faces, and embedding_model_versions tables alongside new columns on files and chunks
 - [ ] **FOUND-02**: User can log in with DB-backed credentials verified with Argon2id (replacing single-user env var auth)
 - [ ] **FOUND-03**: Admin can create, edit, and deactivate user accounts via API
 - [ ] **FOUND-04**: Admin can create groups and assign users to groups via API
@@ -120,7 +120,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | Phase 10 | Pending |
+| FOUND-01 | Phase 10 | Complete |
 | FOUND-02 | Phase 10 | Pending |
 | FOUND-03 | Phase 10 | Pending |
 | FOUND-04 | Phase 10 | Pending |
