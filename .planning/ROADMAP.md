@@ -52,7 +52,13 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
   3. An admin can create groups and assign users to groups via API
   4. An admin can register local source paths via API and assign them to specific users or groups
   5. Search results are scoped — a user only sees files from sources they have been explicitly granted access to
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 10-01-PLAN.md — Alembic migration 0002, ORM models (User/Group/Source/SourceGrant), schema tests, Wave 0 test stubs
+- [ ] 10-02-PLAN.md — DB-backed Argon2id login, upgraded get_current_user returning User ORM, require_admin, bootstrap CLI
+- [ ] 10-03-PLAN.md — Admin CRUD router: user management, group management, source registration and grants
+- [ ] 10-04-PLAN.md — PermissionFilteredQuery dependency (source-scoped access enforcement for USER-01)
 
 ### Phase 11: Content Extraction Engine
 **Goal**: The system can extract clean, chunked text from every supported file type — PDFs (with quality-gated OCR fallback), Office documents, plain text, code, and markdown — ready to be embedded and indexed
@@ -158,7 +164,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 | 7. Web UI Shell | v1.0 | 3/3 | Complete | 2026-03-09 |
 | 8. Authentication | v1.0 | 2/2 | Complete | 2026-03-10 |
 | 9. Deployment Configs | v1.0 | 2/2 | Complete | 2026-03-10 |
-| 10. Schema & Auth Foundation | v2.0 | 0/? | Not started | - |
+| 10. Schema & Auth Foundation | v2.0 | 0/4 | In progress | - |
 | 11. Content Extraction Engine | v2.0 | 0/? | Not started | - |
 | 12. Text Indexing Pipeline | v2.0 | 0/? | Not started | - |
 | 13. Text Search, Query & Frontend | v2.0 | 0/? | Not started | - |
