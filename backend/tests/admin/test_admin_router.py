@@ -3,6 +3,7 @@ import pytest
 from datetime import datetime
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 from starlette.testclient import TestClient
 
 from app.auth.password import get_password_hash
@@ -11,8 +12,16 @@ from app.db.models import Base, User
 
 @pytest.fixture
 def admin_client():
-    """TestClient with in-memory DB, admin user seeded, JWT signed with test-secret."""
-    engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    """TestClient with in-memory DB, admin user seeded, JWT signed with test-secret.
+
+    StaticPool is required so all connections share the same in-memory SQLite DB —
+    without it each new connection gets a fresh empty DB.
+    """
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
 
     @event.listens_for(engine, "connect")
     def set_pragmas(dbapi_conn, _):
