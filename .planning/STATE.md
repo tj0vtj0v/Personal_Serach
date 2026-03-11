@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 10-schema-auth-foundation/10-04-PLAN.md
-last_updated: "2026-03-11T07:27:59.026Z"
+stopped_at: Completed 11-content-extraction-engine/11-04-PLAN.md
+last_updated: "2026-03-11T23:25:11.272Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 11
+  completed_plans: 5
   percent: 0
 ---
 
@@ -50,6 +50,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 10-schema-auth-foundation P02 | 6 | 2 tasks | 6 files |
 | Phase 10-schema-auth-foundation P03 | 3 | 1 tasks | 3 files |
 | Phase 10-schema-auth-foundation P04 | 5 | 1 tasks | 2 files |
+| Phase 11-content-extraction-engine P04 | 25 | 1 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 10-schema-auth-foundation]: Admin bypass: is_admin=True users see all source IDs without grants — simplifies admin tooling
 - [Phase 10-schema-auth-foundation]: Set-based accumulation for PermissionFilteredQuery deduplication — avoids SQL DISTINCT and handles all overlap cases cleanly
 - [Phase 10-schema-auth-foundation]: make_pfq helper uses object.__new__() to unit-test FastAPI Depends() classes without HTTP layer
+- [Phase 11-content-extraction-engine]: chardet confidence threshold set to 0.7 for plaintext encoding detection; below threshold uses utf-8 errors=replace
+- [Phase 11-content-extraction-engine]: PlaintextExtractor returns single ExtractedChunk for full file content; chunking done later by ChunkingService
 
 ### Pending Todos
 
@@ -88,6 +91,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-11T07:24:31.806Z
-Stopped at: Completed 10-schema-auth-foundation/10-04-PLAN.md
+Last session: 2026-03-11T23:25:11.269Z
+Stopped at: Completed 11-content-extraction-engine/11-04-PLAN.md
 Resume file: None
