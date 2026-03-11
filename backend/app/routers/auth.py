@@ -1,9 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from typing import Annotated
+from sqlalchemy.orm import Session
+from sqlalchemy import select
 
-from app.auth.config import auth_settings
 from app.auth.jwt import create_access_token
+from app.auth.config import auth_settings
+from app.auth.password import verify_password
+from app.db.base import get_session
+from app.db.models import User
+
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
@@ -11,14 +17,14 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 async def login(
     response: Response,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    session: Annotated[Session, Depends(get_session)],
 ) -> dict:
-    if (
-        form_data.username != auth_settings.auth_username
-        or not auth_settings.auth_password
-        or form_data.password != auth_settings.auth_password
-    ):
+    user = session.execute(
+        select(User).where(User.username == form_data.username)
+    ).scalar_one_or_none()
+    if not user or not user.is_active or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    token = create_access_token(form_data.username)
+    token = create_access_token(user.username)
     response.set_cookie(
         key="access_token",
         value=token,
