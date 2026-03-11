@@ -164,7 +164,7 @@ Plans:
 | 7. Web UI Shell | v1.0 | 3/3 | Complete | 2026-03-09 |
 | 8. Authentication | v1.0 | 2/2 | Complete | 2026-03-10 |
 | 9. Deployment Configs | v1.0 | 2/2 | Complete | 2026-03-10 |
-| 10. Schema & Auth Foundation | 1/4 | In Progress|  | - |
+| 10. Schema & Auth Foundation | 2/4 | In Progress|  | - |
 | 11. Content Extraction Engine | v2.0 | 0/? | Not started | - |
 | 12. Text Indexing Pipeline | v2.0 | 0/? | Not started | - |
 | 13. Text Search, Query & Frontend | v2.0 | 0/? | Not started | - |

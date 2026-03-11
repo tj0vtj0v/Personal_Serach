@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 10-schema-auth-foundation/10-01-PLAN.md
-last_updated: "2026-03-11T07:07:35.276Z"
+stopped_at: Completed 10-schema-auth-foundation/10-02-PLAN.md
+last_updated: "2026-03-11T07:16:06.761Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -47,6 +47,7 @@ Progress: [░░░░░░░░░░] 0%
 
 *Updated after each plan completion*
 | Phase 10-schema-auth-foundation P01 | 15 | 2 tasks | 6 files |
+| Phase 10-schema-auth-foundation P02 | 6 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -65,6 +66,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 10-schema-auth-foundation]: All new ORM models in single models.py — required for Base.metadata.create_all in test fixtures
 - [Phase 10-schema-auth-foundation]: SQLite batch_alter_table used for files.source_id — SQLite does not support native ALTER TABLE ADD COLUMN with FK
 - [Phase 10-schema-auth-foundation]: Wave 0 test stubs use pytest.mark.skip so subsequent plans have runnable test targets without pre-existing failures
+- [Phase 10-schema-auth-foundation]: SQLite in-memory test DB requires StaticPool — without it each new async connection gets a fresh empty DB
+- [Phase 10-schema-auth-foundation]: Bootstrap admin CLI uses sys.exit(1) guard on non-empty users table to prevent accidental overwrites
 
 ### Pending Todos
 
@@ -78,6 +81,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-11T07:07:35.273Z
-Stopped at: Completed 10-schema-auth-foundation/10-01-PLAN.md
+Last session: 2026-03-11T07:16:06.758Z
+Stopped at: Completed 10-schema-auth-foundation/10-02-PLAN.md
 Resume file: None
