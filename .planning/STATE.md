@@ -4,7 +4,7 @@ milestone: v2.0
 milestone_name: Full Search
 status: planning
 stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-08-PLAN.md (gap closure)
-last_updated: "2026-03-12T22:48:13.504Z"
+last_updated: "2026-03-12T22:52:38.328Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
