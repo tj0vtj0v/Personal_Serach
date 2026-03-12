@@ -4,17 +4,19 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.auth.dependencies import get_current_user
-from app.db.models import User
+
+
+class _FakeUser:
+    """Minimal stand-in for User to satisfy get_current_user override."""
+    id = 1
+    username = "testuser"
+    is_active = True
+    is_admin = False
 
 
 def _mock_user():
-    """A minimal authenticated User object for dependency override."""
-    user = User.__new__(User)
-    user.id = 1
-    user.username = "testuser"
-    user.is_active = True
-    user.is_admin = False
-    return user
+    """Return a fake authenticated user — bypasses JWT and DB lookup."""
+    return _FakeUser()
 
 
 @pytest.fixture()
