@@ -16,8 +16,8 @@ class QdrantVectorDBProvider:
 
     def upsert(self, collection: str, ids: list[str], vectors: list[list[float]], payloads: list[dict]) -> None:
         points = [
-            PointStruct(id=str(uuid.uuid4()), vector=v, payload=p)
-            for v, p in zip(vectors, payloads)
+            PointStruct(id=ids[i], vector=vectors[i], payload=payloads[i])
+            for i in range(len(ids))
         ]
         self._client.upsert(collection_name=collection, points=points)
 
