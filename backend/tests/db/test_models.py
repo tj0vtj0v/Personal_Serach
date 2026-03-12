@@ -87,6 +87,14 @@ def test_files_source_id_column(db_engine):
     assert "source_id" in cols
 
 
+def test_files_mime_type_column(db_engine):
+    """Files table must have a nullable mime_type column (added in migration 0003)."""
+    inspector = sa_inspect(db_engine)
+    cols = {c["name"]: c for c in inspector.get_columns("files")}
+    assert "mime_type" in cols, "files.mime_type column must exist (migration 0003)"
+    assert cols["mime_type"]["nullable"] is True, "files.mime_type must be nullable"
+
+
 def test_user_cascade_deletes_user_groups(db_session):
     user = User(username="alice", hashed_password="hashed", is_admin=False, is_active=True)
     group = Group(name="engineers")

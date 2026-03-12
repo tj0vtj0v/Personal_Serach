@@ -84,6 +84,7 @@ class IndexerService:
                 mtime=stat.st_mtime,
                 size=stat.st_size,
                 source_id=source_id,
+                mime_type=result.mime_type,
             )
             self._session.add(file_record)
             self._session.flush()  # Assign file_record.id

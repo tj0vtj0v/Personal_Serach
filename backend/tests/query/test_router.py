@@ -176,3 +176,75 @@ def test_open_folder_calls_subprocess_with_select_flag(client):
     assert "C:/Users/test/document.pdf" in cmd, "Must include the requested path"
     # check=False is required
     assert call_args.kwargs.get("check") is False, "Must pass check=False"
+
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+from app.db.base import get_session
+from app.db.models import Base, Source, File
+
+
+@pytest.fixture()
+def client_with_db():
+    """TestClient with in-memory DB, auth, and PFQ overrides for facets testing."""
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=True)
+
+    def override_session():
+        with factory() as s:
+            yield s
+
+    app.dependency_overrides[get_current_user] = _mock_user
+    app.dependency_overrides[PermissionFilteredQuery] = _mock_pfq
+    app.dependency_overrides[get_session] = override_session
+
+    # Seed: one source + two files (one with mime_type, one NULL)
+    with factory() as seed:
+        src = Source(id=1, path="/mnt/data", source_type="local", is_public=False)
+        seed.add(src)
+        seed.flush()
+        seed.add(File(
+            path="/mnt/data/a.pdf",
+            content_hash="abc",
+            mtime=1.0,
+            size=100,
+            source_id=1,
+            mime_type="application/pdf",
+        ))
+        seed.add(File(
+            path="/mnt/data/b.txt",
+            content_hash="def",
+            mtime=2.0,
+            size=50,
+            source_id=1,
+            mime_type=None,
+        ))
+        seed.commit()
+
+    with TestClient(app, raise_server_exceptions=True) as c:
+        yield c
+
+    app.dependency_overrides.clear()
+
+
+def test_search_facets_returns_mime_types(client_with_db):
+    """GET /api/search/facets returns mime_types from files table — never hardcoded empty list.
+    Only non-null mime_types for permitted sources are included."""
+    response = client_with_db.get("/api/search/facets")
+    assert response.status_code == 200
+    data = response.json()
+    assert "mime_types" in data, "facets response must include mime_types key"
+    assert "sources" in data, "facets response must include sources key"
+    # application/pdf is present (non-null); None row must be excluded
+    assert "application/pdf" in data["mime_types"], (
+        "mime_types must include application/pdf for seeded file"
+    )
+    # NULL mime_type must not appear in results
+    assert None not in data["mime_types"], "None values must be filtered from mime_types"
+    assert len(data["mime_types"]) == 1, "Only 1 distinct non-null mime_type was seeded"

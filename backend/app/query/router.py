@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session
 from app.auth.dependencies import get_current_user
 from app.auth.permissions import PermissionFilteredQuery
 from app.db.base import get_session
-from app.db.models import Source
+from app.db.models import File, Source
 from app.query.service import QueryService, SearchHit
 
 logger = logging.getLogger(__name__)
@@ -212,9 +212,16 @@ def search_facets(
     )
     sources = [{"id": row.id, "path": row.path} for row in sources_rows]
 
-    # File model has no mime_type column in v2.0 schema — return empty list.
-    # Future schema migration will add mime_type to files table.
-    mime_types: list[str] = []
+    mime_type_rows = (
+        session.execute(
+            select(File.mime_type)
+            .where(File.source_id.in_(allowed), File.mime_type.isnot(None))
+            .distinct()
+        )
+        .scalars()
+        .all()
+    )
+    mime_types = sorted(mime_type_rows)
 
     return {"sources": sources, "mime_types": mime_types}
 

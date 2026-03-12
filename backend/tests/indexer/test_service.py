@@ -133,6 +133,33 @@ def test_incremental_skip(db_session, sample_file):
     assert result["skipped"] >= 1
 
 
+def test_mime_type_set_on_file(db_session, sample_source, file_tree):
+    """INDX-02 + UI-09: File.mime_type is populated during indexing from ExtractionResult.mime_type."""
+    from app.indexer.service import IndexerService
+
+    sample_source.path = str(file_tree)
+    db_session.flush()
+
+    chunks = [ExtractedChunk(text="content", chunk_index=0, metadata={})]
+    mock_extractor = make_mock_extractor(chunks, mime_type="text/plain")
+    mock_embed = MockEmbedPipeline()
+
+    svc = IndexerService(
+        session=db_session,
+        extractor=mock_extractor,
+        embed_pipeline=mock_embed,
+        embedding_model_version="test-model",
+    )
+    svc.run_source(sample_source.id)
+
+    file_rows = db_session.query(File).all()
+    assert file_rows, "No File rows created by indexer"
+    for row in file_rows:
+        assert row.mime_type == "text/plain", (
+            f"File.mime_type must be set from ExtractionResult.mime_type; got {row.mime_type!r}"
+        )
+
+
 def test_clock_drift(db_session, sample_file):
     """INDX-05: mtime changed but hash same (clock drift) — mtime updated, no re-embed."""
     from app.indexer.service import IndexerService
