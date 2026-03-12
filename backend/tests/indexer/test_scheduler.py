@@ -9,17 +9,14 @@ def test_scheduler_job_registered():
     mock_fn = lambda: None
     scheduler = build_scheduler(mock_fn)
 
-    try:
-        jobs = scheduler.get_jobs()
-        assert len(jobs) == 1, f"Expected 1 job, got {len(jobs)}"
-        job = jobs[0]
-        assert job.id == "index_all_sources"
-        # Verify trigger type is interval
-        trigger_type = type(job.trigger).__name__.lower()
-        assert "interval" in trigger_type, f"Expected interval trigger, got: {trigger_type}"
-    finally:
-        # Clean up without starting
-        scheduler.shutdown(wait=False)
+    jobs = scheduler.get_jobs()
+    assert len(jobs) == 1, f"Expected 1 job, got {len(jobs)}"
+    job = jobs[0]
+    assert job.id == "index_all_sources"
+    # Verify trigger type is interval
+    trigger_type = type(job.trigger).__name__.lower()
+    assert "interval" in trigger_type, f"Expected interval trigger, got: {trigger_type}"
+    # No shutdown needed — scheduler was never started
 
 
 def test_scheduler_starts_and_stops():
