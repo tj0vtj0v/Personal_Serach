@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 12-text-indexing-pipeline/12-04-PLAN.md
-last_updated: "2026-03-12T07:51:03.074Z"
+stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-01-PLAN.md
+last_updated: "2026-03-12T18:42:00.029Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 3
-  total_plans: 15
-  completed_plans: 15
+  total_plans: 22
+  completed_plans: 16
   percent: 0
 ---
 
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12-text-indexing-pipeline P02 | 2 | 2 tasks | 5 files |
 | Phase 12-text-indexing-pipeline P03 | 2 | 2 tasks | 6 files |
 | Phase 12-text-indexing-pipeline P04 | 4 | 2 tasks | 3 files |
+| Phase 13-text-search-query-pipeline-frontend-wiring P01 | 8 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -102,6 +103,9 @@ Key architectural carry-forwards for v2.0:
 - [Phase 12-text-indexing-pipeline]: MockEmbedPipeline in service tests bypasses EmbedPipeline entirely — no live Qdrant needed for service unit tests
 - [Phase 12-text-indexing-pipeline]: Use plain _FakeUser class (not User.__new__) in test dependency override — SQLAlchemy ORM requires _sa_instance_state
 - [Phase 12-text-indexing-pipeline]: Guard _scheduler.shutdown() with try/except in lifespan — APScheduler raises SchedulerNotRunningError if multiple TestClient contexts share the same app instance
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: pytest.mark.skip used for Wave 0 stubs — skipped tests exit 0 for CI, consistent with Phase 10-12 convention
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: mock_ollama_client uses async generator _fake_generate to match Ollama streaming API contract
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: Vitest describe.skip for frontend Wave 0 stubs — entire block skipped so suite exits 0 without test infrastructure dependencies
 
 ### Pending Todos
 
@@ -115,6 +119,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-12T07:46:36.527Z
-Stopped at: Completed 12-text-indexing-pipeline/12-04-PLAN.md
+Last session: 2026-03-12T18:42:00.026Z
+Stopped at: Completed 13-text-search-query-pipeline-frontend-wiring/13-01-PLAN.md
 Resume file: None

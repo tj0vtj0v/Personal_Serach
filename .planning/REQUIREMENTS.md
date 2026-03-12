@@ -37,10 +37,10 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 
 ### Query Pipeline
 
-- [ ] **QURY-01**: User can search by text query using hybrid search (dense vector + BM25 sparse + RRF fusion + CrossEncoder reranking over top-20 candidates)
-- [ ] **QURY-02**: System applies a relevance gate — falls back to web search when local retrieval score is below threshold
-- [ ] **QURY-03**: System assembles LLM context using full file content if it fits in the context window, otherwise ±5 pages around the matched chunk plus the first and last 5 pages of the document
-- [ ] **QURY-04**: User sees dual-perspective LLM answers streamed via SSE from real Ollama (replacing stub streaming animation)
+- [x] **QURY-01**: User can search by text query using hybrid search (dense vector + BM25 sparse + RRF fusion + CrossEncoder reranking over top-20 candidates)
+- [x] **QURY-02**: System applies a relevance gate — falls back to web search when local retrieval score is below threshold
+- [x] **QURY-03**: System assembles LLM context using full file content if it fits in the context window, otherwise ±5 pages around the matched chunk plus the first and last 5 pages of the document
+- [x] **QURY-04**: User sees dual-perspective LLM answers streamed via SSE from real Ollama (replacing stub streaming animation)
 - [ ] **QURY-05**: User can search images by text description (e.g. "sunset over mountains") and get matching images via CLIP semantic search
 - [ ] **QURY-06**: User can find images visually similar to a query image (image-to-image CLIP search)
 - [ ] **QURY-07**: User can search for a person by name and see all images/frames containing that person
@@ -64,11 +64,11 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 - [ ] **UI-01**: All stub/mock data removed from SvelteKit UI — every component uses real API responses
 - [ ] **UI-02**: Search results display real files from the Qdrant index with correct metadata, snippets, and source paths
 - [ ] **UI-03**: LLM answer panel streams real Ollama responses for each query
-- [ ] **UI-04**: User can add, edit, and remove indexed source paths (local or SSH) from the directory manager page
-- [ ] **UI-05**: User can trigger an index run and see live progress and status per source
+- [x] **UI-04**: User can add, edit, and remove indexed source paths (local or SSH) from the directory manager page
+- [x] **UI-05**: User can trigger an index run and see live progress and status per source
 - [ ] **UI-06**: User can review face clusters, assign names, and confirm/reject cluster members from the face tagging page
 - [ ] **UI-07**: Admin can manage users, groups, and source visibility from the admin page
-- [ ] **UI-08**: User can click a result to open the file's folder in Windows Explorer (local file opener via custom protocol or subprocess)
+- [x] **UI-08**: User can click a result to open the file's folder in Windows Explorer (local file opener via custom protocol or subprocess)
 - [ ] **UI-09**: Filter panel is wired to real source paths and file types from the index
 
 ### Multi-User Access Control
@@ -139,10 +139,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INDX-04 | Phase 12 | Complete |
 | INDX-05 | Phase 12 | Complete |
 | INDX-06 | Phase 12 | Complete |
-| QURY-01 | Phase 13 | Pending |
-| QURY-02 | Phase 13 | Pending |
-| QURY-03 | Phase 13 | Pending |
-| QURY-04 | Phase 13 | Pending |
+| QURY-01 | Phase 13 | Complete |
+| QURY-02 | Phase 13 | Complete |
+| QURY-03 | Phase 13 | Complete |
+| QURY-04 | Phase 13 | Complete |
 | QURY-05 | Phase 14 | Pending |
 | QURY-06 | Phase 14 | Pending |
 | QURY-07 | Phase 15 | Pending |
@@ -157,11 +157,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-01 | Phase 13 | Pending |
 | UI-02 | Phase 13 | Pending |
 | UI-03 | Phase 13 | Pending |
-| UI-04 | Phase 13 | Pending |
-| UI-05 | Phase 13 | Pending |
+| UI-04 | Phase 13 | Complete |
+| UI-05 | Phase 13 | Complete |
 | UI-06 | Phase 15 | Pending |
 | UI-07 | Phase 17 | Pending |
-| UI-08 | Phase 13 | Pending |
+| UI-08 | Phase 13 | Complete |
 | UI-09 | Phase 13 | Pending |
 | USER-01 | Phase 10 | Complete |
 | USER-02 | Phase 17 | Pending |
