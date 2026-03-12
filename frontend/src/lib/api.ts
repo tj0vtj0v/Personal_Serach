@@ -57,3 +57,20 @@ export async function getIndexStatus(): Promise<IndexStatus[]> {
   if (!res.ok) throw new Error(`Get index status failed: ${res.status}`);
   return res.json();
 }
+
+/** Register a new source path (admin). */
+export async function addSource(path: string, source_type: string = 'local'): Promise<SourceInfo> {
+  const res = await fetch('/api/admin/sources', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path, source_type }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+/** Remove a registered source path by id (admin). */
+export async function deleteSource(sourceId: number): Promise<void> {
+  const res = await fetch(`/api/admin/sources/${sourceId}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(await res.text());
+}
