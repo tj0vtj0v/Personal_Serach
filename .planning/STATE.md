@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 11-content-extraction-engine/11-03-PLAN.md
-last_updated: "2026-03-11T23:32:28.770Z"
-last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
+stopped_at: Completed 11-content-extraction-engine/11-07-PLAN.md
+last_updated: "2026-03-12T00:00:00.000Z"
+last_activity: 2026-03-12 — Phase 11 content-extraction-engine complete; all 7 plans done, 22 extraction tests pass
 progress:
   total_phases: 9
   completed_phases: 1
@@ -86,6 +86,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 11-content-extraction-engine]: surya-ocr requires pillow<11.0.0 — constrained to pillow>=10.2.0,<11.0.0 in pyproject.toml
 - [Phase 11-content-extraction-engine]: Wave 0 stubs use pytest.mark.skip so subsequent plans have runnable targets without pre-existing failures
 - [Phase 11-content-extraction-engine]: ExtractionResult unified return type for all extractor classes — Phase 12 indexer depends on this contract
+- [Phase 11-content-extraction-engine]: ExtractorDispatcher unsupported extensions return ExtractionResult(error=...) — never raise; callers need no knowledge of file types
+- [Phase 11-content-extraction-engine]: ChunkingService routes by extension; code extensions use from_language(); prose uses 512-token recursive split with 50-token overlap
 
 ### Pending Todos
 
