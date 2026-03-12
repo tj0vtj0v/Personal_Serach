@@ -90,7 +90,13 @@ Plans:
   3. Re-running the indexer on an unchanged file set produces no new DB writes — only files changed since last run (by hash + mtime) are reprocessed
   4. The indexer health/status endpoint shows per-source progress, last run time, file counts, and any errors from the most recent run
   5. Each indexed source records which machine it belongs to (hostname), enabling per-machine path tracking in the UI
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 12-01-PLAN.md — Install apscheduler + fastembed deps; Wave 0 test scaffolding (10 skipped stubs across 6 files)
+- [ ] 12-02-PLAN.md — LocalSourceConnector + EmbedPipeline (dense + BM25 upsert); fix QdrantVectorDBProvider uuid bug — TDD
+- [ ] 12-03-PLAN.md — IndexerService (9-stage pipeline, incremental hash/mtime gate, chunk cleanup) + APScheduler scheduler — TDD
+- [ ] 12-04-PLAN.md — FastAPI indexer router (POST /index/run, GET /index/status) + lifespan wiring; full suite green — TDD
 
 ### Phase 13: Text Search, Query Pipeline & Frontend Wiring
 **Goal**: A user can type a natural language query and receive real hybrid search results with real LLM answers streamed from Ollama — all stub data removed, every UI component wired to live API responses
@@ -175,7 +181,7 @@ Plans:
 | 9. Deployment Configs | v1.0 | 2/2 | Complete | 2026-03-10 |
 | 10. Schema & Auth Foundation | v2.0 | 4/4 | Complete | 2026-03-11 |
 | 11. Content Extraction Engine | 6/7 | Complete    | 2026-03-12 | - |
-| 12. Text Indexing Pipeline | v2.0 | 0/? | Not started | - |
+| 12. Text Indexing Pipeline | v2.0 | 0/4 | Not started | - |
 | 13. Text Search, Query & Frontend | v2.0 | 0/? | Not started | - |
 | 14. Image & Video Pipeline | v2.0 | 0/? | Not started | - |
 | 15. Face Pipeline | v2.0 | 0/? | Not started | - |
