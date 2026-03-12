@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 12-text-indexing-pipeline/12-01-PLAN.md
-last_updated: "2026-03-12T07:30:13.904Z"
+stopped_at: Completed 12-text-indexing-pipeline/12-02-PLAN.md
+last_updated: "2026-03-12T07:34:15.343Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 2
   total_plans: 15
-  completed_plans: 12
+  completed_plans: 13
   percent: 0
 ---
 
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 11-content-extraction-engine P01 | 7 | 2 tasks | 12 files |
 | Phase 11 P03 | 15 | 1 tasks | 2 files |
 | Phase 12-text-indexing-pipeline P01 | 10 | 2 tasks | 8 files |
+| Phase 12-text-indexing-pipeline P02 | 2 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,9 @@ Key architectural carry-forwards for v2.0:
 - [Phase 11-content-extraction-engine]: ChunkingService routes by extension; code extensions use from_language(); prose uses 512-token recursive split with 50-token overlap
 - [Phase 12-text-indexing-pipeline]: apscheduler pinned <4.0 — 4.x is pre-release with breaking API changes
 - [Phase 12-text-indexing-pipeline]: Wave 0 stubs use pytest.mark.skip (not xfail) — skipped tests exit 0 for CI without running code
+- [Phase 12-text-indexing-pipeline]: uuid5(NAMESPACE_URL, file_id:chunk_index) for deterministic Qdrant point IDs — same file+chunk always maps to same UUID
+- [Phase 12-text-indexing-pipeline]: QdrantVectorDBProvider.upsert() fixed to use provided ids parameter — uuid4 bug prevented idempotent indexing
+- [Phase 12-text-indexing-pipeline]: EmbedPipeline payload must never contain raw text key (INDX-02) — enforced with runtime assertion
 
 ### Pending Todos
 
@@ -104,6 +108,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-12T07:30:13.900Z
-Stopped at: Completed 12-text-indexing-pipeline/12-01-PLAN.md
+Last session: 2026-03-12T07:34:15.340Z
+Stopped at: Completed 12-text-indexing-pipeline/12-02-PLAN.md
 Resume file: None
