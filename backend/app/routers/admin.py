@@ -285,6 +285,19 @@ def patch_source(
     return source
 
 
+@router.delete("/sources/{source_id}", status_code=204)
+def delete_source(
+    source_id: int,
+    _admin: Annotated[User, Depends(require_admin)],
+    session: Annotated[Session, Depends(get_session)],
+) -> None:
+    source = session.get(Source, source_id)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Source not found")
+    session.delete(source)
+    session.commit()
+
+
 @router.post("/sources/{source_id}/grants", response_model=GrantResponse, status_code=201)
 def create_grant(
     source_id: int,
