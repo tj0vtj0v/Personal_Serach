@@ -4,7 +4,7 @@ milestone: v2.0
 milestone_name: Full Search
 status: planning
 stopped_at: Completed 12-text-indexing-pipeline/12-04-PLAN.md
-last_updated: "2026-03-12T07:46:36.529Z"
+last_updated: "2026-03-12T07:51:03.074Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
