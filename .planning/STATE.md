@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-02-PLAN.md
-last_updated: "2026-03-12T18:48:03.081Z"
+stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-03-PLAN.md
+last_updated: "2026-03-12T18:55:41.277Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 3
   total_plans: 22
-  completed_plans: 18
+  completed_plans: 19
   percent: 0
 ---
 
@@ -61,6 +61,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 13-text-search-query-pipeline-frontend-wiring P01 | 8 | 2 tasks | 6 files |
 | Phase 13-text-search-query-pipeline-frontend-wiring P04 | 2 | 2 tasks | 2 files |
 | Phase 13-text-search-query-pipeline-frontend-wiring P02 | 4 | 2 tasks | 5 files |
+| Phase 13-text-search-query-pipeline-frontend-wiring P03 | 5 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -113,6 +114,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: All async API helpers throw Error on non-ok HTTP — components handle errors at call site
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: CrossEncoder _RERANKER singleton at module level — tests patch app.query.service._RERANKER to avoid 85MB model load in unit tests
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: assemble_context uses (full_text, chunk_meta) signature — caller provides pre-read text; no file I/O in context module
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: FastAPI 0.135 SSE: endpoint must be async generator (yield ServerSentEvent) — returning EventSourceResponse(generator()) fails
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: ollama.AsyncClient.generate(stream=True) returns async generator directly — do NOT await it
 
 ### Pending Todos
 
@@ -126,6 +129,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-12T18:48:03.078Z
-Stopped at: Completed 13-text-search-query-pipeline-frontend-wiring/13-02-PLAN.md
+Last session: 2026-03-12T18:55:41.274Z
+Stopped at: Completed 13-text-search-query-pipeline-frontend-wiring/13-03-PLAN.md
 Resume file: None
