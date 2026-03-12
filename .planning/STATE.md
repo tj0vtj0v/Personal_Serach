@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-01-PLAN.md
-last_updated: "2026-03-12T18:42:00.029Z"
+stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-04-PLAN.md
+last_updated: "2026-03-12T18:45:01.915Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 3
   total_plans: 22
-  completed_plans: 16
+  completed_plans: 17
   percent: 0
 ---
 
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12-text-indexing-pipeline P03 | 2 | 2 tasks | 6 files |
 | Phase 12-text-indexing-pipeline P04 | 4 | 2 tasks | 3 files |
 | Phase 13-text-search-query-pipeline-frontend-wiring P01 | 8 | 2 tasks | 6 files |
+| Phase 13-text-search-query-pipeline-frontend-wiring P04 | 2 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -106,6 +107,9 @@ Key architectural carry-forwards for v2.0:
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: pytest.mark.skip used for Wave 0 stubs — skipped tests exit 0 for CI, consistent with Phase 10-12 convention
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: mock_ollama_client uses async generator _fake_generate to match Ollama streaming API contract
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: Vitest describe.skip for frontend Wave 0 stubs — entire block skipped so suite exits 0 without test infrastructure dependencies
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: types.ts uses backend field names (snake_case) directly — no mapping layer between fetch response and component props
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: streamAnswer returns raw EventSource instance — caller manages lifecycle for flexibility
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: All async API helpers throw Error on non-ok HTTP — components handle errors at call site
 
 ### Pending Todos
 
@@ -119,6 +123,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-12T18:42:00.026Z
-Stopped at: Completed 13-text-search-query-pipeline-frontend-wiring/13-01-PLAN.md
+Last session: 2026-03-12T18:44:55.684Z
+Stopped at: Completed 13-text-search-query-pipeline-frontend-wiring/13-04-PLAN.md
 Resume file: None

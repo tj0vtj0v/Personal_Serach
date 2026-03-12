@@ -61,15 +61,15 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 
 ### Frontend
 
-- [ ] **UI-01**: All stub/mock data removed from SvelteKit UI — every component uses real API responses
-- [ ] **UI-02**: Search results display real files from the Qdrant index with correct metadata, snippets, and source paths
+- [x] **UI-01**: All stub/mock data removed from SvelteKit UI — every component uses real API responses
+- [x] **UI-02**: Search results display real files from the Qdrant index with correct metadata, snippets, and source paths
 - [ ] **UI-03**: LLM answer panel streams real Ollama responses for each query
 - [x] **UI-04**: User can add, edit, and remove indexed source paths (local or SSH) from the directory manager page
 - [x] **UI-05**: User can trigger an index run and see live progress and status per source
 - [ ] **UI-06**: User can review face clusters, assign names, and confirm/reject cluster members from the face tagging page
 - [ ] **UI-07**: Admin can manage users, groups, and source visibility from the admin page
 - [x] **UI-08**: User can click a result to open the file's folder in Windows Explorer (local file opener via custom protocol or subprocess)
-- [ ] **UI-09**: Filter panel is wired to real source paths and file types from the index
+- [x] **UI-09**: Filter panel is wired to real source paths and file types from the index
 
 ### Multi-User Access Control
 
@@ -154,15 +154,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SRCS-01 | Phase 12 | Complete |
 | SRCS-02 | Phase 16 | Pending |
 | SRCS-03 | Phase 12 | Complete |
-| UI-01 | Phase 13 | Pending |
-| UI-02 | Phase 13 | Pending |
+| UI-01 | Phase 13 | Complete |
+| UI-02 | Phase 13 | Complete |
 | UI-03 | Phase 13 | Pending |
 | UI-04 | Phase 13 | Complete |
 | UI-05 | Phase 13 | Complete |
 | UI-06 | Phase 15 | Pending |
 | UI-07 | Phase 17 | Pending |
 | UI-08 | Phase 13 | Complete |
-| UI-09 | Phase 13 | Pending |
+| UI-09 | Phase 13 | Complete |
 | USER-01 | Phase 10 | Complete |
 | USER-02 | Phase 17 | Pending |
 | USER-03 | Phase 17 | Pending |
