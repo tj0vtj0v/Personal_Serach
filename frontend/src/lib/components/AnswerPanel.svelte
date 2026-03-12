@@ -1,31 +1,21 @@
 <script lang="ts">
-  let { stubText, active }: { stubText: string; active: boolean } = $props();
+  import { streamAnswer } from '$lib/api.js';
+
+  let { query, perspective }: { query: string; perspective: 'a' | 'b' } = $props();
 
   let displayed = $state('');
   let streaming = $state(false);
-  let charIndex = $state(0);
 
   $effect(() => {
-    // Read active synchronously so $effect re-runs when active changes
-    if (!active) {
-      displayed = '';
-      charIndex = 0;
-      streaming = false;
-      return;
-    }
+    if (!query) { displayed = ''; streaming = false; return; }
     displayed = '';
-    charIndex = 0;
     streaming = true;
-    const interval = setInterval(() => {
-      if (charIndex >= stubText.length) {
-        streaming = false;
-        clearInterval(interval);
-        return;
-      }
-      displayed += stubText[charIndex];
-      charIndex += 1;
-    }, 20);
-    return () => clearInterval(interval);
+    const es = streamAnswer(query, perspective);
+    es.addEventListener('token', (e: MessageEvent) => { displayed += e.data; });
+    es.addEventListener('done', () => { streaming = false; es.close(); });
+    es.addEventListener('fallback', (e: MessageEvent) => { displayed = e.data || '[No local results]'; streaming = false; es.close(); });
+    es.onerror = () => { streaming = false; es.close(); };
+    return () => es.close();
   });
 </script>
 
