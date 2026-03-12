@@ -33,7 +33,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 - [x] **Phase 10: Schema & Auth Foundation** - DB migration + Argon2id auth upgrade; every other phase depends on this (completed 2026-03-11)
 - [x] **Phase 11: Content Extraction Engine** - Text, OCR, and file-type-aware chunking for all document types (completed 2026-03-12)
 - [x] **Phase 12: Text Indexing Pipeline** - Full 9-stage indexer wired to Qdrant with dense + BM25 sparse vectors (completed 2026-03-12)
-- [ ] **Phase 13: Text Search, Query Pipeline & Frontend Wiring** - Hybrid search, real LLM answers, all stubs removed
+- [x] **Phase 13: Text Search, Query Pipeline & Frontend Wiring** - Hybrid search, real LLM answers, all stubs removed (completed 2026-03-12)
 - [ ] **Phase 14: Image & Video Pipeline** - CLIP embeddings, video keyframe extraction, image search
 - [ ] **Phase 15: Face Pipeline** - Face detection, clustering, name tagging, face-based search
 - [ ] **Phase 16: SSH Source Connector** - Pull remote files via SSH/SFTP into the local indexing pipeline
@@ -191,7 +191,7 @@ Plans:
 | 10. Schema & Auth Foundation | v2.0 | 4/4 | Complete | 2026-03-11 |
 | 11. Content Extraction Engine | 6/7 | Complete    | 2026-03-12 | - |
 | 12. Text Indexing Pipeline | 4/4 | Complete    | 2026-03-12 | - |
-| 13. Text Search, Query & Frontend | 6/7 | In Progress|  | - |
+| 13. Text Search, Query & Frontend | 7/7 | Complete   | 2026-03-12 | - |
 | 14. Image & Video Pipeline | v2.0 | 0/? | Not started | - |
 | 15. Face Pipeline | v2.0 | 0/? | Not started | - |
 | 16. SSH Source Connector | v2.0 | 0/? | Not started | - |
