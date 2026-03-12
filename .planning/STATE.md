@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 12-text-indexing-pipeline/12-03-PLAN.md
-last_updated: "2026-03-12T07:39:40.181Z"
+stopped_at: Completed 12-text-indexing-pipeline/12-04-PLAN.md
+last_updated: "2026-03-12T07:46:36.529Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 15
-  completed_plans: 14
+  completed_plans: 15
   percent: 0
 ---
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12-text-indexing-pipeline P01 | 10 | 2 tasks | 8 files |
 | Phase 12-text-indexing-pipeline P02 | 2 | 2 tasks | 5 files |
 | Phase 12-text-indexing-pipeline P03 | 2 | 2 tasks | 6 files |
+| Phase 12-text-indexing-pipeline P04 | 4 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -99,6 +100,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 12-text-indexing-pipeline]: _process_file() returns bool (skipped) not self._was_skipped instance variable — avoids mutable state on self
 - [Phase 12-text-indexing-pipeline]: APScheduler shutdown() raises SchedulerNotRunningError before start() — test_scheduler_job_registered skips shutdown
 - [Phase 12-text-indexing-pipeline]: MockEmbedPipeline in service tests bypasses EmbedPipeline entirely — no live Qdrant needed for service unit tests
+- [Phase 12-text-indexing-pipeline]: Use plain _FakeUser class (not User.__new__) in test dependency override — SQLAlchemy ORM requires _sa_instance_state
+- [Phase 12-text-indexing-pipeline]: Guard _scheduler.shutdown() with try/except in lifespan — APScheduler raises SchedulerNotRunningError if multiple TestClient contexts share the same app instance
 
 ### Pending Todos
 
@@ -112,6 +115,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-12T07:39:40.178Z
-Stopped at: Completed 12-text-indexing-pipeline/12-03-PLAN.md
+Last session: 2026-03-12T07:46:36.527Z
+Stopped at: Completed 12-text-indexing-pipeline/12-04-PLAN.md
 Resume file: None

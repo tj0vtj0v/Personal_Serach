@@ -32,7 +32,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 
 - [x] **Phase 10: Schema & Auth Foundation** - DB migration + Argon2id auth upgrade; every other phase depends on this (completed 2026-03-11)
 - [x] **Phase 11: Content Extraction Engine** - Text, OCR, and file-type-aware chunking for all document types (completed 2026-03-12)
-- [ ] **Phase 12: Text Indexing Pipeline** - Full 9-stage indexer wired to Qdrant with dense + BM25 sparse vectors
+- [x] **Phase 12: Text Indexing Pipeline** - Full 9-stage indexer wired to Qdrant with dense + BM25 sparse vectors (completed 2026-03-12)
 - [ ] **Phase 13: Text Search, Query Pipeline & Frontend Wiring** - Hybrid search, real LLM answers, all stubs removed
 - [ ] **Phase 14: Image & Video Pipeline** - CLIP embeddings, video keyframe extraction, image search
 - [ ] **Phase 15: Face Pipeline** - Face detection, clustering, name tagging, face-based search
@@ -181,7 +181,7 @@ Plans:
 | 9. Deployment Configs | v1.0 | 2/2 | Complete | 2026-03-10 |
 | 10. Schema & Auth Foundation | v2.0 | 4/4 | Complete | 2026-03-11 |
 | 11. Content Extraction Engine | 6/7 | Complete    | 2026-03-12 | - |
-| 12. Text Indexing Pipeline | 3/4 | In Progress|  | - |
+| 12. Text Indexing Pipeline | 4/4 | Complete   | 2026-03-12 | - |
 | 13. Text Search, Query & Frontend | v2.0 | 0/? | Not started | - |
 | 14. Image & Video Pipeline | v2.0 | 0/? | Not started | - |
 | 15. Face Pipeline | v2.0 | 0/? | Not started | - |
