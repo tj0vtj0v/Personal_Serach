@@ -63,7 +63,7 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 
 - [x] **UI-01**: All stub/mock data removed from SvelteKit UI — every component uses real API responses
 - [x] **UI-02**: Search results display real files from the Qdrant index with correct metadata, snippets, and source paths
-- [ ] **UI-03**: LLM answer panel streams real Ollama responses for each query
+- [x] **UI-03**: LLM answer panel streams real Ollama responses for each query
 - [x] **UI-04**: User can add, edit, and remove indexed source paths (local or SSH) from the directory manager page
 - [x] **UI-05**: User can trigger an index run and see live progress and status per source
 - [ ] **UI-06**: User can review face clusters, assign names, and confirm/reject cluster members from the face tagging page
@@ -156,7 +156,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SRCS-03 | Phase 12 | Complete |
 | UI-01 | Phase 13 | Complete |
 | UI-02 | Phase 13 | Complete |
-| UI-03 | Phase 13 | Pending |
+| UI-03 | Phase 13 | Complete |
 | UI-04 | Phase 13 | Complete |
 | UI-05 | Phase 13 | Complete |
 | UI-06 | Phase 15 | Pending |

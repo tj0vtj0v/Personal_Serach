@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-06-PLAN.md
-last_updated: "2026-03-12T22:11:20.992Z"
+stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-05-PLAN.md
+last_updated: "2026-03-12T22:13:58.694Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 3
   total_plans: 22
-  completed_plans: 20
+  completed_plans: 21
   percent: 0
 ---
 
@@ -63,6 +63,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 13-text-search-query-pipeline-frontend-wiring P02 | 4 | 2 tasks | 5 files |
 | Phase 13-text-search-query-pipeline-frontend-wiring P03 | 5 | 2 tasks | 3 files |
 | Phase 13-text-search-query-pipeline-frontend-wiring P06 | 20 | 2 tasks | 4 files |
+| Phase 13-text-search-query-pipeline-frontend-wiring P05 | 196 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -119,6 +120,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: ollama.AsyncClient.generate(stream=True) returns async generator directly — do NOT await it
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: FilterPanel filters by file_path prefix for source matching — avoids needing source_id in SearchResult
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: ResultCard file path displayed as span not file:// href — browsers block file:// navigation
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: AnswerPanel accepts query/perspective props; empty query = no stream opened
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: FilterPanel receives allResults (pre-filter) not displayedResults — preserves full facet set after filter
 
 ### Pending Todos
 
@@ -132,6 +135,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-12T22:11:20.989Z
-Stopped at: Completed 13-text-search-query-pipeline-frontend-wiring/13-06-PLAN.md
+Last session: 2026-03-12T22:13:58.691Z
+Stopped at: Completed 13-text-search-query-pipeline-frontend-wiring/13-05-PLAN.md
 Resume file: None

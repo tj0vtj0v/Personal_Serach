@@ -191,7 +191,7 @@ Plans:
 | 10. Schema & Auth Foundation | v2.0 | 4/4 | Complete | 2026-03-11 |
 | 11. Content Extraction Engine | 6/7 | Complete    | 2026-03-12 | - |
 | 12. Text Indexing Pipeline | 4/4 | Complete    | 2026-03-12 | - |
-| 13. Text Search, Query & Frontend | 5/7 | In Progress|  | - |
+| 13. Text Search, Query & Frontend | 6/7 | In Progress|  | - |
 | 14. Image & Video Pipeline | v2.0 | 0/? | Not started | - |
 | 15. Face Pipeline | v2.0 | 0/? | Not started | - |
 | 16. SSH Source Connector | v2.0 | 0/? | Not started | - |
