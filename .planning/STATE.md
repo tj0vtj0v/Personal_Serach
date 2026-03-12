@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-07-PLAN.md
-last_updated: "2026-03-12T22:18:51.644Z"
+stopped_at: Completed 13-text-search-query-pipeline-frontend-wiring/13-08-PLAN.md (gap closure)
+last_updated: "2026-03-12T22:48:13.504Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 4
-  total_plans: 22
-  completed_plans: 22
+  total_plans: 23
+  completed_plans: 23
   percent: 0
 ---
 
@@ -65,6 +65,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 13-text-search-query-pipeline-frontend-wiring P06 | 20 | 2 tasks | 4 files |
 | Phase 13-text-search-query-pipeline-frontend-wiring P05 | 196 | 2 tasks | 5 files |
 | Phase 13-text-search-query-pipeline-frontend-wiring P07 | 21 | 3 tasks | 5 files |
+| Phase 13 P08 | 15 | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -124,6 +125,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: AnswerPanel accepts query/perspective props; empty query = no stream opened
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: FilterPanel receives allResults (pre-filter) not displayedResults — preserves full facet set after filter
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: Nav bar replaces fixed logout div — logout merged into nav bar under data.user guard to avoid duplicate nav
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: client_with_db fixture seeds in-memory SQLite via sessionmaker context manager and overrides get_session — avoids shared state between test and seed transactions
+- [Phase 13-text-search-query-pipeline-frontend-wiring]: ResultsList rerender() test verifies Svelte each-block key reconciliation — proves file_path key removes stale nodes on update
 
 ### Pending Todos
 
@@ -137,6 +140,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-12T22:18:51.641Z
-Stopped at: Completed 13-text-search-query-pipeline-frontend-wiring/13-07-PLAN.md
+Last session: 2026-03-12T22:48:13.501Z
+Stopped at: Completed 13-text-search-query-pipeline-frontend-wiring/13-08-PLAN.md (gap closure)
 Resume file: None
