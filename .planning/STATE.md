@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 12-text-indexing-pipeline/12-02-PLAN.md
-last_updated: "2026-03-12T07:34:15.343Z"
+stopped_at: Completed 12-text-indexing-pipeline/12-03-PLAN.md
+last_updated: "2026-03-12T07:39:40.181Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 2
   total_plans: 15
-  completed_plans: 13
+  completed_plans: 14
   percent: 0
 ---
 
@@ -56,6 +56,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 11 P03 | 15 | 1 tasks | 2 files |
 | Phase 12-text-indexing-pipeline P01 | 10 | 2 tasks | 8 files |
 | Phase 12-text-indexing-pipeline P02 | 2 | 2 tasks | 5 files |
+| Phase 12-text-indexing-pipeline P03 | 2 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -95,6 +96,9 @@ Key architectural carry-forwards for v2.0:
 - [Phase 12-text-indexing-pipeline]: uuid5(NAMESPACE_URL, file_id:chunk_index) for deterministic Qdrant point IDs — same file+chunk always maps to same UUID
 - [Phase 12-text-indexing-pipeline]: QdrantVectorDBProvider.upsert() fixed to use provided ids parameter — uuid4 bug prevented idempotent indexing
 - [Phase 12-text-indexing-pipeline]: EmbedPipeline payload must never contain raw text key (INDX-02) — enforced with runtime assertion
+- [Phase 12-text-indexing-pipeline]: _process_file() returns bool (skipped) not self._was_skipped instance variable — avoids mutable state on self
+- [Phase 12-text-indexing-pipeline]: APScheduler shutdown() raises SchedulerNotRunningError before start() — test_scheduler_job_registered skips shutdown
+- [Phase 12-text-indexing-pipeline]: MockEmbedPipeline in service tests bypasses EmbedPipeline entirely — no live Qdrant needed for service unit tests
 
 ### Pending Todos
 
@@ -108,6 +112,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-12T07:34:15.340Z
-Stopped at: Completed 12-text-indexing-pipeline/12-02-PLAN.md
+Last session: 2026-03-12T07:39:40.178Z
+Stopped at: Completed 12-text-indexing-pipeline/12-03-PLAN.md
 Resume file: None
