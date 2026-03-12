@@ -28,12 +28,12 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 
 ### Indexing Pipeline
 
-- [ ] **INDX-01**: Indexer service runs the full 9-stage pipeline (discovery → extraction → OCR → CLIP embedding → face detection → chunking → text embedding → vector upsert → metadata upsert) as a separate offline service
-- [ ] **INDX-02**: DB stores file path + metadata + vector collection references only — no raw content; content is re-read from disk at query time
-- [ ] **INDX-03**: User can trigger a manual index run via API (per source or all sources)
-- [ ] **INDX-04**: Indexer runs on a configurable schedule (APScheduler, default interval configurable per source)
-- [ ] **INDX-05**: Indexer performs incremental indexing — only processes files changed since last run (hash + mtime, extended to all new file types)
-- [ ] **INDX-06**: Indexer exposes a health/status endpoint showing per-source progress, last run time, file counts, and error log
+- [x] **INDX-01**: Indexer service runs the full 9-stage pipeline (discovery → extraction → OCR → CLIP embedding → face detection → chunking → text embedding → vector upsert → metadata upsert) as a separate offline service
+- [x] **INDX-02**: DB stores file path + metadata + vector collection references only — no raw content; content is re-read from disk at query time
+- [x] **INDX-03**: User can trigger a manual index run via API (per source or all sources)
+- [x] **INDX-04**: Indexer runs on a configurable schedule (APScheduler, default interval configurable per source)
+- [x] **INDX-05**: Indexer performs incremental indexing — only processes files changed since last run (hash + mtime, extended to all new file types)
+- [x] **INDX-06**: Indexer exposes a health/status endpoint showing per-source progress, last run time, file counts, and error log
 
 ### Query Pipeline
 
@@ -55,9 +55,9 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 
 ### Source Connectors
 
-- [ ] **SRCS-01**: Indexer can index files from local filesystem paths via a LocalSourceConnector
+- [x] **SRCS-01**: Indexer can index files from local filesystem paths via a LocalSourceConnector
 - [ ] **SRCS-02**: Indexer can pull files from remote hosts via SSH/SFTP and process them through the local indexing pipeline (SSHSourceConnector using paramiko)
-- [ ] **SRCS-03**: Each source records which machine it belongs to (hostname), enabling per-machine path tracking in the UI
+- [x] **SRCS-03**: Each source records which machine it belongs to (hostname), enabling per-machine path tracking in the UI
 
 ### Frontend
 
@@ -133,12 +133,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EXTR-06 | Phase 14 | Pending |
 | EXTR-07 | Phase 14 | Pending |
 | EXTR-08 | Phase 15 | Pending |
-| INDX-01 | Phase 12 | Pending |
-| INDX-02 | Phase 12 | Pending |
-| INDX-03 | Phase 12 | Pending |
-| INDX-04 | Phase 12 | Pending |
-| INDX-05 | Phase 12 | Pending |
-| INDX-06 | Phase 12 | Pending |
+| INDX-01 | Phase 12 | Complete |
+| INDX-02 | Phase 12 | Complete |
+| INDX-03 | Phase 12 | Complete |
+| INDX-04 | Phase 12 | Complete |
+| INDX-05 | Phase 12 | Complete |
+| INDX-06 | Phase 12 | Complete |
 | QURY-01 | Phase 13 | Pending |
 | QURY-02 | Phase 13 | Pending |
 | QURY-03 | Phase 13 | Pending |
@@ -151,9 +151,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FACE-02 | Phase 15 | Pending |
 | FACE-03 | Phase 15 | Pending |
 | FACE-04 | Phase 15 | Pending |
-| SRCS-01 | Phase 12 | Pending |
+| SRCS-01 | Phase 12 | Complete |
 | SRCS-02 | Phase 16 | Pending |
-| SRCS-03 | Phase 12 | Pending |
+| SRCS-03 | Phase 12 | Complete |
 | UI-01 | Phase 13 | Pending |
 | UI-02 | Phase 13 | Pending |
 | UI-03 | Phase 13 | Pending |
