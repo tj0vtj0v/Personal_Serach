@@ -31,7 +31,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 **Milestone Goal:** Deliver a fully functional, locally-running personal search system — real indexing pipeline, real search, real results, multi-user access control, and a UI to manage it all.
 
 - [x] **Phase 10: Schema & Auth Foundation** - DB migration + Argon2id auth upgrade; every other phase depends on this (completed 2026-03-11)
-- [ ] **Phase 11: Content Extraction Engine** - Text, OCR, and file-type-aware chunking for all document types
+- [x] **Phase 11: Content Extraction Engine** - Text, OCR, and file-type-aware chunking for all document types (completed 2026-03-12)
 - [ ] **Phase 12: Text Indexing Pipeline** - Full 9-stage indexer wired to Qdrant with dense + BM25 sparse vectors
 - [ ] **Phase 13: Text Search, Query Pipeline & Frontend Wiring** - Hybrid search, real LLM answers, all stubs removed
 - [ ] **Phase 14: Image & Video Pipeline** - CLIP embeddings, video keyframe extraction, image search
@@ -174,7 +174,7 @@ Plans:
 | 8. Authentication | v1.0 | 2/2 | Complete | 2026-03-10 |
 | 9. Deployment Configs | v1.0 | 2/2 | Complete | 2026-03-10 |
 | 10. Schema & Auth Foundation | v2.0 | 4/4 | Complete | 2026-03-11 |
-| 11. Content Extraction Engine | 4/7 | In Progress|  | - |
+| 11. Content Extraction Engine | 6/7 | Complete    | 2026-03-12 | - |
 | 12. Text Indexing Pipeline | v2.0 | 0/? | Not started | - |
 | 13. Text Search, Query & Frontend | v2.0 | 0/? | Not started | - |
 | 14. Image & Video Pipeline | v2.0 | 0/? | Not started | - |
