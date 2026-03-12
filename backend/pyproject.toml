@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.18.0",
+    "apscheduler>=3.11,<4.0",
     "chardet>=7.1.0",
     "fastapi[standard]>=0.135.0",
     "langchain-text-splitters>=1.1.1",
@@ -18,7 +19,7 @@ dependencies = [
     "pytesseract>=0.3.13",
     "python-docx>=1.2.0",
     "python-pptx>=1.0.2",
-    "qdrant-client>=1.17.0",
+    "qdrant-client[fastembed]>=1.17.0",
     "sentence-transformers>=5.2.3",
     "sqlalchemy>=2.0.40",
     "surya-ocr>=0.17.1",
