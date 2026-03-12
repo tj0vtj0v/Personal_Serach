@@ -109,7 +109,16 @@ Plans:
   4. A user can add, remove, and trigger indexing of source paths from the directory manager page and see live per-source progress
   5. Clicking a result opens the file's folder in Windows Explorer via the local file opener
   6. When local retrieval score falls below threshold, the system falls back to web search rather than generating a low-quality LLM answer
-**Plans**: TBD
+**Plans**: 7 plans
+
+Plans:
+- [ ] 13-01-PLAN.md — Wave 0 test scaffolding (query package stubs + DirectoryManager stubs)
+- [ ] 13-02-PLAN.md — QueryService: hybrid search, CrossEncoder reranking, relevance gate, context assembly (TDD)
+- [ ] 13-03-PLAN.md — Query router: POST /search, GET /search/stream SSE, GET /search/facets, POST /open-folder (TDD)
+- [ ] 13-04-PLAN.md — TypeScript types (SearchResult, FacetsResponse) + typed API helpers (api.ts)
+- [ ] 13-05-PLAN.md — Frontend: +page.svelte, AnswerPanel, DualAnswerLayout wired to real API
+- [ ] 13-06-PLAN.md — Frontend: FilterPanel (real facets) + ResultCard (Open Folder button)
+- [ ] 13-07-PLAN.md — Frontend: Directory Manager page (/directories) with index trigger + live progress
 
 ### Phase 14: Image & Video Pipeline
 **Goal**: The indexer generates CLIP semantic embeddings for all images and video keyframes, and users can search images by text description or find visually similar images
