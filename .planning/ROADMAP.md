@@ -148,7 +148,15 @@ Plans:
   3. A user can search by a person's assigned name (e.g. "Alice") and retrieve all images and video frames containing that person
   4. A user can upload a face photo and find all indexed images and frames matching that person
   5. Name assignments survive re-index runs — a tagged person remains tagged after new photos are indexed without requiring re-confirmation
-**Plans**: TBD
+**Plans**: 6 plans
+
+Plans:
+- [ ] 15-01-PLAN.md — Alembic migration 0004 (persons + face_detections tables), ORM models, Wave 0 test stubs (EXTR-08, FACE-01, FACE-04)
+- [ ] 15-02-PLAN.md — FacePipeline: InsightFace detection + ArcFace embedding + ANN person assignment — TDD (EXTR-08, FACE-04)
+- [ ] 15-03-PLAN.md — ClusteringService: HDBSCAN bulk clustering with precomputed cosine distance — TDD (FACE-01, FACE-04)
+- [ ] 15-04-PLAN.md — Wire FacePipeline into IndexerService Stage 5 + POST /api/faces/cluster endpoint (EXTR-08)
+- [ ] 15-05-PLAN.md — FaceQueryService + face_router: name search, upload search, cluster CRUD — TDD (FACE-02, FACE-03, QURY-07, QURY-08)
+- [ ] 15-06-PLAN.md — Frontend /faces page: cluster grid, name assignment, name search, upload search + nav link (UI-06, QURY-07, QURY-08)
 
 ### Phase 16: SSH Source Connector
 **Goal**: The indexer can pull files from remote hosts over SSH/SFTP and process them through the same local indexing pipeline — remote files become searchable the same way local files are
@@ -201,7 +209,7 @@ Plans:
 | 12. Text Indexing Pipeline | 4/4 | Complete    | 2026-03-12 | - |
 | 13. Text Search, Query & Frontend | 8/8 | Complete    | 2026-03-12 | - |
 | 14. Image & Video Pipeline | 6/6 | Complete    | 2026-03-13 | - |
-| 15. Face Pipeline | v2.0 | 0/? | Not started | - |
+| 15. Face Pipeline | v2.0 | 0/6 | Not started | - |
 | 16. SSH Source Connector | v2.0 | 0/? | Not started | - |
 | 17. Multi-User Groups & Admin UI | v2.0 | 0/? | Not started | - |
 | 18. Integration & Hardening | v2.0 | 0/? | Not started | - |
