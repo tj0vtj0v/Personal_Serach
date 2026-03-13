@@ -8,6 +8,7 @@ from app.db.models import Source, File, Chunk
 from app.crawl.scanner import compute_hash
 from app.indexer.connector import LocalSourceConnector
 from app.indexer.embedding import EmbedPipeline
+from app.indexer.clip_pipeline import CLIPPipeline
 from app.indexer.status import IndexRunStatus, status_registry
 
 logger = logging.getLogger(__name__)
@@ -20,11 +21,13 @@ class IndexerService:
         extractor: ExtractorDispatcher,
         embed_pipeline: EmbedPipeline,
         embedding_model_version: str = "unknown",
+        clip_pipeline: CLIPPipeline | None = None,
     ) -> None:
         self._session = session
         self._extractor = extractor
         self._embed = embed_pipeline
         self._model_version = embedding_model_version
+        self._clip = clip_pipeline  # None until Phase 14 is wired into the router
 
     def run_source(self, source_id: int) -> dict:
         """Run full 9-stage pipeline for one source. Returns stats dict."""
@@ -74,8 +77,6 @@ class IndexerService:
         if result.error:
             raise RuntimeError(f"Extraction failed: {result.error}")
 
-        # Stages 4–5: CLIP/face — pass-through stubs (Phases 14–15)
-
         if file_record is None:
             stat = file_path.stat()
             file_record = File(
@@ -88,6 +89,32 @@ class IndexerService:
             )
             self._session.add(file_record)
             self._session.flush()  # Assign file_record.id
+
+        # Stage 4: CLIP image/video embedding (EXTR-06, EXTR-07)
+        if self._clip is not None:
+            if result.mime_type and result.mime_type.startswith("image/"):
+                self._clip.upsert_image(
+                    file_id=file_record.id,
+                    source_id=source_id,
+                    file_path=str(file_path),
+                    mime_type=result.mime_type,
+                )
+            elif result.mime_type and result.mime_type.startswith("video/"):
+                self._clip.upsert_video_keyframes(
+                    file_id=file_record.id,
+                    source_id=source_id,
+                    file_path=str(file_path),
+                    mime_type=result.mime_type,
+                )
+            # Handle images extracted from PDFs / Office docs (result.extracted_images is populated
+            # by PDFExtractor and OfficeExtractor)
+            for img_item in result.extracted_images:
+                self._clip.upsert_extracted_image(
+                    file_id=file_record.id,
+                    source_id=source_id,
+                    parent_file_path=str(file_path),
+                    img_item=img_item,
+                )
 
         # Delete stale chunks before re-indexing (avoids orphaned Chunk rows)
         self._session.query(Chunk).filter_by(file_id=file_record.id).delete()
