@@ -200,7 +200,7 @@ Plans:
 | 11. Content Extraction Engine | 6/7 | Complete    | 2026-03-12 | - |
 | 12. Text Indexing Pipeline | 4/4 | Complete    | 2026-03-12 | - |
 | 13. Text Search, Query & Frontend | 8/8 | Complete    | 2026-03-12 | - |
-| 14. Image & Video Pipeline | v2.0 | 0/6 | Not started | - |
+| 14. Image & Video Pipeline | 2/6 | In Progress|  | - |
 | 15. Face Pipeline | v2.0 | 0/? | Not started | - |
 | 16. SSH Source Connector | v2.0 | 0/? | Not started | - |
 | 17. Multi-User Groups & Admin UI | v2.0 | 0/? | Not started | - |
