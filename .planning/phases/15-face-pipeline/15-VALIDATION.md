@@ -19,7 +19,7 @@ created: 2026-03-13
 |----------|-------|
 | **Framework** | pytest 7.x |
 | **Config file** | backend/pytest.ini (or pyproject.toml) |
-| **Quick run command** | `cd backend && python -m pytest tests/test_face_pipeline.py tests/test_face_query.py -x -q` |
+| **Quick run command** | `cd backend && python -m pytest tests/indexer/test_face_pipeline.py tests/indexer/test_cluster_service.py tests/query/test_face_service.py tests/query/test_face_router.py -x -q` |
 | **Full suite command** | `cd backend && python -m pytest tests/ -x -q` |
 | **Estimated runtime** | ~30 seconds |
 
@@ -27,7 +27,7 @@ created: 2026-03-13
 
 ## Sampling Rate
 
-- **After every task commit:** Run `cd backend && python -m pytest tests/test_face_pipeline.py tests/test_face_query.py -x -q`
+- **After every task commit:** Run `cd backend && python -m pytest tests/indexer/test_face_pipeline.py tests/indexer/test_cluster_service.py tests/query/test_face_service.py tests/query/test_face_router.py -x -q`
 - **After every plan wave:** Run `cd backend && python -m pytest tests/ -x -q`
 - **Before `/gsd:verify-work`:** Full suite must be green
 - **Max feedback latency:** 30 seconds
@@ -38,23 +38,23 @@ created: 2026-03-13
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 15-01-01 | 01 | 0 | EXTR-08 | unit stub | `pytest tests/test_face_pipeline.py -x -q` | ❌ W0 | ⬜ pending |
-| 15-01-02 | 01 | 0 | FACE-01 | unit stub | `pytest tests/test_face_pipeline.py -x -q` | ❌ W0 | ⬜ pending |
-| 15-01-03 | 01 | 0 | FACE-02 | unit stub | `pytest tests/test_face_clustering.py -x -q` | ❌ W0 | ⬜ pending |
-| 15-01-04 | 01 | 0 | FACE-03 | unit stub | `pytest tests/test_face_query.py -x -q` | ❌ W0 | ⬜ pending |
-| 15-01-05 | 01 | 0 | FACE-04 | unit stub | `pytest tests/test_face_persistence.py -x -q` | ❌ W0 | ⬜ pending |
-| 15-01-06 | 01 | 0 | QURY-07 | unit stub | `pytest tests/test_face_query.py -x -q` | ❌ W0 | ⬜ pending |
-| 15-01-07 | 01 | 0 | QURY-08 | unit stub | `pytest tests/test_face_query.py -x -q` | ❌ W0 | ⬜ pending |
+| 15-01-01 | 01 | 0 | EXTR-08 | unit stub | `pytest tests/indexer/test_face_pipeline.py -x -q` | ❌ W0 | ⬜ pending |
+| 15-01-02 | 01 | 0 | FACE-01 | unit stub | `pytest tests/indexer/test_face_pipeline.py -x -q` | ❌ W0 | ⬜ pending |
+| 15-01-03 | 01 | 0 | FACE-02 | unit stub | `pytest tests/indexer/test_cluster_service.py -x -q` | ❌ W0 | ⬜ pending |
+| 15-01-04 | 01 | 0 | FACE-03 | unit stub | `pytest tests/query/test_face_service.py -x -q` | ❌ W0 | ⬜ pending |
+| 15-01-05 | 01 | 0 | FACE-04 | unit stub | `pytest tests/indexer/test_face_pipeline.py -x -q` | ❌ W0 | ⬜ pending |
+| 15-01-06 | 01 | 0 | QURY-07 | unit stub | `pytest tests/query/test_face_service.py -x -q` | ❌ W0 | ⬜ pending |
+| 15-01-07 | 01 | 0 | QURY-08 | unit stub | `pytest tests/query/test_face_service.py -x -q` | ❌ W0 | ⬜ pending |
 | 15-01-08 | 01 | 0 | UI-06 | manual | N/A — UI tagging page | ✅ | ⬜ pending |
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] `backend/tests/test_face_pipeline.py` — stubs for EXTR-08, FACE-01 (detection, embedding extraction)
-- [ ] `backend/tests/test_face_clustering.py` — stubs for FACE-02 (HDBSCAN clustering, incremental assignment)
-- [ ] `backend/tests/test_face_query.py` — stubs for FACE-03, QURY-07, QURY-08 (name search, photo upload search)
-- [ ] `backend/tests/test_face_persistence.py` — stubs for FACE-04 (name survival across re-index)
+- [ ] `backend/tests/indexer/test_face_pipeline.py` — stubs for EXTR-08, FACE-01, FACE-04 (detection, embedding extraction, name persistence)
+- [ ] `backend/tests/indexer/test_cluster_service.py` — stubs for FACE-02 (HDBSCAN clustering, incremental assignment)
+- [ ] `backend/tests/query/test_face_service.py` — stubs for FACE-03, QURY-07, QURY-08 (name search, photo upload search)
+- [ ] `backend/tests/query/test_face_router.py` — stubs for FACE-02, QURY-07, QURY-08 (router endpoint coverage)
 - [ ] `backend/tests/conftest.py` — shared fixtures if not already present
 
 ---
@@ -64,6 +64,7 @@ created: 2026-03-13
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
 | Face tagging page renders clusters and allows name assignment | UI-06 | Browser UI interaction required | Open /faces page, verify clusters visible, assign a name, confirm it persists after page reload |
+| Per-detection confirm/reject buttons function | UI-06 | Browser UI interaction required | Expand a cluster, click Confirm on a detection — verify green overlay appears; click Reject — verify red overlay |
 | Face photo upload search returns matching images | QURY-08 | File upload + search result visual review | Upload a face photo via UI, verify matching images are returned in results |
 
 ---

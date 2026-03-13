@@ -139,14 +139,16 @@ Plans:
 - [ ] 14-06-PLAN.md — Frontend /images page: text-to-image search + image upload + thumbnail grid + nav link (QURY-05, QURY-06)
 
 ### Phase 15: Face Pipeline
-**Goal**: The system detects and clusters faces across all indexed images and video frames; users can assign names to face clusters and search for a person by name or by uploading a photo
+**Goal**: The system detects and clusters faces across all indexed images; users can assign names to face clusters, confirm/reject individual detections, and search for a person by name or by uploading a photo
 **Depends on**: Phase 14
 **Requirements**: EXTR-08, FACE-01, FACE-02, FACE-03, FACE-04, QURY-07, QURY-08, UI-06
+**Notes**:
+  - EXTR-08 partial coverage: Face detection runs for image/* MIME types. Video keyframe face detection is deferred because VideoKeyframeExtractor (Phase 14) deletes temp files after CLIP upsert, leaving no saved paths to process. A TODO comment in IndexerService documents this gap for a future phase.
 **Success Criteria** (what must be TRUE):
   1. After indexing a photo collection, the system automatically clusters detected faces into groups representing distinct individuals — no manual input required to trigger clustering
-  2. A user can open the face tagging page, review clusters, confirm or reject individual photos within a cluster, and assign a name to the cluster
-  3. A user can search by a person's assigned name (e.g. "Alice") and retrieve all images and video frames containing that person
-  4. A user can upload a face photo and find all indexed images and frames matching that person
+  2. A user can open the face tagging page, review clusters, expand a cluster to see individual detections, confirm or reject each detection, and assign a name to the cluster
+  3. A user can search by a person's assigned name (e.g. "Alice") and retrieve all images containing that person
+  4. A user can upload a face photo and find all indexed images matching that person
   5. Name assignments survive re-index runs — a tagged person remains tagged after new photos are indexed without requiring re-confirmation
 **Plans**: 6 plans
 
@@ -154,9 +156,9 @@ Plans:
 - [ ] 15-01-PLAN.md — Alembic migration 0004 (persons + face_detections tables), ORM models, Wave 0 test stubs (EXTR-08, FACE-01, FACE-04)
 - [ ] 15-02-PLAN.md — FacePipeline: InsightFace detection + ArcFace embedding + ANN person assignment — TDD (EXTR-08, FACE-04)
 - [ ] 15-03-PLAN.md — ClusteringService: HDBSCAN bulk clustering with precomputed cosine distance — TDD (FACE-01, FACE-04)
-- [ ] 15-04-PLAN.md — Wire FacePipeline into IndexerService Stage 5 + POST /api/faces/cluster endpoint (EXTR-08)
-- [ ] 15-05-PLAN.md — FaceQueryService + face_router: name search, upload search, cluster CRUD — TDD (FACE-02, FACE-03, QURY-07, QURY-08)
-- [ ] 15-06-PLAN.md — Frontend /faces page: cluster grid, name assignment, name search, upload search + nav link (UI-06, QURY-07, QURY-08)
+- [ ] 15-04-PLAN.md — Wire FacePipeline into IndexerService Stage 5 (images only; video frame deferral documented via TODO) (EXTR-08)
+- [ ] 15-05-PLAN.md — FaceQueryService + face_router: name search, upload search, cluster CRUD, detection listing + confirm/reject, POST /api/faces/cluster — TDD (FACE-02, FACE-03, QURY-07, QURY-08)
+- [ ] 15-06-PLAN.md — Frontend /faces page: cluster grid, per-detection confirm/reject, name assignment, name search, upload search + nav link (UI-06, QURY-07, QURY-08)
 
 ### Phase 16: SSH Source Connector
 **Goal**: The indexer can pull files from remote hosts over SSH/SFTP and process them through the same local indexing pipeline — remote files become searchable the same way local files are
