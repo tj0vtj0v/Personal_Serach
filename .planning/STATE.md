@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 14-image-video-pipeline/14-01-PLAN.md
-last_updated: "2026-03-13T15:44:24.299Z"
+stopped_at: Completed 14-image-video-pipeline/14-04-PLAN.md
+last_updated: "2026-03-13T15:56:25.931Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 29
-  completed_plans: 26
+  completed_plans: 28
   percent: 0
 ---
 
@@ -69,6 +69,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 14-image-video-pipeline P02 | 25 | 2 tasks | 4 files |
 | Phase 14-image-video-pipeline P03 | 15 | 2 tasks | 3 files |
 | Phase 14-image-video-pipeline P01 | 15 | 3 tasks | 3 files |
+| Phase 14-image-video-pipeline P04 | 15 | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -135,6 +136,9 @@ Key architectural carry-forwards for v2.0:
 - [Phase 14-image-video-pipeline]: GIF treated as single-frame still image (not video); animated GIF keyframing out of scope per REQUIREMENTS.md
 - [Phase 14-image-video-pipeline]: ImageExtractor and VideoStubExtractor return empty chunks; CLIP embedding and keyframe extraction done downstream by CLIPPipeline
 - [Phase 14-image-video-pipeline]: Wave 0 stubs for image/video pipeline use pytest.mark.skip (not xfail) — consistent with Phases 10-13 convention
+- [Phase 14-image-video-pipeline]: clip_pipeline=None default in IndexerService preserves backward compat — existing callers need no changes until router wires CLIPPipeline in
+- [Phase 14-image-video-pipeline]: CLIP block placed after file_record flush so file_record.id is available for Qdrant point ID generation
+- [Phase 14-image-video-pipeline]: extracted_images loop runs inside clip guard but outside image/video branch — PDFs with embedded images get CLIP embeddings even though MIME is application/pdf
 
 ### Pending Todos
 
@@ -148,6 +152,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-13T15:44:24.296Z
-Stopped at: Completed 14-image-video-pipeline/14-01-PLAN.md
+Last session: 2026-03-13T15:56:17.774Z
+Stopped at: Completed 14-image-video-pipeline/14-04-PLAN.md
 Resume file: None
