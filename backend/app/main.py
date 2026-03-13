@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import health, crawl, auth, admin, indexer as indexer_router
 from app.query import router as query_router
+from app.query.image_router import router as image_router
 from app.db.base import engine, SessionLocal
 from app.db.models import Base
 from app.db.version_check import check_embedding_model_version
@@ -77,3 +78,4 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 app.include_router(indexer_router.router, prefix="/api")
 app.include_router(query_router.router, prefix="/api")
+app.include_router(image_router, prefix="/api")
