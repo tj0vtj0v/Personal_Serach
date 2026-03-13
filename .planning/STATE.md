@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 14-image-video-pipeline/14-04-PLAN.md
-last_updated: "2026-03-13T15:56:25.931Z"
+stopped_at: Completed 14-image-video-pipeline/14-05-PLAN.md
+last_updated: "2026-03-13T15:56:39.181Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
@@ -70,6 +70,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 14-image-video-pipeline P03 | 15 | 2 tasks | 3 files |
 | Phase 14-image-video-pipeline P01 | 15 | 3 tasks | 3 files |
 | Phase 14-image-video-pipeline P04 | 15 | 1 tasks | 2 files |
+| Phase 14-image-video-pipeline P05 | 10 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -139,6 +140,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 14-image-video-pipeline]: clip_pipeline=None default in IndexerService preserves backward compat — existing callers need no changes until router wires CLIPPipeline in
 - [Phase 14-image-video-pipeline]: CLIP block placed after file_record flush so file_record.id is available for Qdrant point ID generation
 - [Phase 14-image-video-pipeline]: extracted_images loop runs inside clip guard but outside image/video branch — PDFs with embedded images get CLIP embeddings even though MIME is application/pdf
+- [Phase 14-image-video-pipeline]: ImageQueryService uses TextEmbedding('Qdrant/clip-ViT-B-32-text') for text-to-image — NOT the 768-dim nomic-embed used by QueryService (512-dim CLIP vectors)
+- [Phase 14-image-video-pipeline]: image_router temp file upload uses NamedTemporaryFile(delete=False) + os.unlink in finally — fastembed ImageEmbedding requires file paths not bytes
 
 ### Pending Todos
 
@@ -152,6 +155,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-13T15:56:17.774Z
-Stopped at: Completed 14-image-video-pipeline/14-04-PLAN.md
+Last session: 2026-03-13T15:56:39.177Z
+Stopped at: Completed 14-image-video-pipeline/14-05-PLAN.md
 Resume file: None
