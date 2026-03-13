@@ -202,7 +202,132 @@ def test_clock_drift(db_session, sample_file):
     assert result["skipped"] >= 1
 
 
-@pytest.mark.skip(reason="Wave 0 stub — CLIPPipeline wiring not yet implemented")
-def test_image_file_triggers_clip():
+def test_image_file_triggers_clip(db_session, sample_source, tmp_path):
     """IndexerService._process_file() routes image MIME type to CLIPPipeline.upsert_image()."""
-    pass
+    from app.indexer.service import IndexerService
+
+    # Create a fake image file on disk
+    img_path = tmp_path / "photo.jpg"
+    img_path.write_bytes(b"\xff\xd8\xff\xe0" + b"\x00" * 100)  # minimal JPEG header bytes
+
+    sample_source.path = str(tmp_path)
+    db_session.flush()
+
+    # Mock extractor returns image/jpeg MIME with no text chunks
+    mock_extractor = make_mock_extractor(chunks=[], mime_type="image/jpeg")
+    mock_embed = MockEmbedPipeline()
+    mock_clip = MagicMock()
+
+    svc = IndexerService(
+        session=db_session,
+        extractor=mock_extractor,
+        embed_pipeline=mock_embed,
+        embedding_model_version="test-model",
+        clip_pipeline=mock_clip,
+    )
+    svc._process_file(img_path, sample_source.id)
+
+    # upsert_image must be called once with correct args
+    mock_clip.upsert_image.assert_called_once()
+    call_kwargs = mock_clip.upsert_image.call_args
+    assert call_kwargs.kwargs["source_id"] == sample_source.id
+    assert call_kwargs.kwargs["file_path"] == str(img_path)
+    assert call_kwargs.kwargs["mime_type"] == "image/jpeg"
+
+    # upsert_video_keyframes must NOT be called for image MIME type
+    mock_clip.upsert_video_keyframes.assert_not_called()
+
+
+def test_video_file_triggers_clip_keyframes(db_session, sample_source, tmp_path):
+    """IndexerService._process_file() routes video/ MIME to CLIPPipeline.upsert_video_keyframes()."""
+    from app.indexer.service import IndexerService
+
+    vid_path = tmp_path / "movie.mp4"
+    vid_path.write_bytes(b"\x00\x00\x00\x18ftyp" + b"\x00" * 100)  # minimal MP4 header
+
+    sample_source.path = str(tmp_path)
+    db_session.flush()
+
+    mock_extractor = make_mock_extractor(chunks=[], mime_type="video/mp4")
+    mock_embed = MockEmbedPipeline()
+    mock_clip = MagicMock()
+
+    svc = IndexerService(
+        session=db_session,
+        extractor=mock_extractor,
+        embed_pipeline=mock_embed,
+        embedding_model_version="test-model",
+        clip_pipeline=mock_clip,
+    )
+    svc._process_file(vid_path, sample_source.id)
+
+    mock_clip.upsert_video_keyframes.assert_called_once()
+    call_kwargs = mock_clip.upsert_video_keyframes.call_args
+    assert call_kwargs.kwargs["source_id"] == sample_source.id
+    assert call_kwargs.kwargs["file_path"] == str(vid_path)
+    assert call_kwargs.kwargs["mime_type"] == "video/mp4"
+
+    mock_clip.upsert_image.assert_not_called()
+
+
+def test_extracted_images_trigger_clip_upsert(db_session, sample_source, tmp_path):
+    """IndexerService._process_file() calls upsert_extracted_image for each ImageItem."""
+    from app.indexer.service import IndexerService
+    from app.extraction.base import ImageItem
+
+    pdf_path = tmp_path / "doc.pdf"
+    pdf_path.write_bytes(b"%PDF-1.4" + b"\x00" * 100)
+
+    sample_source.path = str(tmp_path)
+    db_session.flush()
+
+    img_items = [
+        ImageItem(data=b"\xff\xd8\xff", ext="jpeg", source_page=1, source_shape="img0"),
+        ImageItem(data=b"\xff\xd8\xff", ext="jpeg", source_page=2, source_shape="img1"),
+    ]
+    dispatcher = MagicMock()
+    from app.extraction.base import ExtractionResult
+    dispatcher.extract.return_value = ExtractionResult(
+        file_path=pdf_path,
+        mime_type="application/pdf",
+        chunks=[],
+        extracted_images=img_items,
+    )
+
+    mock_embed = MockEmbedPipeline()
+    mock_clip = MagicMock()
+
+    svc = IndexerService(
+        session=db_session,
+        extractor=dispatcher,
+        embed_pipeline=mock_embed,
+        embedding_model_version="test-model",
+        clip_pipeline=mock_clip,
+    )
+    svc._process_file(pdf_path, sample_source.id)
+
+    assert mock_clip.upsert_extracted_image.call_count == 2
+
+
+def test_clip_skipped_when_none(db_session, sample_source, tmp_path):
+    """IndexerService._process_file() does not call CLIP when clip_pipeline=None."""
+    from app.indexer.service import IndexerService
+
+    img_path = tmp_path / "photo.jpg"
+    img_path.write_bytes(b"\xff\xd8\xff\xe0" + b"\x00" * 100)
+
+    sample_source.path = str(tmp_path)
+    db_session.flush()
+
+    mock_extractor = make_mock_extractor(chunks=[], mime_type="image/jpeg")
+    mock_embed = MockEmbedPipeline()
+
+    # No clip_pipeline — backward-compatible default
+    svc = IndexerService(
+        session=db_session,
+        extractor=mock_extractor,
+        embed_pipeline=mock_embed,
+        embedding_model_version="test-model",
+    )
+    # Should not raise and CLIP stage is silently skipped
+    svc._process_file(img_path, sample_source.id)
