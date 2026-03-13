@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 14-image-video-pipeline/14-02-PLAN.md
-last_updated: "2026-03-13T15:43:18.391Z"
+stopped_at: Completed 14-image-video-pipeline/14-01-PLAN.md
+last_updated: "2026-03-13T15:44:24.299Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 29
-  completed_plans: 25
+  completed_plans: 26
   percent: 0
 ---
 
@@ -67,6 +67,8 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 13-text-search-query-pipeline-frontend-wiring P07 | 21 | 3 tasks | 5 files |
 | Phase 13 P08 | 15 | 2 tasks | 9 files |
 | Phase 14-image-video-pipeline P02 | 25 | 2 tasks | 4 files |
+| Phase 14-image-video-pipeline P03 | 15 | 2 tasks | 3 files |
+| Phase 14-image-video-pipeline P01 | 15 | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -130,6 +132,9 @@ Key architectural carry-forwards for v2.0:
 - [Phase 13-text-search-query-pipeline-frontend-wiring]: ResultsList rerender() test verifies Svelte each-block key reconciliation — proves file_path key removes stale nodes on update
 - [Phase 14-image-video-pipeline]: VideoKeyframeExtractor: use (total_frames-1)/fps as last_ts to avoid seeking past end of video
 - [Phase 14-image-video-pipeline]: CLIPPipeline: mock ImageEmbedding at module level in tests to prevent 340 MB ONNX download
+- [Phase 14-image-video-pipeline]: GIF treated as single-frame still image (not video); animated GIF keyframing out of scope per REQUIREMENTS.md
+- [Phase 14-image-video-pipeline]: ImageExtractor and VideoStubExtractor return empty chunks; CLIP embedding and keyframe extraction done downstream by CLIPPipeline
+- [Phase 14-image-video-pipeline]: Wave 0 stubs for image/video pipeline use pytest.mark.skip (not xfail) — consistent with Phases 10-13 convention
 
 ### Pending Todos
 
@@ -143,6 +148,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-13T15:43:18.388Z
-Stopped at: Completed 14-image-video-pipeline/14-02-PLAN.md
+Last session: 2026-03-13T15:44:24.296Z
+Stopped at: Completed 14-image-video-pipeline/14-01-PLAN.md
 Resume file: None
