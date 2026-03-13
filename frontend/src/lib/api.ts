@@ -1,4 +1,4 @@
-import type { SearchResult, FacetsResponse, SourceInfo, IndexStatus } from '$lib/types.js';
+import type { SearchResult, FacetsResponse, SourceInfo, IndexStatus, ImageSearchResult } from '$lib/types.js';
 
 /** Submit a text search query. Returns ranked results. Falls back to web results if local score too low. */
 export async function searchQuery(q: string): Promise<SearchResult[]> {
@@ -73,4 +73,27 @@ export async function addSource(path: string, source_type: string = 'local'): Pr
 export async function deleteSource(sourceId: number): Promise<void> {
   const res = await fetch(`/api/admin/sources/${sourceId}`, { method: 'DELETE' });
   if (!res.ok) throw new Error(await res.text());
+}
+
+/** Search images by text description. Returns ranked CLIP results. */
+export async function imageSearch(q: string, limit: number = 20): Promise<ImageSearchResult[]> {
+  const res = await fetch('/api/image-search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q, limit }),
+  });
+  if (!res.ok) throw new Error(`Image search failed: ${res.status}`);
+  return res.json();
+}
+
+/** Find images visually similar to an uploaded reference image. */
+export async function imageSimilar(file: File, limit: number = 20): Promise<ImageSearchResult[]> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(`/api/image-search/similar?limit=${limit}`, {
+    method: 'POST',
+    body: form,
+  });
+  if (!res.ok) throw new Error(`Image similarity search failed: ${res.status}`);
+  return res.json();
 }

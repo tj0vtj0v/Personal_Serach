@@ -36,3 +36,15 @@ export interface IndexStatus {
   files_indexed: number;
   errors: string[];
 }
+
+/** Result from POST /api/image-search or POST /api/image-search/similar */
+export interface ImageSearchResult {
+  file_path: string;
+  mime_type: string;
+  frame_index: number;
+  frame_time_sec: number | null;
+  score: number;
+  source_id: number;
+  /** URL to fetch the image bytes: /api/image/serve?path=... */
+  thumbnail_url: string;
+}
