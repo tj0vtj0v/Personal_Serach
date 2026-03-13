@@ -128,7 +128,15 @@ Plans:
   1. After indexing a folder of photos, a user can search "sunset over mountains" and get back matching images based on visual content — no filename or tag metadata required
   2. Video files are indexed by extracting keyframes (minimum 3 frames; 1 frame per minute for clips up to 10 minutes) and each frame receives a CLIP embedding
   3. A user can select or upload an image and find visually similar images from the index
-**Plans**: TBD
+**Plans**: 6 plans
+
+Plans:
+- [ ] 14-01-PLAN.md — Wave 0 test scaffolding: 9 skipped stubs across 5 test files
+- [ ] 14-02-PLAN.md — CLIPPipeline (upsert_image, upsert_extracted_image, upsert_video_keyframes) + VideoKeyframeExtractor — TDD (EXTR-06, EXTR-07)
+- [ ] 14-03-PLAN.md — ImageExtractor + VideoStubExtractor + dispatcher extension + opencv-python dep (EXTR-06, EXTR-07)
+- [ ] 14-04-PLAN.md — Wire CLIPPipeline into IndexerService Stage 4, replacing pass-through stub — TDD (EXTR-06, EXTR-07)
+- [ ] 14-05-PLAN.md — ImageQueryService + image_router (POST /image-search, POST /image-search/similar, GET /image/serve) + main.py mount — TDD (QURY-05, QURY-06)
+- [ ] 14-06-PLAN.md — Frontend /images page: text-to-image search + image upload + thumbnail grid + nav link (QURY-05, QURY-06)
 
 ### Phase 15: Face Pipeline
 **Goal**: The system detects and clusters faces across all indexed images and video frames; users can assign names to face clusters and search for a person by name or by uploading a photo
@@ -192,7 +200,7 @@ Plans:
 | 11. Content Extraction Engine | 6/7 | Complete    | 2026-03-12 | - |
 | 12. Text Indexing Pipeline | 4/4 | Complete    | 2026-03-12 | - |
 | 13. Text Search, Query & Frontend | 8/8 | Complete    | 2026-03-12 | - |
-| 14. Image & Video Pipeline | v2.0 | 0/? | Not started | - |
+| 14. Image & Video Pipeline | v2.0 | 0/6 | Not started | - |
 | 15. Face Pipeline | v2.0 | 0/? | Not started | - |
 | 16. SSH Source Connector | v2.0 | 0/? | Not started | - |
 | 17. Multi-User Groups & Admin UI | v2.0 | 0/? | Not started | - |
