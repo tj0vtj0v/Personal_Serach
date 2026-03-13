@@ -41,8 +41,8 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 - [x] **QURY-02**: System applies a relevance gate — falls back to web search when local retrieval score is below threshold
 - [x] **QURY-03**: System assembles LLM context using full file content if it fits in the context window, otherwise ±5 pages around the matched chunk plus the first and last 5 pages of the document
 - [x] **QURY-04**: User sees dual-perspective LLM answers streamed via SSE from real Ollama (replacing stub streaming animation)
-- [ ] **QURY-05**: User can search images by text description (e.g. "sunset over mountains") and get matching images via CLIP semantic search
-- [ ] **QURY-06**: User can find images visually similar to a query image (image-to-image CLIP search)
+- [x] **QURY-05**: User can search images by text description (e.g. "sunset over mountains") and get matching images via CLIP semantic search
+- [x] **QURY-06**: User can find images visually similar to a query image (image-to-image CLIP search)
 - [ ] **QURY-07**: User can search for a person by name and see all images/frames containing that person
 - [ ] **QURY-08**: User can upload a face photo to find all matching images/frames of that person
 
@@ -143,8 +143,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | QURY-02 | Phase 13 | Complete |
 | QURY-03 | Phase 13 | Complete |
 | QURY-04 | Phase 13 | Complete |
-| QURY-05 | Phase 14 | Pending |
-| QURY-06 | Phase 14 | Pending |
+| QURY-05 | Phase 14 | Complete |
+| QURY-06 | Phase 14 | Complete |
 | QURY-07 | Phase 15 | Pending |
 | QURY-08 | Phase 15 | Pending |
 | FACE-01 | Phase 15 | Pending |
