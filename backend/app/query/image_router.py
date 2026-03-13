@@ -25,6 +25,7 @@ from fastapi.responses import FileResponse
 from PIL import Image
 from pydantic import BaseModel
 from qdrant_client import QdrantClient
+from qdrant_client.http.exceptions import UnexpectedResponse
 
 from app.auth.dependencies import get_current_user
 from app.auth.permissions import PermissionFilteredQuery
@@ -86,9 +87,14 @@ async def image_search(
 ) -> list[ImageSearchResponse]:
     """POST /api/image-search — text-to-image CLIP search (QURY-05)."""
     svc = _get_image_service()
-    results: list[ImageSearchResult] = await run_in_threadpool(
-        svc.search_by_text, body.q, pfq.allowed_source_ids, body.limit
-    )
+    try:
+        results: list[ImageSearchResult] = await run_in_threadpool(
+            svc.search_by_text, body.q, pfq.allowed_source_ids, body.limit
+        )
+    except UnexpectedResponse as e:
+        if e.status_code == 404:
+            return []  # collection not yet created (no images indexed)
+        raise
     return [
         ImageSearchResponse(
             file_path=r.file_path,
@@ -131,8 +137,14 @@ async def image_similar(
         results: list[ImageSearchResult] = await run_in_threadpool(
             svc.search_by_image, tmp_path, pfq.allowed_source_ids if pfq else [], limit
         )
-    finally:
+    except UnexpectedResponse as e:
         os.unlink(tmp_path)
+        if e.status_code == 404:
+            return []  # collection not yet created (no images indexed)
+        raise
+    finally:
+        if Path(tmp_path).exists():
+            os.unlink(tmp_path)
 
     return [
         ImageSearchResponse(

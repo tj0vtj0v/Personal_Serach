@@ -2,12 +2,12 @@
   import { imageSearch, imageSimilar } from '$lib/api.js';
   import type { ImageSearchResult } from '$lib/types.js';
 
-  let query = '';
-  let results: ImageSearchResult[] = [];
-  let loading = false;
-  let error = '';
-  let uploadFile: File | null = null;
-  let mode: 'text' | 'image' = 'text';
+  let query = $state('');
+  let results = $state<ImageSearchResult[]>([]);
+  let loading = $state(false);
+  let error = $state('');
+  let uploadFile = $state<File | null>(null);
+  let mode = $state<'text' | 'image'>('text');
 
   async function handleTextSearch() {
     if (!query.trim()) return;
@@ -48,19 +48,19 @@
 </svelte:head>
 
 <main class="max-w-5xl mx-auto px-4 py-8">
-  <h1 class="text-2xl font-bold mb-6">Image Search</h1>
+  <h1 class="text-2xl font-bold text-white mb-6">Image Search</h1>
 
   <!-- Mode toggle -->
-  <div class="flex gap-4 mb-6">
+  <div class="flex gap-2 mb-6">
     <button
-      class="px-4 py-2 rounded {mode === 'text' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700'}"
-      on:click={() => { mode = 'text'; results = []; error = ''; }}
+      class="px-4 py-2 rounded text-sm {mode === 'text' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}"
+      onclick={() => { mode = 'text'; results = []; error = ''; }}
     >
       Search by Text
     </button>
     <button
-      class="px-4 py-2 rounded {mode === 'image' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700'}"
-      on:click={() => { mode = 'image'; results = []; error = ''; }}
+      class="px-4 py-2 rounded text-sm {mode === 'image' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}"
+      onclick={() => { mode = 'image'; results = []; error = ''; }}
     >
       Find Similar Images
     </button>
@@ -68,17 +68,17 @@
 
   <!-- Text search -->
   {#if mode === 'text'}
-    <form on:submit|preventDefault={handleTextSearch} class="flex gap-2 mb-6">
+    <form onsubmit={(e) => { e.preventDefault(); handleTextSearch(); }} class="flex gap-2 mb-6">
       <input
         type="text"
         bind:value={query}
         placeholder="Describe an image (e.g. sunset over mountains)"
-        class="flex-1 border rounded px-3 py-2 text-sm"
+        class="flex-1 bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
       />
       <button
         type="submit"
         disabled={loading || !query.trim()}
-        class="px-4 py-2 bg-blue-600 text-white rounded disabled:opacity-50"
+        class="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-500 disabled:opacity-50"
       >
         {loading ? 'Searching…' : 'Search'}
       </button>
@@ -88,12 +88,12 @@
   <!-- Image upload -->
   {#if mode === 'image'}
     <div class="mb-6">
-      <label class="block text-sm font-medium mb-2">Upload a reference image</label>
-      <input type="file" accept="image/*" on:change={onFileChange} class="mb-3" />
+      <label class="block text-xs text-slate-400 mb-2">Upload a reference image</label>
+      <input type="file" accept="image/*" onchange={onFileChange} class="text-sm text-slate-400 mb-3 block" />
       <button
-        on:click={handleImageUpload}
+        onclick={handleImageUpload}
         disabled={loading || !uploadFile}
-        class="px-4 py-2 bg-blue-600 text-white rounded disabled:opacity-50"
+        class="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-500 disabled:opacity-50"
       >
         {loading ? 'Searching…' : 'Find Similar'}
       </button>
@@ -101,34 +101,34 @@
   {/if}
 
   {#if error}
-    <p class="text-red-600 text-sm mb-4">{error}</p>
+    <p class="text-red-400 text-sm mb-4">{error}</p>
   {/if}
 
   <!-- Results grid -->
   {#if results.length > 0}
-    <p class="text-sm text-gray-500 mb-4">{results.length} result{results.length !== 1 ? 's' : ''}</p>
+    <p class="text-sm text-slate-400 mb-4">{results.length} result{results.length !== 1 ? 's' : ''}</p>
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
       {#each results as result (result.file_path + ':' + result.frame_index)}
-        <div class="border rounded overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+        <div class="bg-slate-800 border border-slate-700 rounded overflow-hidden hover:border-slate-500 transition-colors">
           <img
             src={result.thumbnail_url}
             alt={result.file_path.split('/').pop() ?? 'image'}
-            class="w-full h-40 object-cover bg-gray-100"
+            class="w-full h-40 object-cover bg-slate-900"
             loading="lazy"
           />
           <div class="p-2">
-            <p class="text-xs text-gray-600 truncate" title={result.file_path}>
+            <p class="text-xs text-white truncate" title={result.file_path}>
               {result.file_path.split(/[\\/]/).pop() ?? result.file_path}
             </p>
             {#if result.frame_time_sec !== null}
-              <p class="text-xs text-gray-400">Frame @ {result.frame_time_sec.toFixed(1)}s</p>
+              <p class="text-xs text-slate-400">Frame @ {result.frame_time_sec.toFixed(1)}s</p>
             {/if}
-            <p class="text-xs text-gray-400">Score: {result.score.toFixed(3)}</p>
+            <p class="text-xs text-slate-400">Score: {result.score.toFixed(3)}</p>
           </div>
         </div>
       {/each}
     </div>
   {:else if !loading && (query || uploadFile)}
-    <p class="text-gray-500 text-sm">No results found.</p>
+    <p class="text-slate-400 text-sm">No results found.</p>
   {/if}
 </main>
