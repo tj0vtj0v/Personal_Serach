@@ -200,3 +200,9 @@ def test_clock_drift(db_session, sample_file):
     db_session.refresh(sample_file)
     assert sample_file.mtime == sample_file_path.stat().st_mtime
     assert result["skipped"] >= 1
+
+
+@pytest.mark.skip(reason="Wave 0 stub — CLIPPipeline wiring not yet implemented")
+def test_image_file_triggers_clip():
+    """IndexerService._process_file() routes image MIME type to CLIPPipeline.upsert_image()."""
+    pass
