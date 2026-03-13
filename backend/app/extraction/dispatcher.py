@@ -8,6 +8,7 @@ from app.extraction.pdf import PDFExtractor
 from app.extraction.office import OfficeExtractor
 from app.extraction.plaintext import PlaintextExtractor
 from app.extraction.ocr import OCRService
+from app.extraction.image import ImageExtractor, VideoStubExtractor, IMAGE_EXTENSIONS, VIDEO_EXTENSIONS
 
 # Extension to extractor kind mapping
 _PDF_EXTENSIONS = {".pdf"}
@@ -29,6 +30,8 @@ class ExtractorDispatcher:
         self._office = OfficeExtractor()
         self._plaintext = PlaintextExtractor()
         self._ocr = OCRService(prefer_gpu=prefer_gpu)
+        self._image = ImageExtractor()
+        self._video = VideoStubExtractor()
 
     def extract(self, path: Path) -> ExtractionResult:
         """
@@ -45,6 +48,12 @@ class ExtractorDispatcher:
 
         if suffix in _TEXT_EXTENSIONS:
             return self._plaintext.extract(path)
+
+        if suffix in IMAGE_EXTENSIONS:
+            return self._image.extract(path)
+
+        if suffix in VIDEO_EXTENSIONS:
+            return self._video.extract(path)
 
         # Unsupported — return graceful error, never raise
         return ExtractionResult(
