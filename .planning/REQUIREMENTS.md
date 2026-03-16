@@ -43,14 +43,14 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 - [x] **QURY-04**: User sees dual-perspective LLM answers streamed via SSE from real Ollama (replacing stub streaming animation)
 - [x] **QURY-05**: User can search images by text description (e.g. "sunset over mountains") and get matching images via CLIP semantic search
 - [x] **QURY-06**: User can find images visually similar to a query image (image-to-image CLIP search)
-- [ ] **QURY-07**: User can search for a person by name and see all images/frames containing that person
-- [ ] **QURY-08**: User can upload a face photo to find all matching images/frames of that person
+- [x] **QURY-07**: User can search for a person by name and see all images/frames containing that person
+- [x] **QURY-08**: User can upload a face photo to find all matching images/frames of that person
 
 ### Face Pipeline
 
 - [x] **FACE-01**: System clusters detected face embeddings into groups representing distinct people
-- [ ] **FACE-02**: User can review face clusters in a tagging UI, confirm or reject cluster members, and assign a name to a cluster
-- [ ] **FACE-03**: User can search for a person by their assigned name and retrieve all images containing that person
+- [x] **FACE-02**: User can review face clusters in a tagging UI, confirm or reject cluster members, and assign a name to a cluster
+- [x] **FACE-03**: User can search for a person by their assigned name and retrieve all images containing that person
 - [x] **FACE-04**: System persists face name tags across re-index runs (name assignments survive new indexing without re-confirmation)
 
 ### Source Connectors
@@ -145,11 +145,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | QURY-04 | Phase 13 | Complete |
 | QURY-05 | Phase 14 | Complete |
 | QURY-06 | Phase 14 | Complete |
-| QURY-07 | Phase 15 | Pending |
-| QURY-08 | Phase 15 | Pending |
+| QURY-07 | Phase 15 | Complete |
+| QURY-08 | Phase 15 | Complete |
 | FACE-01 | Phase 15 | Complete |
-| FACE-02 | Phase 15 | Pending |
-| FACE-03 | Phase 15 | Pending |
+| FACE-02 | Phase 15 | Complete |
+| FACE-03 | Phase 15 | Complete |
 | FACE-04 | Phase 15 | Complete |
 | SRCS-01 | Phase 12 | Complete |
 | SRCS-02 | Phase 16 | Pending |
