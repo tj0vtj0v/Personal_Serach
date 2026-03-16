@@ -14,6 +14,7 @@
     <a href="/" class="{$page.url.pathname === '/' ? 'text-white' : 'text-slate-400'} hover:text-white">Search</a>
     <a href="/directories" class="{$page.url.pathname.startsWith('/directories') ? 'text-white' : 'text-slate-400'} hover:text-white">Directories</a>
     <a href="/images" class="{$page.url.pathname.startsWith('/images') ? 'text-white' : 'text-slate-400'} hover:text-white">Images</a>
+    <a href="/faces" class="{$page.url.pathname.startsWith('/faces') ? 'text-white' : 'text-slate-400'} hover:text-white">Faces</a>
     <div class="ml-auto">
       <button onclick={logout} class="text-xs text-gray-400 hover:text-gray-600">Logout</button>
     </div>
