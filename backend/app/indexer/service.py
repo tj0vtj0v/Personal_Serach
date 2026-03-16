@@ -9,6 +9,7 @@ from app.crawl.scanner import compute_hash
 from app.indexer.connector import LocalSourceConnector
 from app.indexer.embedding import EmbedPipeline
 from app.indexer.clip_pipeline import CLIPPipeline
+from app.indexer.face_pipeline import FacePipeline
 from app.indexer.status import IndexRunStatus, status_registry
 
 logger = logging.getLogger(__name__)
@@ -22,12 +23,14 @@ class IndexerService:
         embed_pipeline: EmbedPipeline,
         embedding_model_version: str = "unknown",
         clip_pipeline: CLIPPipeline | None = None,
+        face_pipeline: FacePipeline | None = None,
     ) -> None:
         self._session = session
         self._extractor = extractor
         self._embed = embed_pipeline
         self._model_version = embedding_model_version
         self._clip = clip_pipeline  # None until Phase 14 is wired into the router
+        self._face = face_pipeline  # None until Phase 15 is wired into the router
 
     def run_source(self, source_id: int) -> dict:
         """Run full 9-stage pipeline for one source. Returns stats dict."""
@@ -114,6 +117,18 @@ class IndexerService:
                     source_id=source_id,
                     parent_file_path=str(file_path),
                     img_item=img_item,
+                )
+
+        # Stage 5: Face detection + ArcFace embedding (EXTR-08 — images only)
+        # TODO(EXTR-08): Video keyframe face detection is deferred. VideoKeyframeExtractor
+        # deletes temp files after CLIP upsert, so there are no saved paths to pass here.
+        # Future: expose keyframe file paths from VideoKeyframeExtractor and process them.
+        if self._face is not None:
+            if result.mime_type and result.mime_type.startswith("image/"):
+                self._face.process_image(
+                    file_id=file_record.id,
+                    source_id=source_id,
+                    file_path=str(file_path),
                 )
 
         # Delete stale chunks before re-indexing (avoids orphaned Chunk rows)
