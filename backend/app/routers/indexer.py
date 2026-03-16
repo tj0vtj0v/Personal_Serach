@@ -28,11 +28,19 @@ def _make_indexer_service(session: Session):
     embed_pipeline = EmbedPipeline(qdrant_client=qdrant, embedder=embedder)
     extractor = ExtractorDispatcher()
     model_version = os.getenv("EMBEDDING_MODEL", "nomic-ai/nomic-embed-text-v1.5")
+    from app.indexer.clip_pipeline import CLIPPipeline
+    from app.indexer.face_pipeline import FacePipeline
+    clip_pipeline = CLIPPipeline(qdrant_client=qdrant)
+    # FacePipeline imports insightface inside __init__ to allow mocking in tests.
+    # At runtime this triggers the buffalo_l model load (~326 MB download on first run).
+    face_pipeline = FacePipeline(qdrant_client=qdrant, session=session)
     return IndexerService(
         session=session,
         extractor=extractor,
         embed_pipeline=embed_pipeline,
         embedding_model_version=model_version,
+        clip_pipeline=clip_pipeline,
+        face_pipeline=face_pipeline,
     )
 
 
