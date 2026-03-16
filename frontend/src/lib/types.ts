@@ -48,3 +48,31 @@ export interface ImageSearchResult {
   /** URL to fetch the image bytes: /api/image/serve?path=... */
   thumbnail_url: string;
 }
+
+/** A person cluster from GET /api/faces */
+export interface PersonResponse {
+  id: number;
+  name: string | null;
+  detection_count: number;
+  cover_thumbnail_url: string | null;
+}
+
+/** A face detection within a person cluster, from GET /api/faces/{id}/detections */
+export interface FaceDetectionItem {
+  id: number;
+  file_path: string;
+  bbox: string;      // JSON [x1, y1, x2, y2]
+  det_score: number;
+  confirmed: boolean;
+  thumbnail_url: string;
+}
+
+/** Result from GET /api/faces/search?name= or POST /api/faces/search/upload */
+export interface FaceSearchResponse {
+  file_path: string;
+  person_name: string | null;
+  bbox: string;
+  det_score: number;
+  score: number;
+  thumbnail_url: string;
+}

@@ -1,4 +1,4 @@
-import type { SearchResult, FacetsResponse, SourceInfo, IndexStatus, ImageSearchResult } from '$lib/types.js';
+import type { SearchResult, FacetsResponse, SourceInfo, IndexStatus, ImageSearchResult, PersonResponse, FaceDetectionItem, FaceSearchResponse } from '$lib/types.js';
 
 /** Submit a text search query. Returns ranked results. Falls back to web results if local score too low. */
 export async function searchQuery(q: string): Promise<SearchResult[]> {
@@ -95,5 +95,53 @@ export async function imageSimilar(file: File, limit: number = 20): Promise<Imag
     body: form,
   });
   if (!res.ok) throw new Error(`Image similarity search failed: ${res.status}`);
+  return res.json();
+}
+
+/** List all person clusters. */
+export async function listPersons(): Promise<PersonResponse[]> {
+  const res = await fetch('/api/faces');
+  if (!res.ok) throw new Error(`List persons failed: ${res.status}`);
+  return res.json();
+}
+
+/** List all face detections for a person cluster. */
+export async function listDetections(personId: number): Promise<FaceDetectionItem[]> {
+  const res = await fetch(`/api/faces/${personId}/detections`);
+  if (!res.ok) throw new Error(`List detections failed: ${res.status}`);
+  return res.json();
+}
+
+/** Assign a name to a person cluster. */
+export async function assignName(personId: number, name: string): Promise<PersonResponse> {
+  const res = await fetch(`/api/faces/${personId}/name`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(`Assign name failed: ${res.status}`);
+  return res.json();
+}
+
+/** Confirm (true) or reject (false) a face detection membership in a cluster. */
+export async function confirmDetection(detectionId: number, confirmed: boolean): Promise<void> {
+  const method = confirmed ? 'POST' : 'DELETE';
+  const res = await fetch(`/api/faces/detections/${detectionId}/confirm`, { method });
+  if (!res.ok) throw new Error(`Confirm detection failed: ${res.status}`);
+}
+
+/** Search for a person by name. Returns matching images. */
+export async function faceSearchByName(name: string): Promise<FaceSearchResponse[]> {
+  const res = await fetch(`/api/faces/search?name=${encodeURIComponent(name)}`);
+  if (!res.ok) throw new Error(`Face name search failed: ${res.status}`);
+  return res.json();
+}
+
+/** Upload a face photo and find matching images. */
+export async function faceSearchUpload(file: File): Promise<FaceSearchResponse[]> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch('/api/faces/search/upload', { method: 'POST', body: form });
+  if (!res.ok) throw new Error(`Face upload search failed: ${res.status}`);
   return res.json();
 }
