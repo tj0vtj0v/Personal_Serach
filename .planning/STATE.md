@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 14-image-video-pipeline/14-05-PLAN.md
-last_updated: "2026-03-13T16:22:43.948Z"
+stopped_at: Completed 15-face-pipeline/15-01-PLAN.md
+last_updated: "2026-03-16T15:02:23.878Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 5
-  total_plans: 29
-  completed_plans: 29
+  total_plans: 35
+  completed_plans: 30
   percent: 0
 ---
 
@@ -71,6 +71,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 14-image-video-pipeline P01 | 15 | 3 tasks | 3 files |
 | Phase 14-image-video-pipeline P04 | 15 | 1 tasks | 2 files |
 | Phase 14-image-video-pipeline P05 | 10 | 2 tasks | 5 files |
+| Phase 15-face-pipeline P01 | 4 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -142,6 +143,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 14-image-video-pipeline]: extracted_images loop runs inside clip guard but outside image/video branch — PDFs with embedded images get CLIP embeddings even though MIME is application/pdf
 - [Phase 14-image-video-pipeline]: ImageQueryService uses TextEmbedding('Qdrant/clip-ViT-B-32-text') for text-to-image — NOT the 768-dim nomic-embed used by QueryService (512-dim CLIP vectors)
 - [Phase 14-image-video-pipeline]: image_router temp file upload uses NamedTemporaryFile(delete=False) + os.unlink in finally — fastembed ImageEmbedding requires file paths not bytes
+- [Phase 15-face-pipeline]: Wave 0 stubs use pytest.mark.skip (not xfail) — consistent with Phases 10-14 convention; skipped tests exit 0 for CI
+- [Phase 15-face-pipeline]: FaceDetection.file is one-way relationship — no face_detections backref on File to avoid circular complexity
 
 ### Pending Todos
 
@@ -155,6 +158,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-13T15:56:39.177Z
-Stopped at: Completed 14-image-video-pipeline/14-05-PLAN.md
+Last session: 2026-03-16T15:02:23.874Z
+Stopped at: Completed 15-face-pipeline/15-01-PLAN.md
 Resume file: None

@@ -24,7 +24,7 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 - [x] **EXTR-05**: System applies file-type-aware chunking (PDF by page/section, code by function, XLSX by row group, PPTX slide-per-chunk, prose by 512-token recursive split)
 - [x] **EXTR-06**: System generates CLIP semantic embeddings for all images (including images extracted from documents)
 - [x] **EXTR-07**: System extracts keyframes from video clips (minimum 3 frames; 1 frame per minute for clips longer than 3 minutes; maximum clip length 10 minutes)
-- [ ] **EXTR-08**: System runs face detection and generates ArcFace embeddings for all faces found in images and video frames
+- [x] **EXTR-08**: System runs face detection and generates ArcFace embeddings for all faces found in images and video frames
 
 ### Indexing Pipeline
 
@@ -48,10 +48,10 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 
 ### Face Pipeline
 
-- [ ] **FACE-01**: System clusters detected face embeddings into groups representing distinct people
+- [x] **FACE-01**: System clusters detected face embeddings into groups representing distinct people
 - [ ] **FACE-02**: User can review face clusters in a tagging UI, confirm or reject cluster members, and assign a name to a cluster
 - [ ] **FACE-03**: User can search for a person by their assigned name and retrieve all images containing that person
-- [ ] **FACE-04**: System persists face name tags across re-index runs (name assignments survive new indexing without re-confirmation)
+- [x] **FACE-04**: System persists face name tags across re-index runs (name assignments survive new indexing without re-confirmation)
 
 ### Source Connectors
 
@@ -132,7 +132,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EXTR-05 | Phase 11 | Complete |
 | EXTR-06 | Phase 14 | Complete |
 | EXTR-07 | Phase 14 | Complete |
-| EXTR-08 | Phase 15 | Pending |
+| EXTR-08 | Phase 15 | Complete |
 | INDX-01 | Phase 12 | Complete |
 | INDX-02 | Phase 12 | Complete |
 | INDX-03 | Phase 12 | Complete |
@@ -147,10 +147,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | QURY-06 | Phase 14 | Complete |
 | QURY-07 | Phase 15 | Pending |
 | QURY-08 | Phase 15 | Pending |
-| FACE-01 | Phase 15 | Pending |
+| FACE-01 | Phase 15 | Complete |
 | FACE-02 | Phase 15 | Pending |
 | FACE-03 | Phase 15 | Pending |
-| FACE-04 | Phase 15 | Pending |
+| FACE-04 | Phase 15 | Complete |
 | SRCS-01 | Phase 12 | Complete |
 | SRCS-02 | Phase 16 | Pending |
 | SRCS-03 | Phase 12 | Complete |
