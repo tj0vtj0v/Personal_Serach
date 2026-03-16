@@ -144,3 +144,39 @@ class SourceGrant(Base):
     group: Mapped["Group | None"] = relationship(
         "Group", back_populates="source_grants", foreign_keys=[group_id]
     )
+
+
+class Person(Base):
+    __tablename__ = "persons"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cover_vector_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+    )
+
+    detections: Mapped[list["FaceDetection"]] = relationship(
+        "FaceDetection", back_populates="person", cascade="save-update, merge"
+    )
+
+
+class FaceDetection(Base):
+    __tablename__ = "face_detections"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    file_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("files.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    person_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("persons.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    vector_id: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    bbox: Mapped[str] = mapped_column(Text, nullable=False)  # JSON [x1, y1, x2, y2]
+    det_score: Mapped[float] = mapped_column(Float, nullable=False)
+    confirmed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    file: Mapped["File"] = relationship("File")
+    person: Mapped["Person | None"] = relationship("Person", back_populates="detections")
