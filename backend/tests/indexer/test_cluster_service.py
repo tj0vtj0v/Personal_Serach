@@ -171,18 +171,24 @@ def test_noise_no_person():
 
 
 def test_named_person_preserved_after_recluster():
-    """FACE-04: A Person row with name set retains its name after ClusteringService re-runs."""
+    """FACE-04: A Person row with name set retains its name after ClusteringService re-runs.
+
+    Setup: 6 embeddings — 3 near [1,0,...] (Alice's cluster) and 3 near [0,1,...] (unknown cluster).
+    HDBSCAN needs two groups with high inter-cluster contrast to find the density structure.
+    Alice's name must survive after re-running ClusteringService.
+    """
     from app.indexer.cluster_service import ClusteringService
 
     session = _make_db_session()
     source, file_record = _make_session_with_source_and_file(session)
 
-    # Pre-create a named Person and a FaceDetection linked to it
+    # Pre-create a named Person
     alice = Person(name="Alice")
     session.add(alice)
     session.commit()
 
     DIM = 512
+    # Group A: Alice's cluster near [1, 0, ...]
     group_a_vecs = []
     for i in range(3):
         v = np.zeros(DIM, dtype=np.float32)
@@ -191,9 +197,21 @@ def test_named_person_preserved_after_recluster():
         v = v / np.linalg.norm(v)
         group_a_vecs.append(v.tolist())
 
-    vector_ids_a = [f"alice-vec-{i}" for i in range(3)]
+    # Group B: unknown cluster near [0, 1, ...]
+    group_b_vecs = []
+    for i in range(3):
+        v = np.zeros(DIM, dtype=np.float32)
+        v[1] = 1.0
+        v[i + 2] = 0.01
+        v = v / np.linalg.norm(v)
+        group_b_vecs.append(v.tolist())
 
-    # First vector belongs to Alice (person_id set already)
+    all_vecs = group_a_vecs + group_b_vecs
+    vector_ids_a = [f"alice-vec-{i}" for i in range(3)]
+    vector_ids_b = [f"other-vec-{i}" for i in range(3)]
+    all_ids = vector_ids_a + vector_ids_b
+
+    # Alice's first detection already has person_id set
     det_alice = FaceDetection(
         file_id=file_record.id,
         vector_id=vector_ids_a[0],
@@ -203,8 +221,8 @@ def test_named_person_preserved_after_recluster():
         confirmed=0,
     )
     session.add(det_alice)
-    # Other 2 vectors in Alice's cluster (not yet assigned)
-    for vid in vector_ids_a[1:]:
+    # Other vectors (Alice's group + unknown group) not yet assigned
+    for vid in vector_ids_a[1:] + vector_ids_b:
         det = FaceDetection(
             file_id=file_record.id,
             vector_id=vid,
@@ -216,7 +234,7 @@ def test_named_person_preserved_after_recluster():
     session.commit()
 
     mock_qdrant = MagicMock()
-    mock_points = [_make_qdrant_point(vid, vec) for vid, vec in zip(vector_ids_a, group_a_vecs)]
+    mock_points = [_make_qdrant_point(vid, vec) for vid, vec in zip(all_ids, all_vecs)]
     mock_qdrant.scroll.return_value = (mock_points, None)
 
     result = ClusteringService().run(session, mock_qdrant)
@@ -225,7 +243,8 @@ def test_named_person_preserved_after_recluster():
     session.refresh(alice)
     assert alice.name == "Alice", f"Expected name='Alice', got {alice.name!r}"
 
-    # Exactly 1 cluster, 0 noise (all 3 vectors in one tight cluster)
-    assert result["clusters"] == 1, f"Expected clusters=1, got {result['clusters']}"
+    # Must have created 2 clusters total (Alice's + the unknown cluster)
+    assert result["clusters"] == 2, f"Expected clusters=2, got {result['clusters']}"
+    assert result["noise"] == 0, f"Expected noise=0, got {result['noise']}"
 
     session.close()
