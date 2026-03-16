@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 15-face-pipeline/15-02-PLAN.md
-last_updated: "2026-03-16T15:13:52.396Z"
+stopped_at: Completed 15-face-pipeline/15-03-PLAN.md
+last_updated: "2026-03-16T15:22:51.314Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 35
-  completed_plans: 31
+  completed_plans: 32
   percent: 0
 ---
 
@@ -73,6 +73,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 14-image-video-pipeline P05 | 10 | 2 tasks | 5 files |
 | Phase 15-face-pipeline P01 | 4 | 2 tasks | 6 files |
 | Phase 15-face-pipeline P02 | 9 | 2 tasks | 3 files |
+| Phase 15-face-pipeline P03 | 6 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -149,6 +150,7 @@ Key architectural carry-forwards for v2.0:
 - [Phase 15-face-pipeline]: insightface pinned to ==0.2.1 — only version with binary wheel on Windows; 0.7.3+ requires MSVC C++ Build Tools
 - [Phase 15-face-pipeline]: insightface imported inside FacePipeline.__init__ so tests can mock insightface.app.FaceAnalysis before instantiation
 - [Phase 15-face-pipeline]: uuid5(NAMESPACE_URL, '{file_id}:face:{i}') for deterministic Qdrant face point IDs — idempotent upsert across re-index runs
+- [Phase 15-face-pipeline]: HDBSCAN with min_cluster_size=3 requires relative density contrast between clusters — single isolated group returns all noise; tests must use 2+ groups
 
 ### Pending Todos
 
@@ -162,6 +164,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-16T15:13:52.392Z
-Stopped at: Completed 15-face-pipeline/15-02-PLAN.md
+Last session: 2026-03-16T15:22:51.311Z
+Stopped at: Completed 15-face-pipeline/15-03-PLAN.md
 Resume file: None
