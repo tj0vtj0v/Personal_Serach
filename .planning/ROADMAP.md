@@ -217,6 +217,6 @@ Plans:
 | 13. Text Search, Query & Frontend | 8/8 | Complete    | 2026-03-12 | - |
 | 14. Image & Video Pipeline | 6/6 | Complete    | 2026-03-13 | - |
 | 15. Face Pipeline | 6/6 | Complete    | 2026-03-17 | - |
-| 16. SSH Source Connector | v2.0 | 0/3 | Not started | - |
+| 16. SSH Source Connector | 1/3 | In Progress|  | - |
 | 17. Multi-User Groups & Admin UI | v2.0 | 0/? | Not started | - |
 | 18. Integration & Hardening | v2.0 | 0/? | Not started | - |

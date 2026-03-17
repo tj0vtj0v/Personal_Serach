@@ -56,7 +56,7 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 ### Source Connectors
 
 - [x] **SRCS-01**: Indexer can index files from local filesystem paths via a LocalSourceConnector
-- [ ] **SRCS-02**: Indexer can pull files from remote hosts via SSH/SFTP and process them through the local indexing pipeline (SSHSourceConnector using paramiko)
+- [x] **SRCS-02**: Indexer can pull files from remote hosts via SSH/SFTP and process them through the local indexing pipeline (SSHSourceConnector using paramiko)
 - [x] **SRCS-03**: Each source records which machine it belongs to (hostname), enabling per-machine path tracking in the UI
 
 ### Frontend
@@ -152,7 +152,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FACE-03 | Phase 15 | Complete |
 | FACE-04 | Phase 15 | Complete |
 | SRCS-01 | Phase 12 | Complete |
-| SRCS-02 | Phase 16 | Pending |
+| SRCS-02 | Phase 16 | Complete |
 | SRCS-03 | Phase 12 | Complete |
 | UI-01 | Phase 13 | Complete |
 | UI-02 | Phase 13 | Complete |

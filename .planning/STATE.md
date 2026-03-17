@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 15-face-pipeline/15-06-PLAN.md
-last_updated: "2026-03-17T22:42:41.315Z"
+stopped_at: Completed 16-ssh-source-connector/16-01-PLAN.md
+last_updated: "2026-03-17T23:06:40.781Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 6
-  total_plans: 35
-  completed_plans: 35
+  total_plans: 38
+  completed_plans: 36
   percent: 0
 ---
 
@@ -78,6 +78,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 15-face-pipeline P05 | 10 | 2 tasks | 5 files |
 | Phase 15-face-pipeline P06 | 20 | 2 tasks | 4 files |
 | Phase 15-face-pipeline P06 | 20 | 2 tasks | 4 files |
+| Phase 16-ssh-source-connector P01 | 4 | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -160,6 +161,9 @@ Key architectural carry-forwards for v2.0:
 - [Phase 15-face-pipeline]: CLIPPipeline and FacePipeline both wired in _make_indexer_service() — production indexer now runs CLIP + face embedding for every indexed image
 - [Phase 15-face-pipeline]: ClusteringService imported at module level in face_router — required for unittest.mock.patch at module attribute level
 - [Phase 15-face-pipeline]: _get_face_pipeline() defined in face_router as lazy singleton — avoids FacePipeline session constructor dependency for upload search
+- [Phase 16-ssh-source-connector]: SSHClient.connect() always passes look_for_keys=False, allow_agent=False — prevents key agent discovery
+- [Phase 16-ssh-source-connector]: load_ssh_creds() env vars take priority over JSON file; KeyError if neither found
+- [Phase 16-ssh-source-connector]: delete_file_vectors() no-ops on empty list to avoid unnecessary Qdrant round-trips
 
 ### Pending Todos
 
@@ -173,6 +177,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-17T22:03:40.672Z
-Stopped at: Completed 15-face-pipeline/15-06-PLAN.md
+Last session: 2026-03-17T23:06:40.777Z
+Stopped at: Completed 16-ssh-source-connector/16-01-PLAN.md
 Resume file: None
