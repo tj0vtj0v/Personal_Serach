@@ -168,7 +168,12 @@ Plans:
   1. A user can register an SSH source (host, path, credentials) via the directory manager and the indexer pulls and indexes files from that remote path on the next run
   2. Files pulled from an SSH source appear in search results with their remote path and hostname correctly attributed
   3. Renamed or deleted remote files are detected on the next index run and their chunks are removed from the index
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 16-01-PLAN.md — Install paramiko; SSHSourceConnector + RemoteFileInfo + ssh_creds.py; EmbedPipeline.delete_file_vectors(); Wave 0 test stubs (SRCS-02)
+- [ ] 16-02-PLAN.md — Wire SSH dispatch + deletion detection into IndexerService; canonical path storage; full suite green (SRCS-02)
+- [ ] 16-03-PLAN.md — POST /admin/sources/{id}/ssh-credentials endpoint + frontend SSH type + credential modal (SRCS-02)
 
 ### Phase 17: Multi-User Groups & Admin UI
 **Goal**: Source visibility is enforced at query time via Qdrant payload filtering and admins can manage users, groups, and source assignments from a dedicated admin UI page — no API calls or DB access required
@@ -212,6 +217,6 @@ Plans:
 | 13. Text Search, Query & Frontend | 8/8 | Complete    | 2026-03-12 | - |
 | 14. Image & Video Pipeline | 6/6 | Complete    | 2026-03-13 | - |
 | 15. Face Pipeline | 6/6 | Complete    | 2026-03-17 | - |
-| 16. SSH Source Connector | v2.0 | 0/? | Not started | - |
+| 16. SSH Source Connector | v2.0 | 0/3 | Not started | - |
 | 17. Multi-User Groups & Admin UI | v2.0 | 0/? | Not started | - |
 | 18. Integration & Hardening | v2.0 | 0/? | Not started | - |
