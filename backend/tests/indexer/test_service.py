@@ -362,3 +362,127 @@ def test_delete_file_vectors_calls_qdrant():
     selector = call_kwargs.kwargs.get("points_selector")
     assert isinstance(selector, PointIdsList)
     assert selector.points == vector_ids
+
+
+# ---------------------------------------------------------------------------
+# SRCS-02: SSH dispatch, deletion detection, canonical path storage
+# ---------------------------------------------------------------------------
+
+def test_stale_file_removed(db_session, sample_source):
+    """Deletion detection: stale File row removed when not in discovered set."""
+    from app.indexer.service import IndexerService
+    from unittest.mock import patch
+
+    # Seed a stale File row in the DB
+    stale = File(
+        path="stale_canonical_path",
+        content_hash="deadbeef",
+        mtime=1000.0,
+        size=100,
+        source_id=sample_source.id,
+    )
+    db_session.add(stale)
+    db_session.commit()
+    db_session.refresh(stale)
+    stale_id = stale.id
+
+    mock_extractor = MagicMock()
+    mock_embed = MagicMock()
+    mock_embed.upsert_chunk.return_value = str(uuid.uuid4())
+    mock_embed.delete_file_vectors = MagicMock()
+
+    # Mock LocalSourceConnector to return no files (empty discovery)
+    mock_connector = MagicMock()
+    mock_connector.discover.return_value = []
+
+    with patch("app.indexer.service.LocalSourceConnector", return_value=mock_connector):
+        svc = IndexerService(
+            session=db_session,
+            extractor=mock_extractor,
+            embed_pipeline=mock_embed,
+            embedding_model_version="test-model",
+        )
+        result = svc.run_source(sample_source.id)
+
+    # Stale file must be gone from DB
+    gone = db_session.get(File, stale_id)
+    assert gone is None, "Stale File row must be deleted after run_source()"
+    assert result["deleted"] == 1, f"Expected deleted=1 in stats; got {result}"
+
+
+def test_ssh_source_dispatch(db_session):
+    """SSH source_type routes to SSHSourceConnector, not LocalSourceConnector."""
+    from app.indexer.service import IndexerService
+    from unittest.mock import patch
+
+    ssh_source = Source(
+        path="/remote/docs",
+        source_type="ssh",
+        is_public=False,
+        hostname="myhost",
+    )
+    db_session.add(ssh_source)
+    db_session.commit()
+    db_session.refresh(ssh_source)
+
+    mock_extractor = MagicMock()
+    mock_embed = MagicMock()
+    mock_embed.upsert_chunk.return_value = str(uuid.uuid4())
+    mock_embed.delete_file_vectors = MagicMock()
+
+    mock_ssh_connector = MagicMock()
+    mock_ssh_connector.discover.return_value = []
+
+    mock_local_connector = MagicMock()
+
+    with patch("app.indexer.service.SSHSourceConnector", return_value=mock_ssh_connector) as mock_ssh_cls, \
+         patch("app.indexer.service.LocalSourceConnector", return_value=mock_local_connector) as mock_local_cls, \
+         patch("app.indexer.service.load_ssh_creds", return_value={"host": "myhost", "username": "user"}):
+        svc = IndexerService(
+            session=db_session,
+            extractor=mock_extractor,
+            embed_pipeline=mock_embed,
+            embedding_model_version="test-model",
+        )
+        svc.run_source(ssh_source.id)
+
+    # SSHSourceConnector must be used
+    mock_ssh_cls.assert_called_once()
+    # LocalSourceConnector must NOT be instantiated for an SSH source
+    mock_local_cls.assert_not_called()
+    mock_ssh_connector.discover.assert_called_once()
+
+
+def test_ssh_canonical_path_stored(db_session, sample_source, tmp_path):
+    """_process_file stores remote_canonical (not temp path) in File.path for SSH files."""
+    from app.indexer.service import IndexerService
+    from app.indexer.connector import RemoteFileInfo
+
+    # Create an actual temp file for the local_path
+    tmp_file = tmp_path / "somefile.txt"
+    tmp_file.write_text("remote content")
+
+    remote_info = RemoteFileInfo(
+        local_path=tmp_file,
+        remote_canonical="myhost:/remote/docs/somefile.txt",
+        remote_mtime=9999.0,
+        remote_size=14,
+    )
+
+    chunks = [ExtractedChunk(text="remote content", chunk_index=0, metadata={})]
+    mock_extractor = make_mock_extractor(chunks)
+    mock_embed = MockEmbedPipeline()
+
+    svc = IndexerService(
+        session=db_session,
+        extractor=mock_extractor,
+        embed_pipeline=mock_embed,
+        embedding_model_version="test-model",
+    )
+    svc._process_file(tmp_file, sample_source.id, canonical_path=remote_info.remote_canonical)
+
+    file_row = db_session.query(File).filter_by(source_id=sample_source.id).first()
+    assert file_row is not None, "File row must be created"
+    assert file_row.path == "myhost:/remote/docs/somefile.txt", (
+        f"File.path must be canonical path, not temp path; got {file_row.path!r}"
+    )
