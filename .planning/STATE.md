@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 16-ssh-source-connector/16-01-PLAN.md
-last_updated: "2026-03-17T23:06:40.781Z"
+stopped_at: Completed 16-ssh-source-connector/16-02-PLAN.md
+last_updated: "2026-03-17T23:15:54.228Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 38
-  completed_plans: 36
+  completed_plans: 37
   percent: 0
 ---
 
@@ -79,6 +79,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 15-face-pipeline P06 | 20 | 2 tasks | 4 files |
 | Phase 15-face-pipeline P06 | 20 | 2 tasks | 4 files |
 | Phase 16-ssh-source-connector P01 | 4 | 2 tasks | 8 files |
+| Phase 16-ssh-source-connector P02 | 8 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -164,6 +165,10 @@ Key architectural carry-forwards for v2.0:
 - [Phase 16-ssh-source-connector]: SSHClient.connect() always passes look_for_keys=False, allow_agent=False — prevents key agent discovery
 - [Phase 16-ssh-source-connector]: load_ssh_creds() env vars take priority over JSON file; KeyError if neither found
 - [Phase 16-ssh-source-connector]: delete_file_vectors() no-ops on empty list to avoid unnecessary Qdrant round-trips
+- [Phase 16-ssh-source-connector]: Deletion detection runs before processing loop so stale rows are removed even when no new files arrive
+- [Phase 16-ssh-source-connector]: stored_path = canonical_path or str(file_path) — backward compatible default for all existing _process_file callers
+- [Phase 16-ssh-source-connector]: remote_mtime == 0.0 always triggers re-index — unknown mtime is safer to re-index than to skip
+- [Phase 16-ssh-source-connector]: cleanup() guarded by hasattr — duck-typing keeps LocalSourceConnector unchanged
 
 ### Pending Todos
 
@@ -177,6 +182,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-17T23:06:40.777Z
-Stopped at: Completed 16-ssh-source-connector/16-01-PLAN.md
+Last session: 2026-03-17T23:15:54.224Z
+Stopped at: Completed 16-ssh-source-connector/16-02-PLAN.md
 Resume file: None
