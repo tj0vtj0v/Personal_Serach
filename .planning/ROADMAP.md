@@ -35,7 +35,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 - [x] **Phase 12: Text Indexing Pipeline** - Full 9-stage indexer wired to Qdrant with dense + BM25 sparse vectors (completed 2026-03-12)
 - [x] **Phase 13: Text Search, Query Pipeline & Frontend Wiring** - Hybrid search, real LLM answers, all stubs removed (completed 2026-03-12)
 - [x] **Phase 14: Image & Video Pipeline** - CLIP embeddings, video keyframe extraction, image search (completed 2026-03-13)
-- [ ] **Phase 15: Face Pipeline** - Face detection, clustering, name tagging, face-based search
+- [x] **Phase 15: Face Pipeline** - Face detection, clustering, name tagging, face-based search (completed 2026-03-16)
 - [ ] **Phase 16: SSH Source Connector** - Pull remote files via SSH/SFTP into the local indexing pipeline
 - [ ] **Phase 17: Multi-User Groups & Admin UI** - Source visibility enforcement and admin management page
 - [ ] **Phase 18: Integration & Hardening** - End-to-end validation across all targets, edge case polish
@@ -211,7 +211,7 @@ Plans:
 | 12. Text Indexing Pipeline | 4/4 | Complete    | 2026-03-12 | - |
 | 13. Text Search, Query & Frontend | 8/8 | Complete    | 2026-03-12 | - |
 | 14. Image & Video Pipeline | 6/6 | Complete    | 2026-03-13 | - |
-| 15. Face Pipeline | 5/6 | In Progress|  | - |
+| 15. Face Pipeline | 6/6 | Complete   | 2026-03-17 | - |
 | 16. SSH Source Connector | v2.0 | 0/? | Not started | - |
 | 17. Multi-User Groups & Admin UI | v2.0 | 0/? | Not started | - |
 | 18. Integration & Hardening | v2.0 | 0/? | Not started | - |
