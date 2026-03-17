@@ -4,7 +4,7 @@ milestone: v2.0
 milestone_name: Full Search
 status: planning
 stopped_at: Completed 15-face-pipeline/15-06-PLAN.md
-last_updated: "2026-03-17T22:03:40.676Z"
+last_updated: "2026-03-17T22:42:41.315Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
