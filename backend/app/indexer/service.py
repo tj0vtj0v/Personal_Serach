@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 from app.extraction import ExtractorDispatcher, ExtractionResult
 from app.db.models import Source, File, Chunk
 from app.crawl.scanner import compute_hash
-from app.indexer.connector import LocalSourceConnector
+from app.indexer.connector import LocalSourceConnector, SSHSourceConnector, RemoteFileInfo
+from app.indexer.ssh_creds import load_ssh_creds
 from app.indexer.embedding import EmbedPipeline
 from app.indexer.clip_pipeline import CLIPPipeline
 from app.indexer.face_pipeline import FacePipeline
@@ -43,13 +44,52 @@ class IndexerService:
         status.is_running = True
         status.processed = status.skipped = status.errors = 0
 
-        # Stage 1: Discovery (also stamps hostname via connector)
-        connector = LocalSourceConnector(source, self._session)
+        # Stage 1: Discovery — dispatch by source_type
+        if source.source_type == "ssh":
+            creds = load_ssh_creds(source.id)
+            connector = SSHSourceConnector(source, self._session, creds=creds)
+        else:
+            connector = LocalSourceConnector(source, self._session)
+
         files = connector.discover()
 
-        for file_path in files:
+        # Deletion detection: compute canonical paths for discovered files
+        if source.source_type == "ssh":
+            discovered_canonical = {info.remote_canonical for info in files}
+        else:
+            discovered_canonical = {str(p) for p in files}
+
+        stale_files = (
+            self._session.query(File)
+            .filter_by(source_id=source_id)
+            .filter(File.path.notin_(discovered_canonical))
+            .all()
+        )
+        deleted_count = 0
+        for stale in stale_files:
+            stale_chunks = self._session.query(Chunk).filter_by(file_id=stale.id).all()
+            vector_ids = [c.vector_id for c in stale_chunks if c.vector_id]
+            if vector_ids:
+                self._embed.delete_file_vectors(vector_ids)
+            self._session.delete(stale)
+            deleted_count += 1
+        self._session.flush()
+
+        for file_item in files:
+            if isinstance(file_item, RemoteFileInfo):
+                file_path = file_item.local_path
+                canonical_path = file_item.remote_canonical
+                remote_meta = (file_item.remote_mtime, file_item.remote_size)
+            else:
+                file_path = file_item
+                canonical_path = str(file_path)
+                remote_meta = None
             try:
-                skipped = self._process_file(file_path, source_id)
+                skipped = self._process_file(
+                    file_path, source_id,
+                    canonical_path=canonical_path,
+                    remote_meta=remote_meta,
+                )
                 if skipped:
                     status.skipped += 1
                 else:
@@ -61,18 +101,32 @@ class IndexerService:
         self._session.commit()
         status.is_running = False
         status.last_run = datetime.utcnow()
-        return status.to_dict()
+
+        if hasattr(connector, "cleanup"):
+            connector.cleanup()
+
+        result = status.to_dict()
+        result["deleted"] = deleted_count
+        return result
 
     def run_all_sources(self) -> list[dict]:
         """Run pipeline for all registered sources."""
         sources = self._session.query(Source).all()
         return [self.run_source(source.id) for source in sources]
 
-    def _process_file(self, file_path: Path, source_id: int) -> bool:
+    def _process_file(
+        self,
+        file_path: Path,
+        source_id: int,
+        canonical_path: str | None = None,
+        remote_meta: tuple[float, int] | None = None,
+    ) -> bool:
         """Process one file through all pipeline stages. Returns True if skipped."""
-        file_record = self._session.query(File).filter_by(path=str(file_path)).first()
+        stored_path = canonical_path or str(file_path)
+        file_record = self._session.query(File).filter_by(path=stored_path).first()
 
-        if not self._needs_reindex(file_path, file_record):
+        remote_mtime = remote_meta[0] if remote_meta is not None else None
+        if not self._needs_reindex(file_path, file_record, remote_mtime=remote_mtime):
             return True  # skipped
 
         # Stage 2–3: Extraction (includes OCR internally via ExtractorDispatcher)
@@ -81,12 +135,20 @@ class IndexerService:
             raise RuntimeError(f"Extraction failed: {result.error}")
 
         if file_record is None:
-            stat = file_path.stat()
+            if remote_meta is not None:
+                mtime = remote_meta[0]
+                size = remote_meta[1]
+                content_hash = compute_hash(file_path)
+            else:
+                stat = file_path.stat()
+                mtime = stat.st_mtime
+                size = stat.st_size
+                content_hash = compute_hash(file_path)
             file_record = File(
-                path=str(file_path),
-                content_hash=compute_hash(file_path),
-                mtime=stat.st_mtime,
-                size=stat.st_size,
+                path=stored_path,
+                content_hash=content_hash,
+                mtime=mtime,
+                size=size,
                 source_id=source_id,
                 mime_type=result.mime_type,
             )
@@ -99,14 +161,14 @@ class IndexerService:
                 self._clip.upsert_image(
                     file_id=file_record.id,
                     source_id=source_id,
-                    file_path=str(file_path),
+                    file_path=stored_path,
                     mime_type=result.mime_type,
                 )
             elif result.mime_type and result.mime_type.startswith("video/"):
                 self._clip.upsert_video_keyframes(
                     file_id=file_record.id,
                     source_id=source_id,
-                    file_path=str(file_path),
+                    file_path=stored_path,
                     mime_type=result.mime_type,
                 )
             # Handle images extracted from PDFs / Office docs (result.extracted_images is populated
@@ -115,7 +177,7 @@ class IndexerService:
                 self._clip.upsert_extracted_image(
                     file_id=file_record.id,
                     source_id=source_id,
-                    parent_file_path=str(file_path),
+                    parent_file_path=stored_path,
                     img_item=img_item,
                 )
 
@@ -128,7 +190,7 @@ class IndexerService:
                 self._face.process_image(
                     file_id=file_record.id,
                     source_id=source_id,
-                    file_path=str(file_path),
+                    file_path=stored_path,
                 )
 
         # Delete stale chunks before re-indexing (avoids orphaned Chunk rows)
@@ -140,7 +202,7 @@ class IndexerService:
             payload = {
                 "file_id": file_record.id,
                 "source_id": source_id,
-                "file_path": str(file_path),
+                "file_path": stored_path,
                 "chunk_index": chunk.chunk_index,
                 "mime_type": result.mime_type,
                 "chunk_metadata": chunk.metadata,
@@ -162,10 +224,29 @@ class IndexerService:
 
         return False  # not skipped
 
-    def _needs_reindex(self, path: Path, file_record: "File | None") -> bool:
+    def _needs_reindex(
+        self,
+        path: Path,
+        file_record: "File | None",
+        remote_mtime: float | None = None,
+    ) -> bool:
         """Return True if file must be re-extracted and re-embedded."""
         if file_record is None:
             return True
+        if remote_mtime is not None:
+            # SSH source: use remote mtime; re-index if mtime == 0 (unknown) or changed
+            if remote_mtime == 0.0:
+                return True  # Unknown mtime: always re-index
+            if file_record.mtime == remote_mtime:
+                return False
+            current_hash = compute_hash(path)
+            if current_hash == file_record.content_hash:
+                file_record.mtime = remote_mtime
+                return False
+            file_record.content_hash = current_hash
+            file_record.mtime = remote_mtime
+            return True
+        # Local source: original stat()-based logic
         stat = path.stat()
         if file_record.mtime == stat.st_mtime:
             return False  # Fast path: unchanged
