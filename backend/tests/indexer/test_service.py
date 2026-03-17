@@ -331,3 +331,34 @@ def test_clip_skipped_when_none(db_session, sample_source, tmp_path):
     )
     # Should not raise and CLIP stage is silently skipped
     svc._process_file(img_path, sample_source.id)
+
+
+def test_delete_file_vectors_empty_list():
+    """delete_file_vectors with empty list makes no Qdrant call."""
+    from app.indexer.embedding import EmbedPipeline
+
+    mock_client = MagicMock()
+    pipeline = EmbedPipeline.__new__(EmbedPipeline)
+    pipeline._client = mock_client
+    pipeline.delete_file_vectors([])
+    mock_client.delete.assert_not_called()
+
+
+def test_delete_file_vectors_calls_qdrant():
+    """delete_file_vectors with non-empty list calls qdrant_client.delete with PointIdsList."""
+    from app.indexer.embedding import EmbedPipeline
+    from qdrant_client.models import PointIdsList
+
+    mock_client = MagicMock()
+    pipeline = EmbedPipeline.__new__(EmbedPipeline)
+    pipeline._client = mock_client
+
+    vector_ids = ["uuid-1", "uuid-2", "uuid-3"]
+    pipeline.delete_file_vectors(vector_ids)
+
+    mock_client.delete.assert_called_once()
+    call_kwargs = mock_client.delete.call_args
+    assert call_kwargs.kwargs.get("collection_name") == "text_chunks"
+    selector = call_kwargs.kwargs.get("points_selector")
+    assert isinstance(selector, PointIdsList)
+    assert selector.points == vector_ids

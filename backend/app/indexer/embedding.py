@@ -6,7 +6,7 @@ from pathlib import Path
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
     Distance, VectorParams, SparseVectorParams, Modifier,
-    PointStruct, SparseVector,
+    PointStruct, SparseVector, PointIdsList,
 )
 from fastembed import SparseTextEmbedding
 
@@ -86,3 +86,12 @@ class EmbedPipeline:
             ],
         )
         return point_id
+
+    def delete_file_vectors(self, vector_ids: list[str]) -> None:
+        """Delete Qdrant points by their vector_ids. Idempotent — safe to call with empty list."""
+        if not vector_ids:
+            return
+        self._client.delete(
+            collection_name=COLLECTION_NAME,
+            points_selector=PointIdsList(points=vector_ids),
+        )
