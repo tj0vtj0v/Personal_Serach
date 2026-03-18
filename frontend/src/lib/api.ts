@@ -145,3 +145,21 @@ export async function faceSearchUpload(file: File): Promise<FaceSearchResponse[]
   if (!res.ok) throw new Error(`Face upload search failed: ${res.status}`);
   return res.json();
 }
+
+export interface SSHCredentials {
+  host: string;
+  port: number;
+  username: string;
+  key_path: string | null;
+  password: string | null;
+}
+
+/** Store SSH credentials for a source (admin). */
+export async function storeSSHCredentials(sourceId: number, creds: SSHCredentials): Promise<void> {
+  const res = await fetch(`/api/admin/sources/${sourceId}/ssh-credentials`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(creds),
+  });
+  if (!res.ok) throw new Error(`Failed to store SSH credentials: ${res.status}`);
+}

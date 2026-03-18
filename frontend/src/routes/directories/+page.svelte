@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { getSources, addSource, deleteSource, triggerIndex, getIndexStatus } from '$lib/api.js';
+  import { getSources, addSource, deleteSource, triggerIndex, getIndexStatus, storeSSHCredentials } from '$lib/api.js';
   import type { SourceInfo, IndexStatus } from '$lib/types.js';
 
   let sources = $state<SourceInfo[]>([]);
@@ -12,6 +12,15 @@
   let addError = $state('');
   let adding = $state(false);
   let pollInterval: ReturnType<typeof setInterval> | null = null;
+
+  let sshTarget = $state<SourceInfo | null>(null);
+  let sshHost = $state('');
+  let sshPort = $state(22);
+  let sshUser = $state('');
+  let sshKeyPath = $state('');
+  let sshPassword = $state('');
+  let sshError = $state('');
+  let sshSaving = $state(false);
 
   onMount(async () => {
     try {
@@ -74,6 +83,26 @@
     }
   }
 
+  async function handleSSHSave() {
+    if (!sshTarget) return;
+    sshSaving = true;
+    sshError = '';
+    try {
+      await storeSSHCredentials(sshTarget.id, {
+        host: sshHost,
+        port: sshPort,
+        username: sshUser,
+        key_path: sshKeyPath || null,
+        password: sshPassword || null,
+      });
+      sshTarget = null;
+    } catch (err) {
+      sshError = err instanceof Error ? err.message : 'Failed to save credentials';
+    } finally {
+      sshSaving = false;
+    }
+  }
+
   function statusLabel(status: IndexStatus | undefined): string {
     if (!status) return 'Never run';
     if (status.status === 'running') return `Running... (${status.files_indexed} files)`;
@@ -112,6 +141,7 @@
       >
         <option value="local">local</option>
         <option value="network">network</option>
+        <option value="ssh">ssh</option>
       </select>
     </div>
     <button
@@ -152,6 +182,15 @@
           </p>
         </div>
         <div class="flex gap-2 flex-shrink-0">
+          {#if source.source_type === 'ssh'}
+            <button
+              onclick={() => { sshTarget = source; sshHost = ''; sshPort = 22; sshUser = ''; sshKeyPath = ''; sshPassword = ''; }}
+              data-testid="configure-ssh-{source.id}"
+              class="text-xs px-2 py-1 rounded bg-yellow-600 text-white hover:bg-yellow-500"
+            >
+              Configure SSH
+            </button>
+          {/if}
           <button
             onclick={() => handleTrigger(source.id)}
             disabled={triggering[source.id] || status?.status === 'running'}
@@ -171,4 +210,32 @@
       </li>
     {/each}
   </ul>
+
+  {#if sshTarget}
+    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" data-testid="ssh-modal">
+      <div class="bg-slate-800 border border-slate-600 rounded p-6 w-96 flex flex-col gap-3">
+        <h2 class="text-white font-semibold">SSH Credentials — {sshTarget.path}</h2>
+        <input type="text" bind:value={sshHost} placeholder="Host (e.g. 192.168.1.10)" data-testid="ssh-host"
+          class="bg-slate-700 border border-slate-500 rounded px-3 py-1.5 text-sm text-white placeholder-slate-400" />
+        <input type="number" bind:value={sshPort} placeholder="Port" data-testid="ssh-port"
+          class="bg-slate-700 border border-slate-500 rounded px-3 py-1.5 text-sm text-white" />
+        <input type="text" bind:value={sshUser} placeholder="Username" data-testid="ssh-user"
+          class="bg-slate-700 border border-slate-500 rounded px-3 py-1.5 text-sm text-white placeholder-slate-400" />
+        <input type="text" bind:value={sshKeyPath} placeholder="Key path (optional)" data-testid="ssh-key-path"
+          class="bg-slate-700 border border-slate-500 rounded px-3 py-1.5 text-sm text-white placeholder-slate-400" />
+        <input type="password" bind:value={sshPassword} placeholder="Password (optional)" data-testid="ssh-password"
+          class="bg-slate-700 border border-slate-500 rounded px-3 py-1.5 text-sm text-white placeholder-slate-400" />
+        {#if sshError}
+          <p class="text-red-400 text-xs" data-testid="ssh-error">{sshError}</p>
+        {/if}
+        <div class="flex gap-2 justify-end">
+          <button onclick={() => { sshTarget = null; }} class="text-sm px-3 py-1.5 rounded bg-slate-600 text-white hover:bg-slate-500">Cancel</button>
+          <button onclick={handleSSHSave} disabled={sshSaving || !sshHost || !sshUser} data-testid="ssh-save"
+            class="text-sm px-3 py-1.5 rounded bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50">
+            {sshSaving ? 'Saving...' : 'Save'}
+          </button>
+        </div>
+      </div>
+    </div>
+  {/if}
 </main>
