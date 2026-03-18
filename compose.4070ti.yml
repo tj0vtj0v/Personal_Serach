@@ -6,6 +6,8 @@
 # Activate: Set COMPOSE_FILE=compose.yml:compose.4070ti.yml in .env
 services:
   backend:
+    environment:
+      - RECOGNITION_BATCH_SIZE=100
     deploy:
       resources:
         limits:

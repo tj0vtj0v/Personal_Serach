@@ -7,6 +7,10 @@ ENV UV_LINK_MODE=copy \
 COPY pyproject.toml uv.lock ./
 COPY backend/pyproject.toml ./backend/
 RUN uv sync --package personalsearch-backend --no-dev --locked --no-editable --no-install-project
+ARG TARGETPLATFORM
+RUN if [ "$TARGETPLATFORM" = "linux/arm64" ]; then \
+      /app/.venv/bin/pip install onnxruntime; \
+    fi
 COPY backend/app/ ./backend/app/
 RUN uv sync --package personalsearch-backend --no-dev --locked --no-editable
 
