@@ -325,3 +325,103 @@ def test_assign_source_to_group(admin_client):
     data = resp.json()
     assert data["source_id"] == source_id
     assert data["group_id"] == group_id
+
+
+@pytest.mark.skip(reason="Wave 0 stub — implementation pending")
+def test_list_grants(admin_client):
+    """GET /api/admin/sources/{id}/grants returns list of grants for a source (USER-02)."""
+    client, TestSession = admin_client
+
+    # Create a source
+    resp = client.post(
+        "/api/admin/sources",
+        json={"path": "/mnt/grant-list-data", "source_type": "local"},
+    )
+    assert resp.status_code == 201
+    source_id = resp.json()["id"]
+
+    # Create a user
+    resp = client.post(
+        "/api/admin/users",
+        json={"username": "grantlistuser", "password": "pass", "is_admin": False},
+    )
+    assert resp.status_code == 201
+    user_id = resp.json()["id"]
+
+    # Create a grant
+    resp = client.post(
+        f"/api/admin/sources/{source_id}/grants",
+        json={"user_id": user_id},
+    )
+    assert resp.status_code == 201
+
+    # List grants
+    resp = client.get(f"/api/admin/sources/{source_id}/grants")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert isinstance(data, list)
+    assert len(data) == 1
+    assert data[0]["user_id"] == user_id
+    assert data[0]["source_id"] == source_id
+
+
+@pytest.mark.skip(reason="Wave 0 stub — implementation pending")
+def test_delete_grant(admin_client):
+    """DELETE /api/admin/sources/{id}/grants/{grant_id} removes the grant and returns 204 (USER-02)."""
+    client, TestSession = admin_client
+
+    # Create a source
+    resp = client.post(
+        "/api/admin/sources",
+        json={"path": "/mnt/delete-grant-data", "source_type": "local"},
+    )
+    assert resp.status_code == 201
+    source_id = resp.json()["id"]
+
+    # Create a user
+    resp = client.post(
+        "/api/admin/users",
+        json={"username": "deletegrantuser", "password": "pass", "is_admin": False},
+    )
+    assert resp.status_code == 201
+    user_id = resp.json()["id"]
+
+    # Create a grant
+    resp = client.post(
+        f"/api/admin/sources/{source_id}/grants",
+        json={"user_id": user_id},
+    )
+    assert resp.status_code == 201
+    grant_id = resp.json()["id"]
+
+    # Delete the grant
+    resp = client.delete(f"/api/admin/sources/{source_id}/grants/{grant_id}")
+    assert resp.status_code == 204
+
+    # Verify grant is gone
+    resp = client.get(f"/api/admin/sources/{source_id}/grants")
+    assert resp.status_code == 200
+    assert resp.json() == []
+
+
+@pytest.mark.skip(reason="Wave 0 stub — implementation pending")
+def test_patch_source_is_public(admin_client):
+    """PATCH /api/admin/sources/{id} with JSON body toggles is_public (USER-02)."""
+    client, _ = admin_client
+
+    # Create a source with is_public=False
+    resp = client.post(
+        "/api/admin/sources",
+        json={"path": "/mnt/patch-public-data", "source_type": "local", "is_public": False},
+    )
+    assert resp.status_code == 201
+    source_id = resp.json()["id"]
+    assert resp.json()["is_public"] is False
+
+    # Patch to make it public using JSON body
+    resp = client.patch(
+        f"/api/admin/sources/{source_id}",
+        json={"is_public": True},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["is_public"] is True
