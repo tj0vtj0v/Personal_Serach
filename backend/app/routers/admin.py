@@ -1,4 +1,5 @@
 """Admin CRUD router for user management, group management, and source path registration."""
+import json
 from datetime import datetime
 from typing import Annotated
 
@@ -11,6 +12,7 @@ from app.auth.dependencies import require_admin
 from app.auth.password import get_password_hash
 from app.db.base import get_session
 from app.db.models import Group, Source, SourceGrant, User, UserGroup
+from app.indexer.ssh_creds import _CREDS_FILE
 
 
 # ---------------------------------------------------------------------------
@@ -82,6 +84,14 @@ class GrantResponse(BaseModel):
     group_id: int | None
 
     model_config = {"from_attributes": True}
+
+
+class SSHCredentialsRequest(BaseModel):
+    host: str
+    port: int = 22
+    username: str
+    key_path: str | None = None
+    password: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -339,3 +349,33 @@ def create_grant(
     session.commit()
     session.refresh(grant)
     return grant
+
+
+# ---------------------------------------------------------------------------
+# SSH credential endpoints
+# ---------------------------------------------------------------------------
+
+
+@router.post("/sources/{source_id}/ssh-credentials", status_code=204)
+def store_ssh_credentials(
+    source_id: int,
+    body: SSHCredentialsRequest,
+    _admin: Annotated[User, Depends(require_admin)],
+    session: Annotated[Session, Depends(get_session)],
+) -> None:
+    source = session.get(Source, source_id)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Source not found")
+
+    _CREDS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    data: dict = {}
+    if _CREDS_FILE.exists():
+        data = json.loads(_CREDS_FILE.read_text())
+    data[str(source_id)] = {
+        "host": body.host,
+        "port": body.port,
+        "username": body.username,
+        "key_path": body.key_path,
+        "password": body.password,
+    }
+    _CREDS_FILE.write_text(json.dumps(data, indent=2))
