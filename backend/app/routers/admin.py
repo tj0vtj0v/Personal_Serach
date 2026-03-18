@@ -137,6 +137,13 @@ def create_user(
         created_at=datetime.utcnow(),
     )
     session.add(user)
+    session.flush()  # get user.id before commit
+
+    # Auto-add to the "all" group
+    all_group = session.execute(select(Group).where(Group.name == "all")).scalar_one_or_none()
+    if all_group is not None:
+        session.add(UserGroup(user_id=user.id, group_id=all_group.id))
+
     session.commit()
     session.refresh(user)
     return user

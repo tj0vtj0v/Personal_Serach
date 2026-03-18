@@ -18,6 +18,38 @@ logger = logging.getLogger(__name__)
 _scheduler = None
 
 
+def _seed_all_group():
+    """Create the 'all' group if it doesn't exist and add every existing user to it."""
+    from sqlalchemy import select as _select
+    from app.db.models import Group, User, UserGroup
+    session = SessionLocal()
+    try:
+        all_group = session.execute(_select(Group).where(Group.name == "all")).scalar_one_or_none()
+        if all_group is None:
+            from datetime import datetime
+            all_group = Group(name="all", created_at=datetime.utcnow())
+            session.add(all_group)
+            session.flush()
+            logger.info("Created 'all' group (id=%d)", all_group.id)
+
+        existing_member_ids = set(
+            session.execute(_select(UserGroup.user_id).where(UserGroup.group_id == all_group.id)).scalars().all()
+        )
+        all_users = session.execute(_select(User.id)).scalars().all()
+        new_members = [uid for uid in all_users if uid not in existing_member_ids]
+        for uid in new_members:
+            session.add(UserGroup(user_id=uid, group_id=all_group.id))
+        if new_members:
+            logger.info("Added %d existing user(s) to 'all' group", len(new_members))
+
+        session.commit()
+    except Exception as exc:
+        logger.error("Failed to seed 'all' group: %s", exc)
+        session.rollback()
+    finally:
+        session.close()
+
+
 def _scheduled_index_all():
     """Called by APScheduler thread — must create its own session."""
     from app.routers.indexer import _make_indexer_service
@@ -49,6 +81,7 @@ async def lifespan(app: FastAPI):
     # 2. DB setup and version check (EMBEDDING_MODEL now correctly set in env)
     Base.metadata.create_all(bind=engine)
     check_embedding_model_version()
+    _seed_all_group()
     # 3. Start index scheduler
     _scheduler = build_scheduler(_scheduled_index_all)
     _scheduler.start()
