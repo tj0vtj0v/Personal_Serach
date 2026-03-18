@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 17-multi-user-groups-admin-ui/17-02-PLAN.md
-last_updated: "2026-03-18T15:39:51.696Z"
+stopped_at: Completed 17-multi-user-groups-admin-ui/17-01-PLAN.md
+last_updated: "2026-03-18T15:40:53.987Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 7
   total_plans: 41
-  completed_plans: 39
+  completed_plans: 40
   percent: 0
 ---
 
@@ -82,6 +82,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 16-ssh-source-connector P02 | 8 | 2 tasks | 2 files |
 | Phase 16-ssh-source-connector P03 | 7 | 2 tasks | 4 files |
 | Phase 17-multi-user-groups-admin-ui P02 | 3 | 2 tasks | 7 files |
+| Phase 17-multi-user-groups-admin-ui P01 | 4 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -174,6 +175,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 16-ssh-source-connector]: SSH credential endpoint uses monkeypatch on _CREDS_FILE for test isolation — avoids touching real data/ directory
 - [Phase 16-ssh-source-connector]: SSH credential modal uses sshTarget=null as close mechanism — avoids separate boolean toggle
 - [Phase 17-multi-user-groups-admin-ui]: GET /auth/me uses get_current_user Depends — raises 401 for unauthenticated; hooks.server.ts catch block sets locals.user=null on fetch failure for safe degradation; +layout.server.ts destructures username and is_admin explicitly to prevent authenticated boolean leaking to client
+- [Phase 17-multi-user-groups-admin-ui]: PatchSourceRequest body model replaces is_public query param on patch_source — all PATCH endpoints in admin router now use Pydantic body
+- [Phase 17-multi-user-groups-admin-ui]: delete_grant checks grant.source_id == source_id to prevent cross-source grant deletion
 
 ### Pending Todos
 
@@ -187,6 +190,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-18T15:39:51.691Z
-Stopped at: Completed 17-multi-user-groups-admin-ui/17-02-PLAN.md
+Last session: 2026-03-18T15:40:53.984Z
+Stopped at: Completed 17-multi-user-groups-admin-ui/17-01-PLAN.md
 Resume file: None
