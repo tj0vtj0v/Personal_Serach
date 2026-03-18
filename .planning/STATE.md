@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 17-03-PLAN.md — Phase 17 fully complete
-last_updated: "2026-03-18T22:27:17.743Z"
+stopped_at: Completed 18-01-PLAN.md — Phase 18 plan 01 complete
+last_updated: "2026-03-18T22:50:37.070Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 8
-  total_plans: 41
-  completed_plans: 41
+  total_plans: 44
+  completed_plans: 42
   percent: 0
 ---
 
@@ -85,6 +85,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 17-multi-user-groups-admin-ui P01 | 4 | 2 tasks | 2 files |
 | Phase 17-multi-user-groups-admin-ui P03 | 8 | 2 tasks | 2 files |
 | Phase 17-multi-user-groups-admin-ui P03 | 20 | 3 tasks | 2 files |
+| Phase 18-integration-hardening P01 | 4 | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -185,6 +186,10 @@ Key architectural carry-forwards for v2.0:
 - [Phase 17-multi-user-groups-admin-ui]: Admin guard uses goto('/') inside onMount rather than +page.ts redirect — consistent with data.user from layout
 - [Phase 17-multi-user-groups-admin-ui]: Grants panel lazy-loaded on source expand — avoids N API calls for all sources on mount
 - [Phase 17-multi-user-groups-admin-ui]: Grant labels resolved from preloaded users/groups arrays — no extra fetch per grant
+- [Phase 18-integration-hardening]: upsert_video_keyframes return type changed to tuple[list[str], list[str]] — caller (service.py) owns keyframe temp file cleanup after face processing
+- [Phase 18-integration-hardening]: Dockerfile TARGETPLATFORM conditional uses /app/.venv/bin/pip after first uv sync — arm64 gets onnxruntime CPU; amd64 gets onnxruntime-gpu transitively
+- [Phase 18-integration-hardening]: INSIGHTFACE_MODEL=buffalo_sc in compose.jetson.yml — lightweight CPU model required for Jetson (no ARM64 GPU wheel for onnxruntime)
+- [Phase 18-integration-hardening]: Stage 5 keyframe cleanup loop placed outside face_pipeline guard — temp files always unlinked regardless of face_pipeline=None
 
 ### Pending Todos
 
@@ -198,6 +203,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-18T22:19:44.048Z
-Stopped at: Completed 17-03-PLAN.md — Phase 17 fully complete
+Last session: 2026-03-18T22:50:37.066Z
+Stopped at: Completed 18-01-PLAN.md — Phase 18 plan 01 complete
 Resume file: None
