@@ -198,7 +198,12 @@ Plans:
   1. A full index run on a real document collection (PDF, DOCX, images, video) followed by text, image, and face searches all return correct non-stub results on the Windows RTX 4070 Ti target
   2. The Jetson Xavier deployment starts, completes an index run, and returns search results without OOM-kill or missing wheel errors — CLIP and Surya ARM64 paths verified
   3. All 46 v2.0 requirements pass their acceptance criteria with no remaining stub data, mock responses, or hardcoded placeholders in any UI component or API endpoint
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 18-01-PLAN.md — Stub cleanup, compose/Dockerfile config fixes, EXTR-08 video-keyframe face detection
+- [ ] 18-02-PLAN.md — Write e2e-smoke.sh + Windows RTX 4070 Ti end-to-end smoke run (checkpoint)
+- [ ] 18-03-PLAN.md — Jetson ARM64 Dockerfile hardening + Jetson deployment smoke run (checkpoint)
 
 ## Progress
 
