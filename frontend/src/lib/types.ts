@@ -76,3 +76,25 @@ export interface FaceSearchResponse {
   score: number;
   thumbnail_url: string;
 }
+
+/** Admin: a user account from GET /api/admin/users */
+export interface UserResponse {
+  id: number;
+  username: string;
+  is_admin: boolean;
+  is_active: boolean;
+}
+
+/** Admin: a user group from GET /api/admin/groups */
+export interface GroupResponse {
+  id: number;
+  name: string;
+}
+
+/** Admin: a source access grant from GET /api/admin/sources/{id}/grants */
+export interface GrantResponse {
+  id: number;
+  source_id: number;
+  user_id: number | null;
+  group_id: number | null;
+}

@@ -1,4 +1,4 @@
-import type { SearchResult, FacetsResponse, SourceInfo, IndexStatus, ImageSearchResult, PersonResponse, FaceDetectionItem, FaceSearchResponse } from '$lib/types.js';
+import type { SearchResult, FacetsResponse, SourceInfo, IndexStatus, ImageSearchResult, PersonResponse, FaceDetectionItem, FaceSearchResponse, UserResponse, GroupResponse, GrantResponse } from '$lib/types.js';
 
 /** Submit a text search query. Returns ranked results. Falls back to web results if local score too low. */
 export async function searchQuery(q: string): Promise<SearchResult[]> {
@@ -162,4 +162,91 @@ export async function storeSSHCredentials(sourceId: number, creds: SSHCredential
     body: JSON.stringify(creds),
   });
   if (!res.ok) throw new Error(`Failed to store SSH credentials: ${res.status}`);
+}
+
+export async function listUsers(): Promise<UserResponse[]> {
+  const res = await fetch('/api/admin/users');
+  if (!res.ok) throw new Error(`List users failed: ${res.status}`);
+  return res.json();
+}
+
+export async function createUser(username: string, password: string, is_admin: boolean): Promise<UserResponse> {
+  const res = await fetch('/api/admin/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password, is_admin }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function patchUser(userId: number, patch: { is_active?: boolean; is_admin?: boolean }): Promise<UserResponse> {
+  const res = await fetch(`/api/admin/users/${userId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function listGroups(): Promise<GroupResponse[]> {
+  const res = await fetch('/api/admin/groups');
+  if (!res.ok) throw new Error(`List groups failed: ${res.status}`);
+  return res.json();
+}
+
+export async function createGroup(name: string): Promise<GroupResponse> {
+  const res = await fetch('/api/admin/groups', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function addGroupMember(groupId: number, userId: number): Promise<void> {
+  const res = await fetch(`/api/admin/groups/${groupId}/members`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+}
+
+export async function removeGroupMember(groupId: number, userId: number): Promise<void> {
+  const res = await fetch(`/api/admin/groups/${groupId}/members/${userId}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(await res.text());
+}
+
+export async function patchSource(sourceId: number, patch: { is_public?: boolean }): Promise<SourceInfo> {
+  const res = await fetch(`/api/admin/sources/${sourceId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function listGrants(sourceId: number): Promise<GrantResponse[]> {
+  const res = await fetch(`/api/admin/sources/${sourceId}/grants`);
+  if (!res.ok) throw new Error(`List grants failed: ${res.status}`);
+  return res.json();
+}
+
+export async function createGrant(sourceId: number, body: { user_id?: number; group_id?: number }): Promise<GrantResponse> {
+  const res = await fetch(`/api/admin/sources/${sourceId}/grants`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function deleteGrant(sourceId: number, grantId: number): Promise<void> {
+  const res = await fetch(`/api/admin/sources/${sourceId}/grants/${grantId}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(await res.text());
 }

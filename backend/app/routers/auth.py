@@ -7,6 +7,7 @@ from sqlalchemy import select
 from app.auth.jwt import create_access_token
 from app.auth.config import auth_settings
 from app.auth.password import verify_password
+from app.auth.dependencies import get_current_user
 from app.db.base import get_session
 from app.db.models import User
 
@@ -40,3 +41,10 @@ async def login(
 async def logout(response: Response) -> dict:
     response.delete_cookie(key="access_token", samesite="lax", httponly=True)
     return {"ok": True}
+
+
+@router.get("/me")
+def get_me(
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> dict:
+    return {"username": current_user.username, "is_admin": current_user.is_admin}
