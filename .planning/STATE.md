@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 16-ssh-source-connector/16-02-PLAN.md
-last_updated: "2026-03-17T23:15:54.228Z"
+stopped_at: Completed 16-ssh-source-connector/16-03-PLAN.md
+last_updated: "2026-03-18T06:20:58.633Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 38
-  completed_plans: 37
+  completed_plans: 38
   percent: 0
 ---
 
@@ -80,6 +80,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 15-face-pipeline P06 | 20 | 2 tasks | 4 files |
 | Phase 16-ssh-source-connector P01 | 4 | 2 tasks | 8 files |
 | Phase 16-ssh-source-connector P02 | 8 | 2 tasks | 2 files |
+| Phase 16-ssh-source-connector P03 | 7 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -169,6 +170,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 16-ssh-source-connector]: stored_path = canonical_path or str(file_path) — backward compatible default for all existing _process_file callers
 - [Phase 16-ssh-source-connector]: remote_mtime == 0.0 always triggers re-index — unknown mtime is safer to re-index than to skip
 - [Phase 16-ssh-source-connector]: cleanup() guarded by hasattr — duck-typing keeps LocalSourceConnector unchanged
+- [Phase 16-ssh-source-connector]: SSH credential endpoint uses monkeypatch on _CREDS_FILE for test isolation — avoids touching real data/ directory
+- [Phase 16-ssh-source-connector]: SSH credential modal uses sshTarget=null as close mechanism — avoids separate boolean toggle
 
 ### Pending Todos
 
@@ -182,6 +185,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-17T23:15:54.224Z
-Stopped at: Completed 16-ssh-source-connector/16-02-PLAN.md
+Last session: 2026-03-18T06:20:58.629Z
+Stopped at: Completed 16-ssh-source-connector/16-03-PLAN.md
 Resume file: None
