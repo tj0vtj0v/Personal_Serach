@@ -67,7 +67,7 @@ Requirements for v2.0 Full Search milestone. Continues from v1.0 validated requi
 - [x] **UI-04**: User can add, edit, and remove indexed source paths (local or SSH) from the directory manager page
 - [x] **UI-05**: User can trigger an index run and see live progress and status per source
 - [x] **UI-06**: User can review face clusters, assign names, and confirm/reject cluster members from the face tagging page
-- [ ] **UI-07**: Admin can manage users, groups, and source visibility from the admin page
+- [x] **UI-07**: Admin can manage users, groups, and source visibility from the admin page
 - [x] **UI-08**: User can click a result to open the file's folder in Windows Explorer (local file opener via custom protocol or subprocess)
 - [x] **UI-09**: Filter panel is wired to real source paths and file types from the index
 
@@ -160,7 +160,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-04 | Phase 13 | Complete |
 | UI-05 | Phase 13 | Complete |
 | UI-06 | Phase 15 | Complete |
-| UI-07 | Phase 17 | Pending |
+| UI-07 | Phase 17 | Complete |
 | UI-08 | Phase 13 | Complete |
 | UI-09 | Phase 13 | Complete |
 | USER-01 | Phase 10 | Complete |
