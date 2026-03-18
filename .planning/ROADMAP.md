@@ -183,7 +183,12 @@ Plans:
   1. An admin can mark a source as public (visible to all authenticated users) or restrict it to specific users or groups from the admin page — changes take effect on the next search
   2. Source visibility is enforced at query time via Qdrant payload filtering — a restricted source never appears in another user's results, including direct API calls
   3. The admin page provides full CRUD for users, groups, and source visibility assignments without requiring direct DB access
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 17-01-PLAN.md — Backend grant endpoints (GET/DELETE /admin/sources/{id}/grants) + fix patch_source body
+- [ ] 17-02-PLAN.md — GET /auth/me, admin TypeScript types + API helpers, is_admin layout wiring
+- [ ] 17-03-PLAN.md — /admin SvelteKit page (Users/Groups/Sources tabs) + component tests
 
 ### Phase 18: Integration & Hardening
 **Goal**: The complete v2.0 pipeline is validated end-to-end on all target hardware — no regressions, no orphaned stubs, no silent failures; v2.0 is ready to ship
