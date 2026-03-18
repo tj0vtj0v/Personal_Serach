@@ -13,7 +13,23 @@ const authHandle: Handle = async ({ event, resolve }) => {
 		redirect(302, '/login');
 	}
 
-	event.locals.user = token ? { authenticated: true } : null;
+	if (token) {
+		try {
+			const meRes = await fetch(`${BACKEND_URL}/api/auth/me`, {
+				headers: { Cookie: `access_token=${token}` },
+			});
+			if (meRes.ok) {
+				const me = await meRes.json() as { username: string; is_admin: boolean };
+				event.locals.user = { authenticated: true, username: me.username, is_admin: me.is_admin };
+			} else {
+				event.locals.user = null;
+			}
+		} catch {
+			event.locals.user = null;
+		}
+	} else {
+		event.locals.user = null;
+	}
 	return resolve(event);
 };
 
