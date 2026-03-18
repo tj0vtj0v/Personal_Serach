@@ -118,24 +118,28 @@ class CLIPPipeline:
         source_id: int,
         file_path: str,
         mime_type: str,
-    ) -> list[str]:
-        """Extract keyframes from a video and upsert each as a CLIP point. Returns list of point_ids."""
+    ) -> tuple[list[str], list[str]]:
+        """Extract keyframes from a video and upsert each as a CLIP point.
+
+        Returns tuple of (point_ids, keyframe_temp_paths). Caller is responsible for
+        unlinking keyframe_temp_paths after use (e.g. after face detection).
+        """
         frames = self._video_extractor.extract_keyframes(file_path)
         if not frames:
             logger.info("No keyframes extracted from %s (too long or unreadable)", file_path)
-            return []
+            return ([], [])
 
-        point_ids = []
+        point_ids: list[str] = []
+        keyframe_paths: list[str] = []
         for frame_index, (pil_image, ts) in enumerate(frames):
             point_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{file_id}:vid:{frame_index}"))
             # Save PIL frame to temp file — fastembed requires file path input
             with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tmp:
                 pil_image.save(tmp.name, format="JPEG")
                 tmp_path = tmp.name
-            try:
-                vec = self._embed_path(tmp_path)
-            finally:
-                os.unlink(tmp_path)
+            vec = self._embed_path(tmp_path)
+            # NOTE: tmp_path is NOT unlinked here — caller must unlink after face processing
+            keyframe_paths.append(tmp_path)
             self._upsert_point(point_id, vec, {
                 "file_id": file_id,
                 "source_id": source_id,
@@ -145,4 +149,4 @@ class CLIPPipeline:
                 "frame_time_sec": ts,
             })
             point_ids.append(point_id)
-        return point_ids
+        return (point_ids, keyframe_paths)

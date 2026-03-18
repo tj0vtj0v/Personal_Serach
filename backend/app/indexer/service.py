@@ -1,4 +1,5 @@
 import logging
+import os
 from datetime import datetime
 from pathlib import Path
 from sqlalchemy.orm import Session
@@ -156,6 +157,7 @@ class IndexerService:
             self._session.flush()  # Assign file_record.id
 
         # Stage 4: CLIP image/video embedding (EXTR-06, EXTR-07)
+        _kf_paths: list[str] = []
         if self._clip is not None:
             if result.mime_type and result.mime_type.startswith("image/"):
                 self._clip.upsert_image(
@@ -165,7 +167,7 @@ class IndexerService:
                     mime_type=result.mime_type,
                 )
             elif result.mime_type and result.mime_type.startswith("video/"):
-                self._clip.upsert_video_keyframes(
+                _kf_point_ids, _kf_paths = self._clip.upsert_video_keyframes(
                     file_id=file_record.id,
                     source_id=source_id,
                     file_path=stored_path,
@@ -181,10 +183,7 @@ class IndexerService:
                     img_item=img_item,
                 )
 
-        # Stage 5: Face detection + ArcFace embedding (EXTR-08 — images only)
-        # TODO(EXTR-08): Video keyframe face detection is deferred. VideoKeyframeExtractor
-        # deletes temp files after CLIP upsert, so there are no saved paths to pass here.
-        # Future: expose keyframe file paths from VideoKeyframeExtractor and process them.
+        # Stage 5: Face detection + ArcFace embedding (EXTR-08 — images + video keyframes)
         if self._face is not None:
             if result.mime_type and result.mime_type.startswith("image/"):
                 self._face.process_image(
@@ -192,6 +191,19 @@ class IndexerService:
                     source_id=source_id,
                     file_path=stored_path,
                 )
+            # Video keyframe face detection — process each saved keyframe temp path
+            for kf_path in _kf_paths:
+                self._face.process_image(
+                    file_id=file_record.id,
+                    source_id=source_id,
+                    file_path=kf_path,
+                )
+        # Always clean up keyframe temp files regardless of face pipeline availability
+        for kf_path in _kf_paths:
+            try:
+                os.unlink(kf_path)
+            except OSError:
+                pass
 
         # Delete stale chunks before re-indexing (avoids orphaned Chunk rows)
         self._session.query(Chunk).filter_by(file_id=file_record.id).delete()

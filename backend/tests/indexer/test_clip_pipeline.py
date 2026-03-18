@@ -83,7 +83,7 @@ def test_upsert_extracted_image(mock_qdrant, tmp_path):
 
 
 def test_upsert_video_keyframes(mock_qdrant):
-    """upsert_video_keyframes() upserts one point per keyframe and returns 3 point IDs."""
+    """upsert_video_keyframes() upserts one point per keyframe and returns (point_ids, kf_paths) tuple."""
     mock_cls, mock_model = _make_fake_embed()
 
     # Build 3 fake PIL images
@@ -99,7 +99,7 @@ def test_upsert_video_keyframes(mock_qdrant):
         pipeline = CLIPPipeline(mock_qdrant)
         mock_model.embed.side_effect = lambda paths: iter([np.array([0.1] * 512)])
 
-        point_ids = pipeline.upsert_video_keyframes(
+        point_ids, kf_paths = pipeline.upsert_video_keyframes(
             file_id=5,
             source_id=2,
             file_path="/fake/clip.mp4",
@@ -114,3 +114,33 @@ def test_upsert_video_keyframes(mock_qdrant):
     for i, pid in enumerate(point_ids):
         expected = str(uuid.uuid5(uuid.NAMESPACE_URL, f"5:vid:{i}"))
         assert pid == expected, f"Frame {i}: expected {expected}, got {pid}"
+
+    # Assert 3 keyframe paths returned (caller must unlink them)
+    assert len(kf_paths) == 3
+    for kf_path in kf_paths:
+        assert isinstance(kf_path, str), "Each keyframe path must be a string"
+        assert kf_path.endswith(".jpg"), "Keyframe temp files must end in .jpg"
+
+
+def test_upsert_video_keyframes_empty(mock_qdrant):
+    """upsert_video_keyframes() returns ([], []) when no keyframes extracted."""
+    mock_cls, _ = _make_fake_embed()
+
+    with patch("app.indexer.clip_pipeline.ImageEmbedding", mock_cls), \
+         patch("app.indexer.clip_pipeline.VideoKeyframeExtractor") as mock_extractor_cls:
+
+        mock_extractor_instance = MagicMock()
+        mock_extractor_instance.extract_keyframes.return_value = []
+        mock_extractor_cls.return_value = mock_extractor_instance
+
+        pipeline = CLIPPipeline(mock_qdrant)
+        point_ids, kf_paths = pipeline.upsert_video_keyframes(
+            file_id=7,
+            source_id=1,
+            file_path="/fake/empty.mp4",
+            mime_type="video/mp4",
+        )
+
+    assert point_ids == []
+    assert kf_paths == []
+    mock_qdrant.upsert.assert_not_called()

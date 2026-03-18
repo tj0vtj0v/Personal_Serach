@@ -251,6 +251,8 @@ def test_video_file_triggers_clip_keyframes(db_session, sample_source, tmp_path)
     mock_extractor = make_mock_extractor(chunks=[], mime_type="video/mp4")
     mock_embed = MockEmbedPipeline()
     mock_clip = MagicMock()
+    # upsert_video_keyframes now returns (point_ids, kf_paths) tuple
+    mock_clip.upsert_video_keyframes.return_value = ([], [])
 
     svc = IndexerService(
         session=db_session,
@@ -268,6 +270,83 @@ def test_video_file_triggers_clip_keyframes(db_session, sample_source, tmp_path)
     assert call_kwargs.kwargs["mime_type"] == "video/mp4"
 
     mock_clip.upsert_image.assert_not_called()
+
+
+def test_video_keyframe_face_detection(db_session, sample_source, tmp_path):
+    """EXTR-08: service Stage 5 calls face_pipeline.process_image() for each keyframe path."""
+    from app.indexer.service import IndexerService
+
+    vid_path = tmp_path / "faces.mp4"
+    vid_path.write_bytes(b"\x00\x00\x00\x18ftyp" + b"\x00" * 100)
+
+    sample_source.path = str(tmp_path)
+    db_session.flush()
+
+    mock_extractor = make_mock_extractor(chunks=[], mime_type="video/mp4")
+    mock_embed = MockEmbedPipeline()
+    mock_clip = MagicMock()
+    mock_face = MagicMock()
+
+    # Create actual temp files to simulate keyframe paths that service will unlink
+    kf1 = tmp_path / "kf1.jpg"
+    kf2 = tmp_path / "kf2.jpg"
+    kf1.write_bytes(b"\xff\xd8\xff")
+    kf2.write_bytes(b"\xff\xd8\xff")
+    fake_kf_paths = [str(kf1), str(kf2)]
+
+    mock_clip.upsert_video_keyframes.return_value = (["pid1", "pid2"], fake_kf_paths)
+
+    svc = IndexerService(
+        session=db_session,
+        extractor=mock_extractor,
+        embed_pipeline=mock_embed,
+        embedding_model_version="test-model",
+        clip_pipeline=mock_clip,
+        face_pipeline=mock_face,
+    )
+    svc._process_file(vid_path, sample_source.id)
+
+    # face_pipeline.process_image must be called once per keyframe path
+    assert mock_face.process_image.call_count == 2
+    called_paths = [c.kwargs["file_path"] for c in mock_face.process_image.call_args_list]
+    assert str(kf1) in called_paths
+    assert str(kf2) in called_paths
+
+    # Temp files must be unlinked after processing
+    assert not kf1.exists(), "kf1.jpg must be unlinked after face processing"
+    assert not kf2.exists(), "kf2.jpg must be unlinked after face processing"
+
+
+def test_video_keyframe_cleanup_without_face_pipeline(db_session, sample_source, tmp_path):
+    """EXTR-08: keyframe temp files are unlinked even when face_pipeline=None."""
+    from app.indexer.service import IndexerService
+
+    vid_path = tmp_path / "no_face.mp4"
+    vid_path.write_bytes(b"\x00\x00\x00\x18ftyp" + b"\x00" * 100)
+
+    sample_source.path = str(tmp_path)
+    db_session.flush()
+
+    mock_extractor = make_mock_extractor(chunks=[], mime_type="video/mp4")
+    mock_embed = MockEmbedPipeline()
+    mock_clip = MagicMock()
+
+    kf1 = tmp_path / "kf_nf1.jpg"
+    kf1.write_bytes(b"\xff\xd8\xff")
+    mock_clip.upsert_video_keyframes.return_value = (["pid1"], [str(kf1)])
+
+    svc = IndexerService(
+        session=db_session,
+        extractor=mock_extractor,
+        embed_pipeline=mock_embed,
+        embedding_model_version="test-model",
+        clip_pipeline=mock_clip,
+        # No face_pipeline
+    )
+    svc._process_file(vid_path, sample_source.id)
+
+    # Temp file must be cleaned up even without face pipeline
+    assert not kf1.exists(), "kf_nf1.jpg must be unlinked even with face_pipeline=None"
 
 
 def test_extracted_images_trigger_clip_upsert(db_session, sample_source, tmp_path):
