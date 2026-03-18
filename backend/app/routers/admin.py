@@ -86,6 +86,10 @@ class GrantResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class PatchSourceRequest(BaseModel):
+    is_public: bool | None = None
+
+
 class SSHCredentialsRequest(BaseModel):
     host: str
     port: int = 22
@@ -281,7 +285,7 @@ def create_source(
 @router.patch("/sources/{source_id}", response_model=SourceResponse)
 def patch_source(
     source_id: int,
-    is_public: bool,
+    body: PatchSourceRequest,
     _admin: Annotated[User, Depends(require_admin)],
     session: Annotated[Session, Depends(get_session)],
 ) -> Source:
@@ -289,7 +293,8 @@ def patch_source(
     if source is None:
         raise HTTPException(status_code=404, detail="Source not found")
 
-    source.is_public = is_public
+    if body.is_public is not None:
+        source.is_public = body.is_public
     session.commit()
     session.refresh(source)
     return source
@@ -349,6 +354,36 @@ def create_grant(
     session.commit()
     session.refresh(grant)
     return grant
+
+
+@router.get("/sources/{source_id}/grants", response_model=list[GrantResponse])
+def list_grants(
+    source_id: int,
+    _admin: Annotated[User, Depends(require_admin)],
+    session: Annotated[Session, Depends(get_session)],
+) -> list[SourceGrant]:
+    source = session.get(Source, source_id)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Source not found")
+    return list(
+        session.execute(select(SourceGrant).where(SourceGrant.source_id == source_id))
+        .scalars()
+        .all()
+    )
+
+
+@router.delete("/sources/{source_id}/grants/{grant_id}", status_code=204)
+def delete_grant(
+    source_id: int,
+    grant_id: int,
+    _admin: Annotated[User, Depends(require_admin)],
+    session: Annotated[Session, Depends(get_session)],
+) -> None:
+    grant = session.get(SourceGrant, grant_id)
+    if grant is None or grant.source_id != source_id:
+        raise HTTPException(status_code=404, detail="Grant not found")
+    session.delete(grant)
+    session.commit()
 
 
 # ---------------------------------------------------------------------------

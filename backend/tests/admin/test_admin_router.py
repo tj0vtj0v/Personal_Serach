@@ -327,7 +327,6 @@ def test_assign_source_to_group(admin_client):
     assert data["group_id"] == group_id
 
 
-@pytest.mark.skip(reason="Wave 0 stub — implementation pending")
 def test_list_grants(admin_client):
     """GET /api/admin/sources/{id}/grants returns list of grants for a source (USER-02)."""
     client, TestSession = admin_client
@@ -365,7 +364,6 @@ def test_list_grants(admin_client):
     assert data[0]["source_id"] == source_id
 
 
-@pytest.mark.skip(reason="Wave 0 stub — implementation pending")
 def test_delete_grant(admin_client):
     """DELETE /api/admin/sources/{id}/grants/{grant_id} removes the grant and returns 204 (USER-02)."""
     client, TestSession = admin_client
@@ -404,7 +402,6 @@ def test_delete_grant(admin_client):
     assert resp.json() == []
 
 
-@pytest.mark.skip(reason="Wave 0 stub — implementation pending")
 def test_patch_source_is_public(admin_client):
     """PATCH /api/admin/sources/{id} with JSON body toggles is_public (USER-02)."""
     client, _ = admin_client
