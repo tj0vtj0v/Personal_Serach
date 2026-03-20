@@ -437,7 +437,7 @@ echo ""
 # ---------------------------------------------------------------------------
 echo "--- Frontend reachability (UI-01..UI-09) ---"
 
-FRONTEND_HTTP=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:3000/" 2>/dev/null || echo "000")
+FRONTEND_HTTP=$(curl -s -o /dev/null -w "%{http_code}" -L "http://localhost:3000/" 2>/dev/null || echo "000")
 [ "$FRONTEND_HTTP" = "200" ] && pass "UI-01..UI-09: Frontend serves HTTP 200 (SvelteKit app reachable at :3000)" \
   || fail "UI-01..UI-09: Frontend returned HTTP $FRONTEND_HTTP (expected 200)"
 
