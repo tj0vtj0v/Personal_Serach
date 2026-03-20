@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 18-01-PLAN.md — Phase 18 plan 01 complete
-last_updated: "2026-03-18T22:50:37.070Z"
+stopped_at: Completed 18-02-PLAN.md — Phase 18 plan 02 complete (e2e smoke script + RTX 4070 Ti verification)
+last_updated: "2026-03-20T22:21:45.354Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 44
-  completed_plans: 42
+  completed_plans: 43
   percent: 0
 ---
 
@@ -86,6 +86,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 17-multi-user-groups-admin-ui P03 | 8 | 2 tasks | 2 files |
 | Phase 17-multi-user-groups-admin-ui P03 | 20 | 3 tasks | 2 files |
 | Phase 18-integration-hardening P01 | 4 | 2 tasks | 8 files |
+| Phase 18-integration-hardening P02 | 2d | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -190,6 +191,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 18-integration-hardening]: Dockerfile TARGETPLATFORM conditional uses /app/.venv/bin/pip after first uv sync — arm64 gets onnxruntime CPU; amd64 gets onnxruntime-gpu transitively
 - [Phase 18-integration-hardening]: INSIGHTFACE_MODEL=buffalo_sc in compose.jetson.yml — lightweight CPU model required for Jetson (no ARM64 GPU wheel for onnxruntime)
 - [Phase 18-integration-hardening]: Stage 5 keyframe cleanup loop placed outside face_pipeline guard — temp files always unlinked regardless of face_pipeline=None
+- [Phase 18-integration-hardening]: SRCS-02 and QURY-02 marked manual-only in smoke script — cannot be automated without live SSH target or controlled relevance score observation
+- [Phase 18-integration-hardening]: e2e-smoke.sh frontend health check uses -L follow-redirects — SvelteKit redirects unauthenticated / to /login
 
 ### Pending Todos
 
@@ -203,6 +206,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-18T22:50:37.066Z
-Stopped at: Completed 18-01-PLAN.md — Phase 18 plan 01 complete
+Last session: 2026-03-20T22:21:45.349Z
+Stopped at: Completed 18-02-PLAN.md — Phase 18 plan 02 complete (e2e smoke script + RTX 4070 Ti verification)
 Resume file: None

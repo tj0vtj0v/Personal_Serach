@@ -229,4 +229,4 @@ Plans:
 | 15. Face Pipeline | 6/6 | Complete    | 2026-03-17 | - |
 | 16. SSH Source Connector | 3/3 | Complete    | 2026-03-18 | - |
 | 17. Multi-User Groups & Admin UI | 3/3 | Complete    | 2026-03-18 | - |
-| 18. Integration & Hardening | 1/3 | In Progress|  | - |
+| 18. Integration & Hardening | 2/3 | In Progress|  | - |
