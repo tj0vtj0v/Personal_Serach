@@ -38,7 +38,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 - [x] **Phase 15: Face Pipeline** - Face detection, clustering, name tagging, face-based search (completed 2026-03-16)
 - [x] **Phase 16: SSH Source Connector** - Pull remote files via SSH/SFTP into the local indexing pipeline (completed 2026-03-18)
 - [x] **Phase 17: Multi-User Groups & Admin UI** - Source visibility enforcement and admin management page (completed 2026-03-18)
-- [ ] **Phase 18: Integration & Hardening** - End-to-end validation across all targets, edge case polish
+- [x] **Phase 18: Integration & Hardening** - End-to-end validation across all targets, edge case polish (completed 2026-03-20)
 
 ## Phase Details
 
@@ -229,4 +229,4 @@ Plans:
 | 15. Face Pipeline | 6/6 | Complete    | 2026-03-17 | - |
 | 16. SSH Source Connector | 3/3 | Complete    | 2026-03-18 | - |
 | 17. Multi-User Groups & Admin UI | 3/3 | Complete    | 2026-03-18 | - |
-| 18. Integration & Hardening | 2/3 | In Progress|  | - |
+| 18. Integration & Hardening | 3/3 | Complete   | 2026-03-20 | - |

@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Search
 status: planning
-stopped_at: Completed 18-02-PLAN.md — Phase 18 plan 02 complete (e2e smoke script + RTX 4070 Ti verification)
-last_updated: "2026-03-20T22:21:45.354Z"
+stopped_at: Checkpoint reached 18-03 Task 2 — awaiting Jetson Xavier hardware validation
+last_updated: "2026-03-20T22:28:11.615Z"
 last_activity: 2026-03-11 — v2.0 roadmap created; 9 phases (10–18), 46 requirements mapped
 progress:
   total_phases: 9
-  completed_phases: 8
+  completed_phases: 9
   total_plans: 44
-  completed_plans: 43
+  completed_plans: 44
   percent: 0
 ---
 
@@ -87,6 +87,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 17-multi-user-groups-admin-ui P03 | 20 | 3 tasks | 2 files |
 | Phase 18-integration-hardening P01 | 4 | 2 tasks | 8 files |
 | Phase 18-integration-hardening P02 | 2d | 2 tasks | 1 files |
+| Phase 18-integration-hardening P03 | 290 | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -193,6 +194,8 @@ Key architectural carry-forwards for v2.0:
 - [Phase 18-integration-hardening]: Stage 5 keyframe cleanup loop placed outside face_pipeline guard — temp files always unlinked regardless of face_pipeline=None
 - [Phase 18-integration-hardening]: SRCS-02 and QURY-02 marked manual-only in smoke script — cannot be automated without live SSH target or controlled relevance score observation
 - [Phase 18-integration-hardening]: e2e-smoke.sh frontend health check uses -L follow-redirects — SvelteKit redirects unauthenticated / to /login
+- [Phase 18-integration-hardening]: Consolidated ARM64 wheel block: JetPack torch + CPU onnxruntime installed together into .venv after first uv sync — replaces two-step approach from Plan 18-01
+- [Phase 18-integration-hardening]: JETPACK_MAJOR_MINOR=60 default targets JetPack 6.0; boards on 5.x override via --build-arg JETPACK_MAJOR_MINOR=50
 
 ### Pending Todos
 
@@ -206,6 +209,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-20T22:21:45.349Z
-Stopped at: Completed 18-02-PLAN.md — Phase 18 plan 02 complete (e2e smoke script + RTX 4070 Ti verification)
+Last session: 2026-03-20T22:28:11.611Z
+Stopped at: Checkpoint reached 18-03 Task 2 — awaiting Jetson Xavier hardware validation
 Resume file: None
