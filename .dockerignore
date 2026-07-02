@@ -1,0 +1,7 @@
+.git
+.venv
+LibreChat
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache

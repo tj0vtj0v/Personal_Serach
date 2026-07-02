@@ -1,0 +1,14 @@
+version: 1.3.5
+cache: true
+
+endpoints:
+  custom:
+    - name: "Pareto4Proc2"
+      apiKey: "pareto-test"
+      baseURL: "http://pareto-api:8000/v1"
+      models:
+        default: ["pareto4proc2-model"]
+        fetch: false
+      titleConvo: true
+      titleModel: "pareto4proc2-model"
+      modelDisplayLabel: "Pareto4Proc2 RAG"

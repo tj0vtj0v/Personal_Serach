@@ -1,0 +1,156 @@
+services:
+  pareto-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        EMBEDDING_MODEL: ${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+        RERANKER_MODEL: ${RERANKER_MODEL:-jinaai/jina-reranker-v2-base-multilingual}
+        ENABLE_CUDA: ${ENABLE_CUDA:-false}
+    restart: unless-stopped
+    depends_on:
+      vectordb:
+        condition: service_started
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - DATABASE_URL=postgresql+psycopg://myuser:mypassword@vectordb:5432/mydatabase
+      - OLLAMA_HOST=${OLLAMA_HOST:-http://ollama:11434}
+      - PARETO_LLM_MODEL=${PARETO_LLM_MODEL:-gemma4:e2b}
+      - APP_CONFIG_PATH=/workspace/app_config.json
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+    volumes:
+      - ./pareto_docs:/app/pareto_docs
+      - .:/workspace:ro
+
+  pareto-indexer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        EMBEDDING_MODEL: ${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+        RERANKER_MODEL: ${RERANKER_MODEL:-jinaai/jina-reranker-v2-base-multilingual}
+        ENABLE_CUDA: ${ENABLE_CUDA:-false}
+    restart: unless-stopped
+    depends_on:
+      vectordb:
+        condition: service_started
+    environment:
+      - DATABASE_URL=postgresql+psycopg://myuser:mypassword@vectordb:5432/mydatabase
+      - APP_CONFIG_PATH=/workspace/app_config.json
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+      - INDEXING_INTERVAL_SECONDS=86400
+      - INDEXING_RETRY_SECONDS=300
+    volumes:
+      - ./pareto_docs:/app/pareto_docs
+      - .:/workspace:ro
+    command: ["python", "-m", "ingestion.scheduled_pipeline"]
+
+  librechat:
+    image: registry.librechat.ai/danny-avila/librechat-dev:latest
+    restart: always
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "${PORT:-3080}:${PORT:-3080}"
+    depends_on:
+      - mongodb
+      - rag_api
+      - pareto-api
+    environment:
+      - HOST=0.0.0.0
+      - MONGO_URI=mongodb://mongodb:27017/LibreChat
+      - MEILI_HOST=http://meilisearch:7700
+      - RAG_PORT=${RAG_PORT:-8000}
+      - RAG_API_URL=http://rag_api:${RAG_PORT:-8000}
+      - CONFIG_PATH=/app/librechat.yaml
+      - CONFIG_BYPASS_VALIDATION=true
+    env_file:
+      - ./LibreChat/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - type: bind
+        source: ./LibreChat/.env
+        target: /app/.env
+      - ./LibreChat/images:/app/client/public/images
+      - ./LibreChat/uploads:/app/uploads
+      - ./LibreChat/logs:/app/logs
+      - ./LibreChat/api/server/middleware/allowDummyLogin.js:/app/api/server/middleware/allowDummyLogin.js:ro
+      - ./LibreChat/api/server/middleware/requireLocalAuth.js:/app/api/server/middleware/requireLocalAuth.js:ro
+      - ./LibreChat/api/server/routes/auth.js:/app/api/server/routes/auth.js:ro
+      - type: bind
+        source: ./librechat.yaml
+        target: /app/librechat.yaml
+
+  mongodb:
+    image: mongo:8.0.20
+    restart: always
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./LibreChat/data-node:/data/db
+    command: mongod --noauth
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.35.1
+    restart: always
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      - MEILI_HOST=http://meilisearch:7700
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY:-DrhYf7zENyR6AlUCKmnz0eYASOQdl6zxH7s7MKFSfFCt}
+    volumes:
+      - ./LibreChat/meili_data_v1.35.1:/meili_data
+
+  vectordb:
+    image: pgvector/pgvector:0.8.0-pg15-trixie
+    restart: always
+    environment:
+      POSTGRES_DB: mydatabase
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+    volumes:
+      - pgdata2:/var/lib/postgresql/data
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    restart: "no"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - PARETO_LLM_MODEL=${PARETO_LLM_MODEL:-gemma4:e2b}
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama list | awk '{print $$1}' | grep -Fxq \"$${PARETO_LLM_MODEL}\" || ollama pull \"$${PARETO_LLM_MODEL}\""]
+
+  rag_api:
+    image: registry.librechat.ai/danny-avila/librechat-rag-api-dev-lite:latest
+    restart: always
+    depends_on:
+      - vectordb
+    environment:
+      - DB_HOST=vectordb
+      - RAG_PORT=${RAG_PORT:-8000}
+    env_file:
+      - ./LibreChat/.env
+
+volumes:
+  pgdata2:
+  ollama_data:

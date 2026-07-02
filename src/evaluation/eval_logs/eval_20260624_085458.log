@@ -1,0 +1,1203 @@
+=== Pareto KI Batch Evaluation ===
+Started: 2026-06-24T08:54:58.496249+00:00
+Total questions: 61
+Top-K: 5
+============================================================
+
+--- Question 1/61 ---
+Timestamp: 2026-06-24T09:03:17.499021+00:00
+Query: Wie muss ein Urlaubsantrag gestellt werden? Anleitung für die einzelnen Schritte!
+Duration: 499.00s
+Success: True
+=== Generation Evaluation ===
+Query: Wie muss ein Urlaubsantrag gestellt werden? Anleitung für die einzelnen Schritte!
+Answer: Der bereitgestellte Kontext enthält keine Anleitung oder Schritte darüber, wie ein Urlaubsantrag gestellt werden muss.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.20
+  faithfulness:       1.00
+  answer_relevance:   0.40
+  total_score:        0.53
+  feedback: The retrieved context is largely irrelevant to the user's query about how to submit a leave request; it describes internal data entry for payroll purposes. The AI correctly identified that the information was missing from the context (faithfulness), but since the prompt requested specific instructions and the answer is technically correct but unhelpful, the relevance score reflects this.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 2/61 ---
+Timestamp: 2026-06-24T09:07:04.300356+00:00
+Query: Welche Schritte muss ich ausführen, wenn ich Daten für einen Mandanten exportieren will für dessen neuen Steuerberater?
+Duration: 226.80s
+Success: True
+=== Generation Evaluation ===
+Query: Welche Schritte muss ich ausführen, wenn ich Daten für einen Mandanten exportieren will für dessen neuen Steuerberater?
+Answer: Um die Daten zu exportieren, muss der Export über Extra / Export / Buchungen aufgerufen werden. Grundsätzlich sollte die Ausgabe mit den Belegen erfolgen [ /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+Die Rechnungswesen-Daten werden mit SBA exportiert [ /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  1.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        1.00
+  feedback: Der Kontext enthält die exakten Schritte für den Export (Extra > Export > Buchungen) und erwähnt SBA als Exportmethode. Die KI-Antwort ist präzise, basiert vollständig auf dem Kontext und beantwortet die Benutzeranfrage direkt.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 3/61 ---
+Timestamp: 2026-06-24T09:12:28.235586+00:00
+Query: Wie funktioniert die Online-Frankierung für Briefe und Pakete auf der Post Website?
+Duration: 323.94s
+Success: True
+=== Generation Evaluation ===
+Query: Wie funktioniert die Online-Frankierung für Briefe und Pakete auf der Post Website?
+Answer: Diese werden Online frankiert (alles Weitere siehe unter Punkt Briefmarken/Paketgebühren). Postbucheintrag nicht vergessen [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.60
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.70
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 4/61 ---
+Timestamp: 2026-06-24T09:21:36.845137+00:00
+Query: Wie verhalte ich mich, wenn der Zoll im Haus aufschlägt?
+Duration: 548.61s
+Success: True
+=== Generation Evaluation ===
+Query: Wie verhalte ich mich, wenn der Zoll im Haus aufschlägt?
+Answer: Ich habe keine Informationen darüber, wie Sie sich verhalten sollen, wenn der Zoll im Haus aufschlägt, in dem bereitgestellten Kontext.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       0.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: Evaluation failed due to LLM parsing error: Extra data: line 1 column 378 (char 377)
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 5/61 ---
+Timestamp: 2026-06-24T09:28:29.320091+00:00
+Query: Auf welchen Auftrag werden die Zeiten für die VZ-Hochrechnung geschrieben?
+Duration: 412.47s
+Success: True
+=== Generation Evaluation ===
+Query: Auf welchen Auftrag werden die Zeiten für die VZ-Hochrechnung geschrieben?
+Answer: Die bereitgestellte Information enthält keine Angaben darüber, auf welchen Auftrag die Zeiten für die VZ-Hochrechnung geschrieben werden.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 6/61 ---
+Timestamp: 2026-06-24T09:34:29.407023+00:00
+Query: Muss für den Rosenmontag und Faschingsdienstag ein Urlaubsantrag gestellt werden? Wenn ja, wie?
+Duration: 360.09s
+Success: True
+=== Generation Evaluation ===
+Query: Muss für den Rosenmontag und Faschingsdienstag ein Urlaubsantrag gestellt werden? Wenn ja, wie?
+Answer: Die Kanzlei ist an Rosenmontag/Faschingsdienstag aufgrund von Betriebsurlaub geschlossen [ /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf]. Ein Beispiel für den Urlaubsantrag wird im Zusammenhang mit demjenigen Tag gegeben, der geschenkt wird: "Beispiel für den Urlaubsantrag, wenn „nur“ der geschenkte Dienstag genommen wird" [ /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  1.00
+  faithfulness:       1.00
+  answer_relevance:   0.70
+  total_score:        0.90
+  feedback: The retrieved context contains all necessary information regarding the holiday closure and the 'KATHRIN-TAG' (gifted day), but the AI's answer is somewhat evasive. While it mentions that a sample for an application exists in the context, it fails to give direct instructions on *how* to submit the application or provides insufficient detail on whether a formal request is strictly necessary beyond the fact that the office is closed.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 7/61 ---
+Timestamp: 2026-06-24T09:44:25.382286+00:00
+Query: Wie erstelle ich eine Meldung für meine Krankmeldung?
+Duration: 595.98s
+Success: True
+=== Generation Evaluation ===
+Query: Wie erstelle ich eine Meldung für meine Krankmeldung?
+Answer: Die bereitgestellte Information enthält keine Angaben darüber, wie Sie eine Meldung für Ihre Krankmeldung erstellen können.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       0.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: Evaluation failed due to LLM parsing error: Expecting value: line 1 column 1 (char 0)
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 8/61 ---
+Timestamp: 2026-06-24T09:52:02.800343+00:00
+Query: Wie lege ich einen Mitarbeiter an, der im Vormonat eingetreten ist? Was muss ich beachten?
+Duration: 457.42s
+Success: True
+=== Generation Evaluation ===
+Query: Wie lege ich einen Mitarbeiter an, der im Vormonat eingetreten ist? Was muss ich beachten?
+Answer: Das bereitgestellte Kontextmaterial enthält keine Informationen darüber, wie Sie einen Mitarbeiter einstellen, der im Vormonat eingetreten ist, oder welche Besonderheiten dabei zu beachten sind.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.00
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 9/61 ---
+Timestamp: 2026-06-24T09:56:44.766004+00:00
+Query: Wie bekomme ich die Kontoauszüge über Addison Banking eingespielt?
+Duration: 281.97s
+Success: True
+=== Generation Evaluation ===
+Query: Wie bekomme ich die Kontoauszüge über Addison Banking eingespielt?
+Answer: Der Kontext enthält keine Informationen darüber, wie Sie die Kontoauszüge über Addison Banking einspielen können. Es wird lediglich erwähnt, dass für wiederkehrende Buchungen Buchungsregeln hinterlegt werden können [docs/Fibu-Handbuch Stand 21.10.2025 Word Neu.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.20
+  faithfulness:       1.00
+  answer_relevance:   0.40
+  total_score:        0.53
+  feedback: The retrieved context is almost entirely irrelevant to the specific question about importing bank statements (Kontoauszüge). It mentions 'wiederkehrende Buchungen' and 'Afa einspielen', but doesn't explain the process for statement imports. The AI correctly identifies that the information is missing from the context, though it cannot provide a direct answer to the user.
+
+Sources:
+  - /app/pareto_docs/Fibu-Handbuch Stand 21.10.2025 Word Neu.pdf
+
+--- Question 10/61 ---
+Timestamp: 2026-06-24T10:05:05.812101+00:00
+Query: Wie stelle ich in Outlook einen Termin für das Besprechungszimmer ein?
+Duration: 501.05s
+Success: True
+=== Generation Evaluation ===
+Query: Wie stelle ich in Outlook einen Termin für das Besprechungszimmer ein?
+Answer: Die bereitgestellten Informationen enthalten keine Anleitung, wie Sie in Outlook einen Termin für das Besprechungszimmer einstellen können.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.30
+  faithfulness:       1.00
+  answer_relevance:   0.20
+  total_score:        0.50
+  feedback: The retrieved context only lists locations and a rule about tidying up after meetings, but does not provide any instructions on how to book rooms in Outlook. The AI correctly identifies this lack of information, but the answer is technically unhelpful for the user because it doesn't solve the query.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 11/61 ---
+Timestamp: 2026-06-24T10:08:38.737679+00:00
+Query: Wie erfasse ich meine Zeiten? Auf welchen Auftrag/Tätigkeit erfasse ich sie?
+Duration: 212.93s
+Success: True
+=== Generation Evaluation ===
+Query: Wie erfasse ich meine Zeiten? Auf welchen Auftrag/Tätigkeit erfasse ich sie?
+Answer: Um Zeiten zu erfassen, müssen die Zeiten auf den gleichen Auftrag/Tätigkeit/Zeitraum wie alle anderen am Sonderauftrag/Projekt beteiligten Personen erfasst werden [1, 2, 3].
+
+Für die Klärung Rückfragen des Finanzamtes zur Bilanz/StE soll die Tätigkeit „Besprechung mit Behörden“ (Tätigkeit 310101) verwendet werden [1, 2].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.95
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.98
+  feedback: The retrieved context contains specific information about where to log times (Order 21, Activity 210115, or 310101 for tax office queries). The AI answer correctly extracts this and answers the user's question directly.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 12/61 ---
+Timestamp: 2026-06-24T10:13:05.195958+00:00
+Query: Was muss man beim Mandantenempfang beachten?
+Duration: 266.46s
+Success: True
+=== Generation Evaluation ===
+Query: Was muss man beim Mandantenempfang beachten?
+Answer: Der Mandantenempfang findet grundsätzlich im 2. OG bei der Verwaltung statt. [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf]
+
+LLM-as-a-Judge Scores:
+  context_relevance:  1.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        1.00
+  feedback: The retrieved context contains the specific location of the client reception area (Mandantenempfang), which directly answers the user's question about what to consider when dealing with it. The AI response is faithful to the context and directly addresses the query.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 13/61 ---
+Timestamp: 2026-06-24T10:18:01.688594+00:00
+Query: Gibt es eine Arbeitsanweisung zum Mandantenempfang?
+Duration: 296.49s
+Success: True
+=== Generation Evaluation ===
+Query: Gibt es eine Arbeitsanweisung zum Mandantenempfang?
+Answer: Das vorliegende Kontextmaterial enthält keine Informationen über eine spezifische Arbeitsanweisung zum Mandantenempfang.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.70
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.73
+  feedback: Der Kontext enthält Informationen zum Ort des Mandantenempfangs und erwähnt Arbeitsanweisungen für andere Themen (Geburtstagsliste). Die KI antwortet korrekt, dass keine spezifische Anweisung zum Empfang vorliegt, aber die Antwort ist wenig hilfreich, da sie den Ort des Empfangs anstatt einer fehlenden Anweisung nicht hervorhebt.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 14/61 ---
+Timestamp: 2026-06-24T10:21:35.608773+00:00
+Query: Gibt es eine Kleiderordnung?
+Duration: 213.92s
+Success: True
+=== Generation Evaluation ===
+Query: Gibt es eine Kleiderordnung?
+Answer: Die bereitgestellte Information enthält keine Angaben zu einer Kleiderordnung.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.67
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 15/61 ---
+Timestamp: 2026-06-24T10:25:18.477862+00:00
+Query: Wie ist die Vorgehensweise bei Verbesserungsvorschlägen?
+Duration: 222.87s
+Success: True
+=== Generation Evaluation ===
+Query: Wie ist die Vorgehensweise bei Verbesserungsvorschlägen?
+Answer: Der vorliegende Kontext enthält keine Informationen zur Vorgehensweise bei Verbesserungsvorschlägen.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.70
+  feedback: The retrieved context contains information about a phone number for home office employees and templates for tax office letters, but nothing related to 'Verbesserungsvorschläge' (improvement suggestions). The AI correctly identified that the information was missing from the context.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 16/61 ---
+Timestamp: 2026-06-24T10:28:02.617777+00:00
+Query: An wen wende ich mich wenn ich Verbesserungsvorschläge habe?
+Duration: 164.14s
+Success: True
+=== Generation Evaluation ===
+Query: An wen wende ich mich wenn ich Verbesserungsvorschläge habe?
+Answer: Die bereitgestellten Informationen enthalten keine Angaben dazu, an wen Sie sich bei Verbesserungsvorschlägen wenden sollen.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.20
+  faithfulness:       1.00
+  answer_relevance:   0.40
+  total_score:        0.53
+  feedback: The retrieved context is almost entirely irrelevant to the user's question about where to send improvement suggestions, as it only mentions DocuWare troubleshooting and archiving procedures. The AI response correctly identifies that the information is missing from the provided context, but because the content was not relevant in the first place, the overall helpfulness is low.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 17/61 ---
+Timestamp: 2026-06-24T10:33:37.656288+00:00
+Query: Wie funktioniert der Scanner?
+Duration: 335.04s
+Success: True
+=== Generation Evaluation ===
+Query: Wie funktioniert der Scanner?
+Answer: Der Kontext beschreibt Verfahren und Abläufe im Zusammenhang mit dem Scanner und der Dokumentenverwaltung, anstatt die technische Funktionsweise des Scanners selbst zu erklären.
+
+Informationen zur Funktionsweise und zum Umgang mit den Scans aus dem Kontext:
+*   Das gescannte Dokument wird sofort in den „elektronischen“ DocuWare Briefkorb des Users gelegt [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf]. Dies geschieht durch die Einführung von DocuWare, bei der jedem User ein eigener Scanner-Ordner zur Auswahl steht [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+*   Im Scanner-Ordner werden die Scans von vorletzter Woche immer montags gelöscht, wobei empfohlen wird, dass jeder seine Scans löscht, um die Übersichtlichkeit zu wahren [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+*   Dokumente können auf Z:/Scanner abgerufen werden und sollten nach der Verschiebung aus dem Ordner sofort gelöscht werden [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+*   Nach Einführung von scannen-buchen-archivieren steht ein Scanner-Ordner „Addison sba“ am Gerät zur Verfügung, der bei Z:/ScannerSBA ankommt [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+*   Bei einem Ricoh MP 4054 muss manuell auf 2-seitiges Scannen umgestellt werden [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.95
+  faithfulness:       1.00
+  answer_relevance:   0.85
+  total_score:        0.93
+  feedback: Der Kontext ist hochrelevant und enthält detaillierte Informationen zur Handhabung des Scanners (Ort, Ordnernamen, DocuWare-Integration). Die Antwort ist absolut treu gegenüber dem Kontext und halluziniert nicht. Die 'answer_relevance' ist leicht reduziert, da die Frage nach der 'Funktionsweise' sehr allgemein gehalten ist; die KI antwortet korrekt auf die technische Ebene des Systems, sondern beschreibt den Prozessablauf.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 18/61 ---
+Timestamp: 2026-06-24T10:40:28.345533+00:00
+Query: Was sind die Kanzleiöffnungszeiten?
+Duration: 410.69s
+Success: True
+=== Generation Evaluation ===
+Query: Was sind die Kanzleiöffnungszeiten?
+Answer: Die Kanzleiöffnungszeiten sind im vorliegenden Kontext nicht enthalten.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.40
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.63
+  feedback: The retrieved context contains a table of contents entry ('7. Kanzleiöffnungszeiten - Arbeitszeiten ... 8') indicating the location of the information but not the actual hours themselves. Therefore, the answer is faithful to the context provided, but the context is poorly relevant because it only points to a page number rather than providing the actual data needed to answer the question.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 19/61 ---
+Timestamp: 2026-06-24T10:47:20.382750+00:00
+Query: Wann muss die Kanzlei besetzt sein?
+Duration: 412.04s
+Success: True
+=== Generation Evaluation ===
+Query: Wann muss die Kanzlei besetzt sein?
+Answer: Der Kontext enthält keine Informationen darüber, wann die Kanzlei besetzt sein muss.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.40
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.63
+  feedback: The retrieved context contains very little useful information about operating hours or staffing requirements; the repetitive 'Kanzleizeiten' phrases are essentially placeholders. While the AI correctly states that the info is missing from the context, it cannot fulfill the user's request for information.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 20/61 ---
+Timestamp: 2026-06-24T10:51:37.664765+00:00
+Query: Müssen die gearbeiteten Zeiten erfasst werden?
+Duration: 257.28s
+Success: True
+=== Generation Evaluation ===
+Query: Müssen die gearbeiteten Zeiten erfasst werden?
+Answer: Die bereitgestellte Information enthält keine Auskunft darüber, ob die gearbeiteten Zeiten erfasst werden müssen.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   0.30
+  total_score:        0.43
+  feedback: The retrieved context is completely irrelevant to the query regarding time tracking (it discusses deactivating functions and private insurance accounts). The AI correctly identifies that information is missing, but because the context provided was not helpful for answering the core question, the answer_relevance is low.
+
+Sources:
+  - /app/pareto_docs/Fibu-Handbuch Stand 21.10.2025 Word Neu.pdf
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 21/61 ---
+Timestamp: 2026-06-24T10:54:39.962734+00:00
+Query: Wie mache einen Urlaubsantrag?
+Duration: 182.30s
+Success: True
+=== Generation Evaluation ===
+Query: Wie mache einen Urlaubsantrag?
+Answer: Der Urlaubsantrag wird über einen digitalen Workflow gestellt [docs/setup.md]. Der Antrag ist beim Teamleiter zu stellen, bei dem das Teammitglied „überwiegend“ tätig ist [docs/setup.md]. Der Mitarbeiter generiert den Urlaubsantrag im Mdt. # 100 INTERN [docs/setup.md].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.95
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.98
+  feedback: The context provided is highly relevant as it explicitly describes the process for submitting a vacation request (digital workflow, team leader submission, and internal system usage). The AI's answer is faithful to the source and directly addresses the user's query with accurate information.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 22/61 ---
+Timestamp: 2026-06-24T10:59:19.599430+00:00
+Query: Wie ist der Arbeitsablauf beim Posteingang?
+Duration: 279.64s
+Success: True
+=== Generation Evaluation ===
+Query: Wie ist der Arbeitsablauf beim Posteingang?
+Answer: Die bereitgestellte Information beschreibt den Arbeitsablauf für den Postausgang, der nicht in DocuWare abgelegt ist. Es gibt keine Informationen zum Arbeitsablauf beim Posteingang.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   0.60
+  total_score:        0.53
+  feedback: Der bereitgestellte Kontext enthält Informationen zum 'Postausgang' (Outgoing Mail), während die Nutzeranfrage sich auf den 'Posteingang' (Incoming Mail) bezieht. Der Kontext ist somit nicht relevant für die Beantwortung der Frage zu Posteingang-Prozessen.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 23/61 ---
+Timestamp: 2026-06-24T11:02:18.504474+00:00
+Query: Wie gehe ich bei einer Krankmeldung vor?
+Duration: 178.90s
+Success: True
+=== Generation Evaluation ===
+Query: Wie gehe ich bei einer Krankmeldung vor?
+Answer: Nach der Rückkehr sind die entsprechenden Formulare auszufüllen und vorzulegen [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+Zusätzlich muss der Mitarbeiter:
+*   In der Leistungserfassung „krank“ eintragen [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+*   In der Stempeluhr „krank unbezahlt“ hinterlegen, damit Überstunden nicht abgezogen werden [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  1.00
+  faithfulness:       0.00
+  answer_relevance:   1.00
+  total_score:        1.00
+  feedback: The retrieved context provides all the necessary information to answer the user's question about the procedure for a sick leave report (filling out forms, logging 'sick' in performance tracking, and 'sick unpaid' in the time clock). The AI' answer correctly identifies and summarizes these three core steps accurately based on the context.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 24/61 ---
+Timestamp: 2026-06-24T11:07:06.647016+00:00
+Query: Wem muss ich Bescheid geben wenn ich krank bin?
+Duration: 288.14s
+Success: True
+=== Generation Evaluation ===
+Query: Wem muss ich Bescheid geben wenn ich krank bin?
+Answer: Sollten dennoch sehr dringende Arbeiten erledigt werden müssen, ist eine Mitteilung erforderlich [ /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.70
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.73
+  feedback: The context provided mentions that if very urgent work must be done while sick, a notification is required (the 'wg.' part). However, it doesn't explicitly state *who* exactly needs to be notified (e.g., manager or HR) and the text is cut off ('bitte wg.'). The AI correctly follows the context but the answer is vague regarding the specific person/department because the source text itself is incomplete.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 25/61 ---
+Timestamp: 2026-06-24T11:15:19.974227+00:00
+Query: Bekomme ich die Fahrtkosten für Seminarfahrten bezahlt?
+Duration: 493.33s
+Success: True
+=== Generation Evaluation ===
+Query: Bekomme ich die Fahrtkosten für Seminarfahrten bezahlt?
+Answer: Die Seminarzeit inklusive Hinfahrt wird als Arbeitszeit angerechnet [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.90
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.97
+  feedback: The retrieved context mentions that travel time (Hinfahrt) is counted as working time, which indirectly implies reimbursement or at least recognition of the travel component for the seminar. The answer is faithful to the provided text and directly addresses the query regarding payment/recognition of travel costs.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 26/61 ---
+Timestamp: 2026-06-24T11:19:56.693035+00:00
+Query: Wie kann ich Fahrtkosten geltend machen?
+Duration: 276.72s
+Success: True
+=== Generation Evaluation ===
+Query: Wie kann ich Fahrtkosten geltend machen?
+Answer: Der bereitgestellte Kontext enthält keine Informationen darüber, wie Sie Fahrtkosten geltend machen können.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       0.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 27/61 ---
+Timestamp: 2026-06-24T11:25:49.638441+00:00
+Query: Wie muss ich Zeiten auf den Mandanten erfassen?
+Duration: 352.95s
+Success: True
+=== Generation Evaluation ===
+Query: Wie muss ich Zeiten auf den Mandanten erfassen?
+Answer: Die bereitgestellten Informationen enthalten keine spezifischen Anweisungen dazu, wie Zeiten auf die Mandanten zu erfassen sind. Es wird lediglich ein Platzhalter zur Erfassung interner Zeiten erwähnt [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.50
+  faithfulness:       1.00
+  answer_relevance:   0.30
+  total_score:        0.60
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 28/61 ---
+Timestamp: 2026-06-24T11:34:48.476190+00:00
+Query: Darf ich während der Arbeitszeit privat telefonieren?
+Duration: 538.84s
+Success: True
+=== Generation Evaluation ===
+Query: Darf ich während der Arbeitszeit privat telefonieren?
+Answer: Das bereitgestellte Kontext enthält keine Informationen darüber, ob privat während der Arbeitszeit telefoniert werden darf.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       0.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: Evaluation failed due to LLM parsing error: Expecting value: line 1 column 1 (char 0)
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 29/61 ---
+Timestamp: 2026-06-24T11:38:50.558435+00:00
+Query: Wie funktioniert die Stempeluhr?
+Duration: 242.08s
+Success: True
+=== Generation Evaluation ===
+Query: Wie funktioniert die Stempeluhr?
+Answer: Die Stempeluhr ist die erste Anlaufstelle für Zeiterfassung, Nachträge usw. [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf]
+
+Beim „Nachtrag der Zeit in der Stempeluhr“ wird eine Nummer #100 generiert und über den Stempel an ST weitergeleitet. [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf]
+
+LLM-as-a-Judge Scores:
+  context_relevance:  1.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        1.00
+  feedback: The retrieved context contains the relevant information about how the time tracking system (Stempeluhr) works for both general usage and corrections ('Nachträge'). The AI answer accurately reflects this information without hallucination, and directly answers the user's question about its functionality.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 30/61 ---
+Timestamp: 2026-06-24T11:46:12.456301+00:00
+Query: Müssen der Zeitaufwand zur Abarbeitung der Mandantenaufträgen erfasst werden?
+Duration: 441.90s
+Success: True
+=== Generation Evaluation ===
+Query: Müssen der Zeitaufwand zur Abarbeitung der Mandantenaufträgen erfasst werden?
+Answer: Das bereitgestellte Kontext enthält keine Informationen darüber, ob der Zeitaufwand zur Abarbeitung der Mandantenaufträge erfasst werden muss.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       0.00
+  answer_relevance:   0.50
+  total_score:        0.50
+  feedback: Der Kontext enthält keine Informationen zur Zeiterfassung für Mandantenaufträge; die KI hat dies korrekt erkannt (Faithfulness), aber da der Kontext irrelevant ist und die Antworterfüllung des Nutzers teilweise nur durch das Eingeständnis des Fehlens von Informationen erfolgt, ist die Gesamtauswertung gemäß den Bewertungskriterien reduziert.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 31/61 ---
+Timestamp: 2026-06-24T11:51:45.671896+00:00
+Query: Wie gehe ich vor, wenn ich ein Seminar besuchen möchte?
+Duration: 333.22s
+Success: True
+=== Generation Evaluation ===
+Query: Wie gehe ich vor, wenn ich ein Seminar besuchen möchte?
+Answer: Das bereitgestellte Kontext enthält keine Informationen darüber, wie man ein Seminar besuchen kann.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.50
+  faithfulness:       1.00
+  answer_relevance:   0.30
+  total_score:        0.60
+  feedback: The retrieved context contains information about what happens after a seminar (material handling and info sharing), but it does not explain the process of attending one, making the context only partially relevant. The AI's answer is faithful to the context provided but fails to be fully helpful to the user as it doesn't provide any information regarding the procedure.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 32/61 ---
+Timestamp: 2026-06-24T11:58:17.756001+00:00
+Query: Wie prüfe ich einen Steuerbescheid?
+Duration: 392.08s
+Success: True
+=== Generation Evaluation ===
+Query: Wie prüfe ich einen Steuerbescheid?
+Answer: Die bereitgestellte Information enthält keine Anleitung darüber, wie man einen Steuerbescheid prüft.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   0.30
+  total_score:        0.43
+  feedback: The retrieved context mentions document types (1901, 1961, 1905) for different tax notifications but does not contain any information on how to check or verify a 'Steuerbescheid'. The AI correctly identifies that the information is missing, which shows high faithfulness, but the content provided is irrelevant to the specific query.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 33/61 ---
+Timestamp: 2026-06-24T12:06:20.594730+00:00
+Query: Wie schreibe ich einen Brief an den Mandanten?
+Duration: 482.84s
+Success: True
+=== Generation Evaluation ===
+Query: Wie schreibe ich einen Brief an den Mandanten?
+Answer: Die bereitgestellte Kontextinformation enthält keine Anleitung darüber, wie man einen Brief an den Mandanten schreibt.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.60
+  faithfulness:       1.00
+  answer_relevance:   0.40
+  total_score:        0.67
+  feedback: The retrieved context mentions a 'Neumandantenprozedere' and actions like 'Schreiben markieren' (marking letters) and 'Postausgang erstellen' (creating outgoing mail), but it provides no actual instructions or templates for drafting the content of a letter to a client. Therefore, while the AI is faithful to the context, the retrieved information is only tangentially relevant and the final answer honestly states that it lacks specific guidance.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 34/61 ---
+Timestamp: 2026-06-24T12:11:23.767159+00:00
+Query: Ich möchte den Mandanten einen Ordner zurückgeben. Wie mache ich das?
+Duration: 303.17s
+Success: True
+=== Generation Evaluation ===
+Query: Ich möchte den Mandanten einen Ordner zurückgeben. Wie mache ich das?
+Answer: Wenn im Lohnordner keine Unterlagen zur Rückgabe vorhanden sind, sollen die Ordner aufgelöst werden [docs/Lohn-Handbuch Stand 13.04.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.40
+  faithfulness:       0.00
+  answer_relevance:   0.50
+  total_score:        0.63
+  feedback: The retrieved context contains information about what to do when no documents are for return in a payroll folder (dissolving the folder), but it fails to provide instructions on how to physically return the folder to the client (e.g., location or procedure). The AI answer is faithful but only addresses one specific condition, not the general question of 'how' to return a folder.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 35/61 ---
+Timestamp: 2026-06-24T12:20:02.155955+00:00
+Query: Wie bekomme ich die elektronischen Daten in die Steuererklärung?
+Duration: 518.39s
+Success: True
+=== Generation Evaluation ===
+Query: Wie bekomme ich die elektronischen Daten in die Steuererklärung?
+Answer: Der bereitgestellte Kontext enthält keine Informationen darüber, wie Sie elektronische Daten in die Steuererklärung bekommen.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       0.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: Evaluation failed due to LLM parsing error: Expecting value: line 1 column 1 (char 0)
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 36/61 ---
+Timestamp: 2026-06-24T12:25:14.283008+00:00
+Query: Wo sehe ich die offenen Zahlungen des Mandanten an das Finanzamt?
+Duration: 312.13s
+Success: True
+=== Generation Evaluation ===
+Query: Wo sehe ich die offenen Zahlungen des Mandanten an das Finanzamt?
+Answer: Das bereitgestellte Kontext enthält keine Informationen darüber, wo die offenen Zahlungen des Mandanten an das Finanzamt zu sehen sind.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.20
+  faithfulness:       1.00
+  answer_relevance:   0.40
+  total_score:        0.53
+  feedback: The context is largely irrelevant to the specific question about where to view outstanding payments to the tax office (Finanzamt), as it only mentions schema options in financial accounting and index fields for filing workflows. Because the answer correctly identifies that the information is missing from the context, it earns a high faithfulness score, but since the content provided was not helpful for answering the user's query, the relevance of both the context and the final answer to the user are low.
+
+Sources:
+  - /app/pareto_docs/Fibu-Handbuch Stand 21.10.2025 Word Neu.pdf
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 37/61 ---
+Timestamp: 2026-06-24T12:32:57.539942+00:00
+Query: An wen wende ich mich wenn ich EDV-Probleme habe?
+Duration: 463.26s
+Success: True
+=== Generation Evaluation ===
+Query: An wen wende ich mich wenn ich EDV-Probleme habe?
+Answer: Die bereitgestellte Kontextinformation enthält keine Angaben darüber, an wen Sie sich bei EDV-Problemen wenden sollen.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.50
+  feedback: The retrieved context is completely irrelevant to the query about IT problems; it appears to be a fragment of shipping instructions ('OG legen'). The AI correctly identifies that information is missing in the context, but since the content doesn't match the topic at all, the relevance scores are low.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 38/61 ---
+Timestamp: 2026-06-24T12:38:35.772365+00:00
+Query: Wenn muss ich eine Datenpanne melden?
+Duration: 338.23s
+Success: True
+=== Generation Evaluation ===
+Query: Wenn muss ich eine Datenpanne melden?
+Answer: Die bereitgestellte Kontextinformation enthält keine Angaben darüber, wann eine Datenpanne gemeldet werden muss.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.67
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 39/61 ---
+Timestamp: 2026-06-24T12:40:53.186496+00:00
+Query: Wo finde ich den Feuerlöscher?
+Duration: 137.41s
+Success: True
+=== Generation Evaluation ===
+Query: Wo finde ich den Feuerlöscher?
+Answer: Der Feuerlöscher befindet sich im 2. OG – hinter dem Prospektständer in der Verwaltung [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  1.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        1.00
+  feedback: The retrieved context contains the precise location of the fire extinguisher, and the AI correctly identifies this information without adding external facts. The answer is direct and complete.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 40/61 ---
+Timestamp: 2026-06-24T12:45:03.909013+00:00
+Query: Wie bediene ich das Telefon?
+Duration: 250.72s
+Success: True
+=== Generation Evaluation ===
+Query: Wie bediene ich das Telefon?
+Answer: Die bereitgestellte Information enthält keine Anweisungen dazu, wie das Telefon bedient wird.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.10
+  faithfulness:       1.00
+  answer_relevance:   0.20
+  total_score:        0.40
+  feedback: The retrieved context is irrelevant to the question of 'how' to operate a telephone; it describes internal organizational statuses (occupancy and callback procedures). The AI correctly identifies that information is missing from the context, but since the context was not useful for answering the core query, the relevance scores are low.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 41/61 ---
+Timestamp: 2026-06-24T12:50:40.902822+00:00
+Query: Es hat sich die Bankverbindung des Mandanten geändert. Was muss ich tun?
+Duration: 336.99s
+Success: True
+=== Generation Evaluation ===
+Query: Es hat sich die Bankverbindung des Mandanten geändert. Was muss ich tun?
+Answer: Der bereitgestellte Kontext enthält keine Informationen darüber, was zu tun ist, wenn sich die Bankverbindung des Mandanten geändert hat.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.10
+  faithfulness:       0.00
+  answer_relevance:   0.20
+  total_score:        0.27
+  feedback: The retrieved context is largely irrelevant to the user's query about changing bank details; it consists of fragmented data points and repetitive text that doesn't provide procedural instructions. The AI correctly identifies that information is missing but the answer isn't helpful for the user as it fails to address their specific problem.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 42/61 ---
+Timestamp: 2026-06-24T12:59:44.013671+00:00
+Query: Wo können Addison-Programm-Schulungen gebucht werden?
+Duration: 543.11s
+Success: True
+=== Generation Evaluation ===
+Query: Wo können Addison-Programm-Schulungen gebucht werden?
+Answer: Der bereitgestellte Kontext enthält keine Informationen darüber, wo Addison-Programm-Schulungen gebucht werden können.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       0.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: Evaluation failed due to LLM parsing error: Expecting value: line 1 column 1 (char 0)
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 43/61 ---
+Timestamp: 2026-06-24T13:03:24.882946+00:00
+Query: Ich habe noch nie mit Outlook gearbeitet. Wie wird damit in der Kanzlei gearbeitet?
+Duration: 220.87s
+Success: True
+=== Generation Evaluation ===
+Query: Ich habe noch nie mit Outlook gearbeitet. Wie wird damit in der Kanzlei gearbeitet?
+Answer: Der Mitarbeiter trägt seine Abwesenheit in Outlook ein und gibt eventuell der Verwaltung kurz Bescheid [docs/app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf]. Es wird jedoch nicht beschrieben, wie die gesamte Arbeit in der Kanzlei mit Outlook durchgeführt wird.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.40
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.63
+  feedback: The retrieved context contains very little information about general Outlook usage; it only mentions recording absences. Therefore, the context's relevance to a broad question about 'how work is done with Outlook' is low. The AI correctly identifies this limitation and stays faithful to the text provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 44/61 ---
+Timestamp: 2026-06-24T13:10:29.279220+00:00
+Query: Bei wem bekomme ich einen roten Stift?
+Duration: 424.40s
+Success: True
+=== Generation Evaluation ===
+Query: Bei wem bekomme ich einen roten Stift?
+Answer: Das bereitgestellte Kontextmaterial enthält keine Informationen darüber, bei wem Sie einen roten Stift bekommen.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.00
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 45/61 ---
+Timestamp: 2026-06-24T13:13:56.554949+00:00
+Query: Gibt es ein Büromateriallager?
+Duration: 207.28s
+Success: True
+=== Generation Evaluation ===
+Query: Gibt es ein Büromateriallager?
+Answer: Die bereitgestellten Informationen enthalten keine Angaben darüber, ob ein Büromateriallager existiert.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.67
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Fibu-Handbuch Stand 21.10.2025 Word Neu.pdf
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 46/61 ---
+Timestamp: 2026-06-24T13:19:24.654615+00:00
+Query: Was ist DocuWare?
+Duration: 328.10s
+Success: True
+=== Generation Evaluation ===
+Query: Was ist DocuWare?
+Answer: Das bereitgestellte Kontextmaterial enthält keine Information darüber, was DocuWare ist.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.20
+  faithfulness:       1.00
+  answer_relevance:   0.30
+  total_score:        0.50
+  feedback: The retrieved context describes specific procedures within DocuWare (e.g., saving documents, forwarding for approval), but it does not define what DocuWare is or its general purpose. The AI correctly identifies the lack of information and remains faithful to the source, but since the answer doesn't provide any information about 'what' DocuWare is, it fails to satisfy the user query.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 47/61 ---
+Timestamp: 2026-06-24T13:23:48.190784+00:00
+Query: Es wird immer von Portal gesprochen. Was ist damit gemeint?
+Duration: 263.54s
+Success: True
+=== Generation Evaluation ===
+Query: Es wird immer von Portal gesprochen. Was ist damit gemeint?
+Answer: Das Portal wird im Kontext der folgenden Aussagen erwähnt:
+
+*   Ein abgelegtes Dokument im DMS kann mit rechter Maustaste an das Portal gesendet werden [ /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf ].
+*   Das Portal bleibt ggf. weiterhin bestehen, sofern der Mandant noch bei uns ist; andernfalls müssen alle Daten vom Portal heruntergeladen werden [ /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf ].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.90
+  faithfulness:       1.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 48/61 ---
+Timestamp: 2026-06-24T13:28:34.442260+00:00
+Query: Wie kann ich meine Lohnbrechnung einsehen?
+Duration: 286.25s
+Success: True
+=== Generation Evaluation ===
+Query: Wie kann ich meine Lohnbrechnung einsehen?
+Answer: Im Reiter Lohn & Gehalt ist alles für die Erstellung einer Lohnabrechnung zu finden [ /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf ].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.70
+  faithfulness:       1.00
+  answer_relevance:   0.60
+  total_score:        0.77
+  feedback: The context provides information about where to find tools for *creating* a payslip ('Erstellung einer Lohnabrechnung') rather than how an employee or user might actually *view* their own payroll details, leading to a minor mismatch between the query and the retrieved content.
+
+Sources:
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 49/61 ---
+Timestamp: 2026-06-24T13:34:04.431974+00:00
+Query: Gibt es eine Bedienungsanleitung für das Addison-Programm?
+Duration: 329.99s
+Success: True
+=== Generation Evaluation ===
+Query: Gibt es eine Bedienungsanleitung für das Addison-Programm?
+Answer: Die Handhabung und sonstige Informationen zum Addison-Programm kann über Programmdokumentation aufgerufen werden [app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  1.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        1.00
+  feedback: Der Kontext ist perfekt relevant, da er direkt Informationen zur Handhabung und Dokumentation des Addison-Programms enthält. Die Antwort ist absolut treu gegenüber dem Kontext (keine Halluzinationen) und beantwortet die Frage nach einer Bedienungsanleitung direkt mit der Information über die 'Programmdokumentation' und das genaue Quellennachweis für den Dateinamen.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 50/61 ---
+Timestamp: 2026-06-24T13:40:38.892447+00:00
+Query: Was haben die Azubis für Aufgaben?
+Duration: 394.46s
+Success: True
+=== Generation Evaluation ===
+Query: Was haben die Azubis für Aufgaben?
+Answer: Die Azubis haben feste Aufgaben im Bereich Verwaltung, zugeteilt als Postein- und -ausgang, Kanzlei-Kasse und Überwachung bescheid@ [ /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  1.00
+  faithfulness:       1.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 51/61 ---
+Timestamp: 2026-06-24T13:45:57.945831+00:00
+Query: Was tun wenn der Aufzug nicht geht?
+Duration: 319.05s
+Success: True
+=== Generation Evaluation ===
+Query: Was tun wenn der Aufzug nicht geht?
+Answer: Der bereitgestellte Kontext enthält keine Informationen darüber, was zu tun ist, wenn ein Aufzug nicht funktioniert.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.67
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 52/61 ---
+Timestamp: 2026-06-24T13:54:02.735511+00:00
+Query: Ich habe Geld aus der Barkasse entnommen und eingekauft. Was mache ich mit dem Kassenbeleg?
+Duration: 484.79s
+Success: True
+=== Generation Evaluation ===
+Query: Ich habe Geld aus der Barkasse entnommen und eingekauft. Was mache ich mit dem Kassenbeleg?
+Answer: Ich habe keine Informationen darüber, was Sie mit dem Kassenbeleg machen sollen, da diese Information im bereitgestellten Kontext nicht enthalten ist.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.70
+  faithfulness:       1.00
+  answer_relevance:   0.30
+  total_score:        0.67
+  feedback: Der Kontext enthält Informationen über die Barkasse und erwähnt 'Einlieferungsbeleg' im DocuWare, aber der spezifische Prozess für einen Kassenbeleg nach einem Einkauf ist nicht direkt klar definiert. Die KI hat korrekt festgestellt, dass die Information fehlt, obwohl der Textfragment 'Einlieferungsbeleg wird im DocuWare beim Mdt. abgelegt' ein möglicher Hinweis sein könnte, aber für den Nutzer hilfreich wäre.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 53/61 ---
+Timestamp: 2026-06-24T13:57:12.213446+00:00
+Query: Wer ist in der Kanzlei für Personalangelegenheiten zuständig?
+Duration: 189.48s
+Success: True
+=== Generation Evaluation ===
+Query: Wer ist in der Kanzlei für Personalangelegenheiten zuständig?
+Answer: ST ist die zentrale Anlaufstelle und kümmert sich um die Erledigung bzw. leitet Unterlagen/Informationen an BP weiter [docs/Firmenhandbuch Stand 28.05.2026.pdf].
+
+LLM-as-a-Judge Scores:
+  context_relevance:  1.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        1.00
+  feedback: The retrieved context contains the specific information regarding who is responsible for personnel matters (ST as the central point of contact). The AI answer correctly extracts this info and addresses the user's query directly without hallucination.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 54/61 ---
+Timestamp: 2026-06-24T14:06:54.575886+00:00
+Query: Wo finde ich das Organigramm?
+Duration: 582.36s
+Success: True
+=== Generation Evaluation ===
+Query: Wo finde ich das Organigramm?
+Answer: Ich kann diese Frage anhand des bereitgestellten Kontextes nicht beantworten.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Fibu-Handbuch Stand 21.10.2025 Word Neu.pdf
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 55/61 ---
+Timestamp: 2026-06-24T14:16:15.439263+00:00
+Query: Was muss ich für die Dispo- und Umsatzplanung machen?
+Duration: 560.86s
+Success: True
+=== Generation Evaluation ===
+Query: Was muss ich für die Dispo- und Umsatzplanung machen?
+Answer: Das bereitgestellte Kontext enthält keine Informationen darüber, was Sie für die Dispo- und Umsatzplanung tun müssen.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       0.00
+  answer_relevance:   0.00
+  total_score:        0.00
+  feedback: Evaluation failed due to LLM parsing error: Expecting value: line 1 column 1 (char 0)
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 56/61 ---
+Timestamp: 2026-06-24T14:25:54.163231+00:00
+Query: Wie läuft es ab, wenn ich auf eine Fortbildung gehen möchte?
+Duration: 578.72s
+Success: True
+=== Generation Evaluation ===
+Query: Wie läuft es ab, wenn ich auf eine Fortbildung gehen möchte?
+Answer: Die bereitgestellte Information beschreibt die Wichtigkeit von Fortbildungen für Mitarbeiter, aber sie enthält keine Angaben darüber, wie der Prozess zur Teilnahme an einer Fortbildung abläuft.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.40
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.63
+  feedback: The retrieved context contains repetitive information about the importance of professional training but fails to provide any procedural information (how it works/process). The AI accurately notes this deficiency, but since the primary goal of RAG is to provide answers, the low relevance of the context to the specific 'how' question makes for a low score.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 57/61 ---
+Timestamp: 2026-06-24T14:30:22.225057+00:00
+Query: Wie oft darf ic hauf eine  Fortbildung gehen?
+Duration: 268.06s
+Success: True
+=== Generation Evaluation ===
+Query: Wie oft darf ic hauf eine  Fortbildung gehen?
+Answer: Der bereitgestellte Kontext enthält keine Informationen darüber, wie oft eine Fortbildung absolviert werden darf.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.50
+  faithfulness:       1.00
+  answer_relevance:   0.40
+  total_score:        0.63
+  feedback: The context contains the word 'Fortbildungen', but it does not specify a frequency or quantity (e.g., 'how many times'). The AI correctly identified that the information is missing from the context. However, because the retrieved context was poorly selected by the search engine, the relevance of the context to the specific question about frequency is low.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 58/61 ---
+Timestamp: 2026-06-24T14:39:12.761179+00:00
+Query: Ist weihnachten und Silvester ein ganzer oder ein halber Urlaubstag?
+Duration: 530.54s
+Success: True
+=== Generation Evaluation ===
+Query: Ist weihnachten und Silvester ein ganzer oder ein halber Urlaubstag?
+Answer: Die bereitgestellte Kontextinformation enthält keine Angaben darüber, ob Weihnachten und Silvester ein ganzer oder ein halber Urlaubstag sind.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   1.00
+  total_score:        0.70
+  feedback: The context provided is about payroll tax audit procedures and recording vacation days in a software system (Stammdaten -> Personal). It contains no information regarding the specific legal status or calculation of Christmas and New Year's Eve as full or half vacation days. The AI correctly identified that the missing information was not in the context.
+
+Sources:
+  - /app/pareto_docs/Lohn-Handbuch Stand 13.04.2026.pdf
+
+--- Question 59/61 ---
+Timestamp: 2026-06-24T14:45:38.496721+00:00
+Query: Wie oft darf ich ins Home-Office?
+Duration: 385.74s
+Success: True
+=== Generation Evaluation ===
+Query: Wie oft darf ich ins Home-Office?
+Answer: Die bereitgestellten Informationen enthalten keine Angaben darüber, wie oft Sie ins Home-Office gehen dürfen.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.20
+  faithfulness:       1.00
+  answer_relevance:   0.30
+  total_score:        0.50
+  feedback: The retrieved context contains irrelevant technical details and policies regarding home office (e.g., logistics for outgoing mail or equipment provisions), but lacks any information on frequency. While the AI was faithful to the context provided, the answer is not very helpful because the context itself was poorly retrieved.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 60/61 ---
+Timestamp: 2026-06-24T14:53:44.344248+00:00
+Query: Welche Ausstattung bekomme ich im Home-Office?
+Duration: 485.85s
+Success: True
+=== Generation Evaluation ===
+Query: Welche Ausstattung bekomme ich im Home-Office?
+Answer: Das bereitgestellte Kontext enthält keine Informationen darüber, welche Ausstattung im Home-Office zur Verfügung steht.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.10
+  faithfulness:       1.00
+  answer_relevance:   0.40
+  total_score:        0.50
+  feedback: The retrieved context is almost entirely irrelevant to the specific question about equipment (Ausstattung). It mentions only that documents can be 'stored' and it is a voluntary option. While the AI correctly identifies that information is missing from the context, the answer relevance is low because the system fails to provide useful content for the user.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+--- Question 61/61 ---
+Timestamp: 2026-06-24T14:57:54.691869+00:00
+Query: Wo finde ich eine Stellenbeschreibung?
+Duration: 250.35s
+Success: True
+=== Generation Evaluation ===
+Query: Wo finde ich eine Stellenbeschreibung?
+Answer: Der bereitgestellte Kontext enthält keine Informationen darüber, wo Sie eine Stellenbeschreibung finden können.
+
+LLM-as-a-Judge Scores:
+  context_relevance:  0.00
+  faithfulness:       1.00
+  answer_relevance:   0.50
+  total_score:        0.00
+  feedback: No feedback provided.
+
+Sources:
+  - /app/pareto_docs/Firmenhandbuch Stand 28.05.2026.pdf
+
+
+============================================================
+Finished: 2026-06-24T14:57:54.692030+00:00
